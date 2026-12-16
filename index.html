@@ -26,7 +26,7 @@
          app.js の __otoBetaVersion を同じ値に上げる）。 -->
     <script>
       (function () {
-        var version = "2026.12.16.16";
+        var version = "2026.12.16.17";
         var v = new URLSearchParams(window.location.search).get("v") || version;
         window.__otoAssetVersion = v;
         window.__otoStaticVersion = version;
@@ -88,25 +88,25 @@
       (function () {
         // 画像データ (img-*.js) は大きいので通常のバージョン文字列でキャッシュを切り替え、
         // app.js は「最新版に更新」の時刻クエリを引き継いで必ず読み直す。
-        var files = ["img-1.js", "img-2.js", "img-3.js", "img-4.js", "img-5.js", "img-6.js", "img-7.js"];
+        var files = ["img-1.js", "img-2.js", "img-3.js", "img-4.js", "img-5.js", "img-6.js", "img-7.js", "img-8.js"];
         files.forEach(function (name) {
           var s = document.createElement("script");
           s.async = false;
-          s.src = name + "?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.16.16");
+          s.src = name + "?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.16.17");
           document.body.appendChild(s);
         });
         var app = document.createElement("script");
         app.async = false;
-        app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.16.16");
+        app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.16.17");
         document.body.appendChild(app);
         // こうていのベンチ「ばばとじじ」（本体のあとに読み込む）
         var bench = document.createElement("script");
         bench.async = false;
-        bench.src = "jijibaba.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.16.16");
+        bench.src = "jijibaba.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.16.17");
         document.body.appendChild(bench);
         var testjump = document.createElement("script");
         testjump.async = false;
-        testjump.src = "testjump.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.16.16");
+        testjump.src = "testjump.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.16.17");
         document.body.appendChild(testjump);
       })();
     </script>
