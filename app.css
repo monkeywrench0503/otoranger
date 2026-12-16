@@ -42,3 +42,13 @@
 .walk-in-party>*:nth-child(6){animation-delay:1.9s}
 @keyframes walk-in-one{0%{transform:translate(-46vw,0);opacity:0}12%{opacity:1}30%{transform:translate(-30vw,-7px)}52%{transform:translate(-17vw,0)}72%{transform:translate(-8vw,-6px)}88%{transform:translate(-2.5vw,0)}100%{transform:translate(0,0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.walk-in-party>*{animation:none!important}}
+
+/* 星タッチ演出 */
+.oto-star-rays{position:absolute;inset:-40%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 8deg,rgba(253,224,71,.55) 10deg 16deg,transparent 18deg 34deg,rgba(253,224,71,.45) 36deg 42deg,transparent 44deg 62deg,rgba(253,224,71,.55) 64deg 70deg,transparent 72deg 90deg,rgba(253,224,71,.45) 92deg 98deg,transparent 100deg 118deg,rgba(253,224,71,.55) 120deg 126deg,transparent 128deg 146deg,rgba(253,224,71,.45) 148deg 154deg,transparent 156deg 174deg,rgba(253,224,71,.55) 176deg 182deg,transparent 184deg 202deg,rgba(253,224,71,.45) 204deg 210deg,transparent 212deg 230deg,rgba(253,224,71,.55) 232deg 238deg,transparent 240deg 258deg,rgba(253,224,71,.45) 260deg 266deg,transparent 268deg 286deg,rgba(253,224,71,.55) 288deg 294deg,transparent 296deg 314deg,rgba(253,224,71,.45) 316deg 322deg,transparent 324deg 342deg,rgba(253,224,71,.55) 344deg 350deg,transparent 352deg 360deg);animation:oto-rays-spin 7s linear infinite,oto-rays-in .5s ease-out both;mix-blend-mode:screen}
+@keyframes oto-rays-spin{to{transform:rotate(360deg)}}
+@keyframes oto-rays-in{from{opacity:0;transform:scale(.4) rotate(-14deg)}to{opacity:1}}
+.oto-star-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.98),rgba(253,224,71,.75) 34%,transparent 72%);animation:oto-flash 1.9s ease-out both}
+@keyframes oto-flash{0%{opacity:0}14%{opacity:1}55%{opacity:.55}100%{opacity:0}}
+.oto-star-found{animation:oto-star-pulse 1.15s ease-in-out infinite}
+@keyframes oto-star-pulse{0%,100%{transform:translate(-50%,-50%) scale(1);filter:drop-shadow(0 0 14px rgba(251,191,36,.95))}50%{transform:translate(-50%,-50%) scale(1.14);filter:drop-shadow(0 0 34px rgba(251,191,36,1))}}
+@media (prefers-reduced-motion:reduce){.oto-star-rays,.oto-star-found{animation:none}}
