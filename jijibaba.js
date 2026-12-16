@@ -1529,7 +1529,11 @@
       plan.appendChild(roofBar);
     }
     var rbOpen = rooftopOpen(s);
-    roofBar.textContent = rbOpen ? "🪜 おくじょうへ" : "🔒 おくじょうへ";
+    var rbText = rbOpen ? "🪜 おくじょうへ" : "🔒 おくじょうへ";
+    /* textContent は同じ値でも書き直すと childList の変更になり、
+       下の MutationObserver が再発火してマップで無限ループし固まる。
+       変わったときだけ書くこと。 */
+    if (roofBar.textContent !== rbText) roofBar.textContent = rbText;
     roofBar.setAttribute("aria-label", rbOpen ? "かいだんを のぼって おくじょうへ いく" : "おくじょうへの かいだん（かぎが かかっている）");
     /* 3かいの かいだんから おくじょうへ のぼる */
     if (floorLabel === "3かい") {
@@ -1584,7 +1588,13 @@
       playFinalForm(getState());
     }
   };
-  var observer = new MutationObserver(function () { tryInsertEntry(); });
+  var observer = new MutationObserver(function () {
+    /* 自分が差し込んだ要素の変更で再発火しないよう、いったん止めてから実行する */
+    observer.disconnect();
+    try { tryInsertEntry(); } finally {
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  });
   observer.observe(document.documentElement, { childList: true, subtree: true });
   setInterval(tryInsertEntry, 1200);
   tryInsertEntry();
