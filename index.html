@@ -26,7 +26,7 @@
          app.js の __otoBetaVersion を同じ値に上げる）。 -->
     <script>
       (function () {
-        var version = "2026.12.17.7";
+        var version = "2026.12.17.8";
         var v = new URLSearchParams(window.location.search).get("v") || version;
         window.__otoAssetVersion = v;
         window.__otoStaticVersion = version;
@@ -92,21 +92,21 @@
         files.forEach(function (name) {
           var s = document.createElement("script");
           s.async = false;
-          s.src = name + "?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.17.7");
+          s.src = name + "?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.17.8");
           document.body.appendChild(s);
         });
         var app = document.createElement("script");
         app.async = false;
-        app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.17.7");
+        app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.17.8");
         document.body.appendChild(app);
         // こうていのベンチ「ばばとじじ」（本体のあとに読み込む）
         var bench = document.createElement("script");
         bench.async = false;
-        bench.src = "jijibaba.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.17.7");
+        bench.src = "jijibaba.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.17.8");
         document.body.appendChild(bench);
         var testjump = document.createElement("script");
         testjump.async = false;
-        testjump.src = "testjump.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.17.7");
+        testjump.src = "testjump.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.17.8");
         document.body.appendChild(testjump);
       })();
     </script>
