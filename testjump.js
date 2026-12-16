@@ -67,11 +67,10 @@
       });
       for (var i = 1; i <= 6; i++) { medals.push("grade-" + i, "boss-" + i); }
       PRINCESSES.forEach(function (id) { medals.push("princess-" + id); });
-      medals.push("song-cards", "story-stamps", "treasure-complete");
+      medals.push("treasure-complete");
       var benchData = Object.assign({}, s.bench || {}, {
         met: true,
-        songCards: (window.__otoCollection ? window.__otoCollection.songs.slice() : (s.bench || {}).songCards || []),
-        readEpisodes: (window.__otoCollection ? window.__otoCollection.stories.map(function (e) { return e.id; }) : (s.bench || {}).readEpisodes || [])
+        readEpisodes: ["bench-song", "princess-childhood", "bach-young", "tooru-tree", "beethoven-metronome", "missing-last-note", "mother-song-returns", "tooru-secret", "bench-concert"]
       });
       return Object.assign({}, unlockAll(s), {
         coins: 9999, hp: hp, items: items, foods: foods, cleared: cleared,
