@@ -99,18 +99,40 @@
   }
 
   /* ---------- おと（じじのハーモニカかぜ） ---------- */
-  var audioCtx = null;
+  var audioCtx = null, masterGain = null;
   function ensureAudio() {
     if (!audioCtx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.95;
+      masterGain.connect(audioCtx.destination);
+      /* iOS等の自動再生制限を解除する無音バッファ */
+      try {
+        var buf = audioCtx.createBuffer(1, 1, 22050);
+        var src = audioCtx.createBufferSource();
+        src.buffer = buf; src.connect(audioCtx.destination); src.start(0);
+      } catch (e) {}
     }
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+      var p = audioCtx.resume();
+      if (p && p.catch) p.catch(function () {});
+    }
     return audioCtx;
   }
   function playNote(midi, when, dur) {
     var ctx = ensureAudio(); if (!ctx) return;
+    if (ctx.state !== "running") {
+      var p = ctx.resume();
+      var go = function () { scheduleNote(midi, when, dur); };
+      if (p && p.then) p.then(go).catch(go); else setTimeout(go, 60);
+      return;
+    }
+    scheduleNote(midi, when, dur);
+  }
+  function scheduleNote(midi, when, dur) {
+    var ctx = audioCtx; if (!ctx) return;
     var freq = 440 * Math.pow(2, (midi - 69) / 12);
     var t = ctx.currentTime + when;
     var gain = ctx.createGain();
@@ -123,11 +145,11 @@
     var vibGain = ctx.createGain(); vibGain.gain.value = freq * 0.004;
     vib.connect(vibGain); vibGain.connect(o1.frequency); vibGain.connect(o2.frequency);
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.32, t + 0.05);
-    gain.gain.setValueAtTime(0.32, t + Math.max(0.05, dur - 0.09));
+    gain.gain.exponentialRampToValueAtTime(0.5, t + 0.05);
+    gain.gain.setValueAtTime(0.5, t + Math.max(0.05, dur - 0.09));
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o1.connect(filter); o2.connect(g2); g2.connect(filter);
-    filter.connect(gain); gain.connect(ctx.destination);
+    filter.connect(gain); gain.connect(masterGain || ctx.destination);
     o1.start(t); o2.start(t); vib.start(t);
     o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
   }
@@ -365,22 +387,6 @@
       ] }
   ];
 
-  /* ---------- コレクション（ずかん用にほんからだへこうかい） ---------- */
-  var SONG_TITLES = MELODY_QUIZ.map(function (q) { return q.title; })
-    .concat(LYRIC_QUIZ.map(function (q) { return q.title; }));
-  window.__otoCollection = {
-    songs: SONG_TITLES,
-    stories: episodes({ hero: "uta", joined: ["uta"], rescued: [], bossCleared: [], finalStage: 0 })
-      .map(function (e) { return { id: e.id, title: e.title }; })
-  };
-  function grantMedal(id) {
-    var st = getState();
-    if ((st.medals || []).indexOf(id) !== -1) return false;
-    updateState(function (x) {
-      return Object.assign({}, x, { medals: (x.medals || []).concat([id]) });
-    });
-    return true;
-  }
 
   /* ---------- スタイル ---------- */
   var css = [
@@ -432,6 +438,8 @@
     ".oto-plan-roof{position:absolute;z-index:30;right:1%;top:30%;width:11%;min-height:34%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(180deg,#7c3aed,#581c87);color:#fff;border:3px solid rgba(255,255,255,.75);border-radius:14px;cursor:pointer;font-family:inherit;font-weight:900;box-shadow:0 8px 18px rgba(0,0,0,.4);padding:6px 2px}",
     ".oto-plan-roof .vert{writing-mode:vertical-rl;font-size:13px;letter-spacing:.08em}",
     ".oto-plan-roof:active{transform:scale(.96)}",
+    ".oto-plan-roofbar{position:absolute;z-index:31;left:1%;top:1%;display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#7c3aed,#581c87);color:#fff;border:3px solid rgba(255,255,255,.8);border-radius:999px;cursor:pointer;font-family:inherit;font-weight:900;font-size:14px;box-shadow:0 8px 18px rgba(0,0,0,.4);padding:8px 14px}",
+    ".oto-plan-roofbar:active{transform:scale(.96)}",
     ".oto-princess-row{display:flex;justify-content:center;align-items:flex-end;gap:2px;flex-wrap:wrap}",
     ".oto-princess-row figure{margin:0;display:flex;flex-direction:column;align-items:center}",
     ".oto-princess-row img{height:86px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}",
@@ -552,12 +560,10 @@
     nextEl.style.display = "none";
     actionEl.innerHTML = "";
     var menu = el("div", "menu");
-    var cards = bench.songCards || [];
-    var readCount = (bench.readEpisodes || []).length;
     var chestCount = (s.chests || []).length;
-    menu.appendChild(menuButton("♪ むかしのうたクイズ", "うたカード " + cards.length + "/" + SONG_TITLES.length + "・せいかいで カードGET！", "#db2777", startQuiz));
+    menu.appendChild(menuButton("♪ むかしのうたクイズ", "ハーモニカと かしのクイズ 5もん", "#db2777", startQuiz));
     menu.appendChild(menuButton("🍙 おやつをもらう", "みんなのHPが +15 かい復するよ", "#ea580c", giveSnack));
-    menu.appendChild(menuButton("🌸 むかしばなしをきく", unread ? "あたらしいはなしが " + unread + "つ あるよ！（スタンプ " + readCount + "/" + eps.length + "）" : "スタンプ " + readCount + "/" + eps.length + "・バッハこうちょうと おかあさんのはなし", "#7c3aed", showEpisodes));
+    menu.appendChild(menuButton("🌸 むかしばなしをきく", unread ? "あたらしいはなしが " + unread + "つ あるよ！" : "バッハこうちょうと おかあさんのはなし", "#7c3aed", showEpisodes));
     menu.appendChild(menuButton("🗺 たからさがしのヒント", "たからもの " + chestCount + "/" + CHESTS.length + "・おもいでヒント", "#0284c7", giveHint));
     actionEl.appendChild(menu);
     if (rooftopOpen(s)) {
@@ -580,11 +586,8 @@
     return a;
   }
   function startQuiz() {
-    var haveCards = benchOf(getState()).songCards || [];
     function pick(list, n) {
-      var un = shuffle(list.filter(function (q) { return haveCards.indexOf(q.title) === -1; }));
-      var got = shuffle(list.filter(function (q) { return haveCards.indexOf(q.title) !== -1; }));
-      return un.concat(got).slice(0, n);
+      return shuffle(list).slice(0, n);
     }
     var melody = pick(MELODY_QUIZ, 3).map(function (q) { return { kind: "melody", data: q }; });
     var lyric = pick(LYRIC_QUIZ, 2).map(function (q) { return { kind: "lyric", data: q }; });
@@ -607,16 +610,7 @@
         answered = true;
         var answer = q.kind === "melody" ? q.data.title : q.data.answer;
         var ok = choice === answer;
-        var newCard = false;
-        if (ok) {
-          correct++;
-          var cardsNow = (benchOf(getState()).songCards || []).slice();
-          if (cardsNow.indexOf(q.data.title) === -1) {
-            cardsNow.push(q.data.title);
-            patchBench({ songCards: cardsNow });
-            newCard = true;
-          }
-        }
+        if (ok) correct++;
         playChime(ok);
         Array.prototype.forEach.call(choices.children, function (b) {
           b.disabled = true;
@@ -625,8 +619,7 @@
         });
         setScene(ok ? "happy" : "bench");
         showLine(ok ? "ばば" : "じじ",
-          (ok ? "せいかい！「" + answer + "」よ。\n" : "ざんねん、せいかいは「" + answer + "」だ。\n") + q.data.comment +
-          (newCard ? "\n🎴 うたカード「" + q.data.title + "」を てにいれた！（" + (benchOf(getState()).songCards || []).length + "/" + SONG_TITLES.length + "）" : ""));
+          (ok ? "せいかい！「" + answer + "」よ。\n" : "ざんねん、せいかいは「" + answer + "」だ。\n") + q.data.comment);
         nextEl.style.display = "none";
         var next = menuButton(idx + 1 < questions.length ? "つぎのもんだいへ ▶" : "けっかをみる ▶", "", "#059669", function () { idx++; ask(); });
         next.className = "wide-btn";
@@ -663,10 +656,8 @@
       var praise = correct === 5 ? "ぜんもんせいかい！ むかしのうたはかせ（はかせ）だな！"
         : correct >= 3 ? "よくしってるねえ。おかあさんも うたが じょうずだったのよ。"
         : "むかしのうたは、きくほど おぼえるものよ。また 遊びにきてね。";
-      var cardTotal = (benchOf(getState()).songCards || []).length;
-      var cardComplete = cardTotal >= SONG_TITLES.length && grantMedal("song-cards");
       playDialogue([
-        ["ばば", "けっかは 5もんなか " + correct + "もんせいかい！" + praise + (cardComplete ? "\n🎉 うたカードが ぜんぶ そろった！ コンプリートメダルを あげるね！" : cardTotal >= SONG_TITLES.length - 3 && cardTotal < SONG_TITLES.length ? "\nうたカードは あと " + (SONG_TITLES.length - cardTotal) + "まい！ もうすこしよ。" : "")],
+        ["ばば", "けっかは 5もんなか " + correct + "もんせいかい！" + praise],
         ["じじ", coins > 0 ? "ごほうびに コインを " + coins + "まい やろう。（いま " + ((s.coins || 0) + coins) + "コイン）"
           : "きょうのコインは もう渡したから、またあしたな。れんしゅうは なにかいでも していいぞ。"]
       ], correct >= 3 ? "happy" : "bench", function () { showMenu(); });
@@ -727,12 +718,7 @@
           var readNow = (benchOf(getState()).readEpisodes || []).slice();
           if (readNow.indexOf(ep.id) === -1) readNow.push(ep.id);
           patchBench({ readEpisodes: readNow });
-          var lines = ep.lines.slice();
-          if (readNow.length >= episodes(getState()).length && grantMedal("story-stamps")) {
-            lines.push(["ばば", "🎉 むかしばなしが ぜんぶ そろったね！ スタンプ コンプリート！ メダルを あげるよ。"]);
-            lines.push(["じじ", "ぜんぶ きいてくれて ありがとう。あとは みんなのうたで、さいごのフレーズを おもいだすだけだ。"]);
-          }
-          playDialogue(lines, "story", function () { showMenu(); });
+          playDialogue(ep.lines.slice(), "story", function () { showMenu(); });
         });
       }
       list.appendChild(b);
@@ -1332,7 +1318,6 @@
     clearGame();
     var st = getState();
     var princesses = rescuedPrincesses(st);
-    var cards = benchOf(st).songCards || [];
     setScene("rooftop");
     showLine("ユキプリンセス", callHero(st) + "、おくじょうへ ようこそ。プリンセス " + princesses.length + "ひとで、おちゃを のみながら ゆうひを みているのよ。あそびも あるわ。");
     nextEl.style.display = "none";
@@ -1353,17 +1338,9 @@
       var lines = princesses.map(function (pr) { return [pr.name, pr.line]; });
       playDialogue(lines, "rooftop", function () { showRooftop(); });
     }));
-    menu.appendChild(menuButton("♪ うたカードのうたをきく", "あつめたカード " + cards.length + "/" + SONG_TITLES.length, "#db2777", function () {
-      var playable = MELODY_QUIZ.filter(function (q) { return cards.indexOf(q.title) !== -1; });
-      if (!playable.length) {
-        playDialogue([
-          ["ユキプリンセス", "まだ うたカードが ないのね。こうていのベンチで ばばとじじの うたクイズに せいかいすると、カードが もらえるわ。"],
-          ["ユキプリンセス", "カードが 集まったら、おくじょうで そのうたを えんそうしてあげる。楽しみにしててね。"]
-        ], "rooftop", function () { showRooftop(); });
-        return;
-      }
-      var q = playable[Math.floor(Math.random() * playable.length)];
-      showLine("ユキプリンセス", "うたカード「" + q.title + "」を えんそうするわね。みんなで うたいましょう♪");
+    menu.appendChild(menuButton("♪ うたをきく", "プリンセスの えんそう", "#db2777", function () {
+      var q = MELODY_QUIZ[Math.floor(Math.random() * MELODY_QUIZ.length)];
+      showLine("ユキプリンセス", "「" + q.title + "」を えんそうするわね。みんなで うたいましょう♪");
       nextEl.style.display = "none";
       actionEl.innerHTML = "";
       playMelody(q.notes);
@@ -1377,7 +1354,6 @@
     menu.appendChild(menuButton("🗺 つぎのもくひょうをきく", "プリンセスの ナビゲート", "#0284c7", function () {
       var cleared = (st.bossCleared || []).length;
       var chestLeft = CHESTS.length - (st.chests || []).length;
-      var cardLeft = SONG_TITLES.length - cards.length;
       var goal = cleared < 6
         ? "つぎは " + (cleared + 1) + "ねんせいの チャレンジね。きょうしつで きょくを クリアして、ボスに ちょうせんしましょう。"
         : (st.finalStage || 0) < 2
@@ -1385,8 +1361,7 @@
           : "ぼうけんは 終わったけれど、メダルや たからもの集めは まだまだ 続くわ。";
       var lines = [["ユキプリンセス", goal]];
       if (chestLeft > 0) lines.push(["ユキプリンセス", "たからものは あと " + chestLeft + "こ。とおるおじさんや ばばとじじに ヒントを きいてみて。"]);
-      if (cardLeft > 0) lines.push(["ユキプリンセス", "うたカードは あと " + cardLeft + "まい。ベンチの うたクイズで 集めましょう。"]);
-      if (chestLeft === 0 && cardLeft === 0) lines.push(["ユキプリンセス", "コレクションは ばっちりね！ ずかんを みて、もうすぐ そろうものを 探してみて。"]);
+      if (chestLeft === 0) lines.push(["ユキプリンセス", "たからものは ばっちりね！ ずかんを みて、もうすぐ そろうものを 探してみて。"]);
       playDialogue(lines, "rooftop", function () { showRooftop(); });
     }));
     menu.appendChild(menuButton("🌸 ベンチへいく", "ばばとじじに あう", "#ea580c", function () { showMenu(); }));
@@ -1488,6 +1463,8 @@
     if (screen && screen !== "map") {
       if (benchBtn) benchBtn.remove();
       if (roofBtn) roofBtn.remove();
+      var rb = document.querySelector(".oto-plan-roofbar");
+      if (rb) rb.remove();
       return;
     }
     var plan = document.querySelector(".plan-corridor");
@@ -1531,6 +1508,29 @@
     } else if (benchBtn) {
       benchBtn.remove();
     }
+    /* どのフロアからでも見つかる おくじょう入口 */
+    var roofBar = document.querySelector(".oto-plan-roofbar");
+    if (!roofBar) {
+      roofBar = el("button", "oto-plan-roofbar");
+      roofBar.type = "button";
+      roofBar.addEventListener("click", function () {
+        ensureAudio();
+        if (rooftopOpen(getState())) {
+          openOverlay("rooftop");
+          playDialogue([["ユキプリンセス", "かいだんを のぼって きてくれたのね。おくじょうへ ようこそ。"]], "rooftop", function () { showRooftop(); });
+          return;
+        }
+        openOverlay();
+        playDialogue([
+          ["ばば", "おくじょうへの かいだんはね、まだ かぎが かかっているのよ。"],
+          ["じじ", "ユキプリンセスを たすけたら、のぼれるように なるぞ。まずは きょうしつで がんばるんだ。"]
+        ], "rooftop", function () { showMenu(); });
+      });
+      plan.appendChild(roofBar);
+    }
+    var rbOpen = rooftopOpen(s);
+    roofBar.textContent = rbOpen ? "🪜 おくじょうへ" : "🔒 おくじょうへ";
+    roofBar.setAttribute("aria-label", rbOpen ? "かいだんを のぼって おくじょうへ いく" : "おくじょうへの かいだん（かぎが かかっている）");
     /* 3かいの かいだんから おくじょうへ のぼる */
     if (floorLabel === "3かい") {
       var roofOpen = rooftopOpen(s);
