@@ -26,10 +26,25 @@
          app.js の __otoBetaVersion を同じ値に上げる）。 -->
     <script>
       (function () {
-        var version = "2026.12.16.2";
+        var version = "2026.12.16.6";
         var v = new URLSearchParams(window.location.search).get("v") || version;
         window.__otoAssetVersion = v;
         window.__otoStaticVersion = version;
+        try {
+          fetch("index.html?check=" + Date.now(), { cache: "no-store" })
+            .then(function (res) { return res.ok ? res.text() : ""; })
+            .then(function (text) {
+              var m = text.match(/var version = "([^"]+)"/);
+              if (!m || m[1] === version) return;
+              var key = "otoranger-auto-update-" + m[1];
+              if (sessionStorage.getItem(key)) return;
+              sessionStorage.setItem(key, "1");
+              var url = new URL(window.location.href);
+              url.searchParams.set("v", String(Date.now()));
+              window.location.replace(url.toString());
+            })
+            .catch(function () {});
+        } catch (e) {}
         var link = document.createElement("link");
         link.rel = "stylesheet";
         link.href = "app.css?v=" + encodeURIComponent(v);
@@ -77,12 +92,12 @@
         files.forEach(function (name) {
           var s = document.createElement("script");
           s.async = false;
-          s.src = name + "?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.16.2");
+          s.src = name + "?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.16.6");
           document.body.appendChild(s);
         });
         var app = document.createElement("script");
         app.async = false;
-        app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.16.2");
+        app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.16.6");
         document.body.appendChild(app);
       })();
     </script>
