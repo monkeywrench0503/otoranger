@@ -97,12 +97,91 @@
     var b = bench();
     setTimeout(function () { if (b && b.go) b.go(screen); }, 30);
   }
+  /* ストーリーの繋ぎ目ジャンプ: ボス撃破の結果画面 → 救出会話 → 進級・新メンバー加入
+     （6年はとおる救出→ムキムキ変身、最終決戦はバッハ撃破→キタ救出→エンディング）まで
+     本編と同じ流れで再生する。会話は本編の window.__otoStory が組み立てるので文言がずれない。
+     状態はその場面の直後相当に寄せる（新メンバーは私服＝スーツ未購入）。 */
+  var PRINCESS_BY_GRADE = ["yuki", "maya", "sanae", "kaori", "saki"];
+  function goStory(kind, grade) {
+    var story = window.__otoStory;
+    if (!story) { flash("ストーリー再生の準備ができていないよ（最新版に更新してね）"); return; }
+    takeSnapshot();
+    var hero = (state() || {}).hero || "uta";
+    var events, title, lines, returnTo;
+    if (kind === "rescueJoin") {
+      var party = story.party(grade + 1, hero);
+      var memberId = story.label(grade, hero).memberId;
+      events = story.rescueJoin(grade, hero, 9999);
+      title = "ボスに かった！";
+      lines = ["（テストジャンプ：" + grade + "ねんせい ボスげきは直後）"];
+      returnTo = { name: "classroom", grade: grade + 1 };
+      window.__otoTooruMacho = false;
+      update(function (s) {
+        return Object.assign({}, s, {
+          joined: party, suits: party.filter(function (id) { return id !== memberId; }),
+          tutorialStep: 99, grade: grade + 1, coins: Math.max(s.coins || 0, 9999),
+          bossCleared: [1, 2, 3, 4, 5, 6].slice(0, grade),
+          rescued: PRINCESS_BY_GRADE.slice(0, grade),
+          finalStage: 0,
+          flags: Object.assign({}, s.flags || {}, { betaUnlockAll: true })
+        });
+      });
+    } else if (kind === "tooru") {
+      events = story.tooru();
+      title = "ボスに かった！";
+      lines = ["（テストジャンプ：6ねんせい ボスげきは直後）"];
+      returnTo = { name: "classroom", grade: 6 };
+      window.__otoTooruMacho = false;
+      update(function (s) {
+        return Object.assign({}, unlockAll(s), {
+          coins: Math.max(s.coins || 0, 9999),
+          bossCleared: [1, 2, 3, 4, 5, 6],
+          rescued: PRINCESS_BY_GRADE.slice(), finalStage: 0
+        });
+      });
+    } else if (kind === "beethoven") {
+      events = story.beethoven();
+      title = "ボスに かった！";
+      lines = ["（テストジャンプ：ベートーベン教頭げきは直後）"];
+      returnTo = { name: "map" };
+      window.__otoTooruMacho = true;
+      update(function (s) {
+        return Object.assign({}, unlockAll(s), {
+          coins: Math.max(s.coins || 0, 9999),
+          bossCleared: [1, 2, 3, 4, 5, 6],
+          rescued: PRINCESS_BY_GRADE.concat(["tooru"]), finalStage: 1
+        });
+      });
+    } else { /* bach: キタ救出会話 → エンディング */
+      events = story.bach();
+      title = "ボスに かった！";
+      lines = ["（テストジャンプ：バッハ校長げきは直後）"];
+      returnTo = { name: "ending" };
+      window.__otoTooruMacho = true;
+      update(function (s) {
+        return Object.assign({}, unlockAll(s), {
+          coins: Math.max(s.coins || 0, 9999),
+          bossCleared: [1, 2, 3, 4, 5, 6],
+          rescued: PRINCESS_BY_GRADE.concat(["tooru", "kita"]), finalStage: 2
+        });
+      });
+    }
+    closePanel();
+    if (window.__otoBenchOverlay) window.__otoBenchOverlay.close();
+    var b = bench();
+    setTimeout(function () {
+      if (b && b.go) b.go({ name: "result", title: title, ok: true, lines: lines, events: events, returnTo: returnTo });
+    }, 30);
+  }
+
   function openOverlayMode(mode) {
     takeSnapshot();
     update(unlockAll);
     closePanel();
     setTimeout(function () {
-      if (window.__otoBenchOverlay) window.__otoBenchOverlay.open(mode);
+      if (!window.__otoBenchOverlay) return;
+      if (mode === "finalForm") window.__otoBenchOverlay.finalForm();
+      else window.__otoBenchOverlay.open(mode);
     }, 30);
   }
 
@@ -185,6 +264,18 @@
     btn(g1, "👾 バッハ校長 紹介", function () { go({ name: "bossIntro", grade: 6, song: 16, finalId: "bach" }); });
     btn(g1, "⚔ バッハ校長 直接戦闘", function () { go({ name: "challenge", grade: 6, song: 16, finalId: "bach" }); });
 
+    var g1b = section(box, "ストーリーの繋ぎ目（救出 → 進級 → 新メンバー加入／最終決戦 → エンディング）");
+    box.insertBefore(el("p", "ボスを倒した直後の結果画面から、会話の流れをそのまま再生するよ。終わると本編と同じ場所（次の学年の教室／エンディング）へ進む。状態はその場面に合わせて変わるので、戻したいときは上の「適用前の状態に戻す」を使ってね。"), g1b);
+    var heroNow = (state() || {}).hero || "uta";
+    for (var sg = 1; sg <= 5; sg++) (function (grade) {
+      var lab = window.__otoStory ? window.__otoStory.label(grade, heroNow) : { princess: "", member: "" };
+      btn(g1b, "👑 " + grade + "年ボス撃破後：" + lab.princess + "救出 → " + (grade + 1) + "年生・" + lab.member + "加入",
+        function () { goStory("rescueJoin", grade); }, "main");
+    })(sg);
+    btn(g1b, "💪 6年ボス撃破後：とおるおじさん救出 → ムキムキ変身", function () { goStory("tooru", 6); }, "main");
+    btn(g1b, "🎹 ベートーベン教頭撃破後 → バッハ校長へ（繋ぎ目）", function () { goStory("beethoven", 6); }, "main");
+    btn(g1b, "👑 バッハ校長撃破後：キタプリンセス救出 → エンディングまで", function () { goStory("bach", 6); }, "main");
+
     var g2 = section(box, "きょうしつ（学年ごと）・曲へ直接");
     for (var gr = 1; gr <= 6; gr++) (function (grade) {
       btn(g2, "🏫 " + grade + "ねんせい きょうしつ", function () { go({ name: "classroom", grade: grade }); });
@@ -216,6 +307,7 @@
     var g5 = section(box, "場所・イベント・その他画面");
     btn(g5, "♛ おくじょう（屋上）", function () { openOverlayMode("rooftop"); }, "main");
     btn(g5, "🌸 こうていのベンチ（ばばとじじ）", function () { openOverlayMode("bench"); }, "main");
+    btn(g5, "🌟 ベンチ最終形態（じじばば うた守り変身）", function () { openOverlayMode("finalForm"); }, "main");
     btn(g5, "🎉 エンディング", function () { go({ name: "ending" }); }, "main");
     btn(g5, "🗺 がくえんマップ", function () { go({ name: "map" }); });
     btn(g5, "🛒 ばいてん", function () { go({ name: "shop" }); });
