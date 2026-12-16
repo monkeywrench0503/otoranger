@@ -12,7 +12,8 @@
   var IMG = {
     bench: "jijibaba-bench-k7x2p9qm.webp",
     story: "jijibaba-story-m4t8w1rz.webp",
-    happy: "jijibaba-happy-q9d3n6vx.webp"
+    happy: "jijibaba-happy-q9d3n6vx.webp",
+    rooftop: "rooftop-hoshizora.webp"
   };
   function imgSrc(name) {
     var dict = window.__OTORANGER_IMG__;
@@ -148,26 +149,43 @@
       comment: "ばば「この曲、世界で はじめて レコードに 録音（ろくおん）された歌の ひとつなのよ」" }
   ];
   var LYRIC_QUIZ = [
-    { q: "「でんでん むしむし ○○○○○」\n○○○○○に 入るのは？", choices: ["かたつむり", "てんとうむし", "かぶとむし"], answer: "かたつむり",
+    { title: "かたつむり", q: "「でんでん むしむし ○○○○○」\n○○○○○に 入るのは？", choices: ["かたつむり", "てんとうむし", "かぶとむし"], answer: "かたつむり",
       comment: "ばば「雨の日、おかあさんは 傘（かさ）も ささずに かたつむりを さがしてたわ」" },
-    { q: "「ゆうやけ こやけで ○○ くれる」\n○○に 入るのは？", choices: ["ひが", "つきが", "ほしが"], answer: "ひが",
+    { title: "ゆうやけこやけ", q: "「ゆうやけ こやけで ○○ くれる」\n○○に 入るのは？", choices: ["ひが", "つきが", "ほしが"], answer: "ひが",
       comment: "じじ「このベンチから見る ゆうやけは 格別（かくべつ）だ。むかしは バッハ先生も いっしょに 見てたんだがな…」" },
-    { q: "「はるが きた はるが きた ○○に きた」\n○○に 入るのは？", choices: ["どこ", "やま", "うみ"], answer: "どこ",
+    { title: "はるがきた", q: "「はるが きた はるが きた ○○に きた」\n○○に 入るのは？", choices: ["どこ", "やま", "うみ"], answer: "どこ",
       comment: "ばば「『どこにきた』の あとは『山にきた、里にきた、野にもきた』って つづくのよ」" },
-    { q: "「やねより たかい ○○○○○」\n○○○○○に 入るのは？", choices: ["こいのぼり", "ふきながし", "かざぐるま"], answer: "こいのぼり",
+    { title: "こいのぼり", q: "「やねより たかい ○○○○○」\n○○○○○に 入るのは？", choices: ["こいのぼり", "ふきながし", "かざぐるま"], answer: "こいのぼり",
       comment: "じじ「五月になると 校庭（こうてい）に 大きな こいのぼりが あがったもんだ」" },
-    { q: "「うみは ひろいな ○○○○な」\n○○○○に 入るのは？", choices: ["おおきい", "あおい", "ふかい"], answer: "おおきい",
+    { title: "うみ", q: "「うみは ひろいな ○○○○な」\n○○○○に 入るのは？", choices: ["おおきい", "あおい", "ふかい"], answer: "おおきい",
       comment: "ばば「おかあさんは 海の歌を うたうと、声が のびのびしてたのよ」" },
-    { q: "「ぶんぶんぶん はちが ○○」\n○○に 入るのは？", choices: ["とぶ", "なく", "ねる"], answer: "とぶ",
+    { title: "ぶんぶんぶん", q: "「ぶんぶんぶん はちが ○○」\n○○に 入るのは？", choices: ["とぶ", "なく", "ねる"], answer: "とぶ",
       comment: "じじ「花壇（かだん）の 花に はちが 来るころは、この歌の 季節だ」" },
-    { q: "「どんぐり ころころ ○○○○○○」\n○○○○○○に 入るのは？", choices: ["どんぶりこ", "ころころこ", "どんぐりこ"], answer: "どんぶりこ",
+    { title: "どんぐりころころ", q: "「どんぐり ころころ ○○○○○○」\n○○○○○○に 入るのは？", choices: ["どんぶりこ", "ころころこ", "どんぐりこ"], answer: "どんぶりこ",
       comment: "ばば「どんぐりを ポケットいっぱいに 集める子が いてね…だれだったかしら」" },
-    { q: "「あきの ゆうひに てる ○○○○○」\n○○○○○に 入るのは？", choices: ["やまもみじ", "あかとんぼ", "すすきはら"], answer: "やまもみじ",
+    { title: "もみじ", q: "「あきの ゆうひに てる ○○○○○」\n○○○○○に 入るのは？", choices: ["やまもみじ", "あかとんぼ", "すすきはら"], answer: "やまもみじ",
       comment: "じじ「『もみじ』は 合唱（がっしょう）でも 人気の曲だ。上のパートと 下のパートが 重なるんだ」" },
-    { q: "「もう いいかい」「まあだだよ」\nこれは 何という歌の かけ声？", choices: ["かくれんぼ", "かごめかごめ", "はないちもんめ"], answer: "かくれんぼ",
+    { title: "かくれんぼ", q: "「もう いいかい」「まあだだよ」\nこれは 何という歌の かけ声？", choices: ["かくれんぼ", "かごめかごめ", "はないちもんめ"], answer: "かくれんぼ",
       comment: "ばば「校庭（こうてい）で かくれんぼを すると、だれかは 必ず このベンチの うしろに かくれたのよ」" },
-    { q: "「あたまを くもの うえに だし」\nこれは 何の山の歌？", choices: ["ふじ山", "あさま山", "たかお山"], answer: "ふじ山",
-      comment: "じじ「晴れた日は、校舎（こうしゃ）の 屋上（おくじょう）から 山が 見えたもんだ」" }
+    { title: "ふじ山", q: "「あたまを くもの うえに だし」\nこれは 何の山の歌？", choices: ["ふじ山", "あさま山", "たかお山"], answer: "ふじ山",
+      comment: "じじ「晴れた日は、校舎（こうしゃ）の 屋上（おくじょう）から 山が 見えたもんだ」" },
+    // ここから音楽の教科書の歌唱共通教材を優先して追加
+    { title: "ひらいたひらいた", q: "「ひらいた ひらいた ○○○の はなが ひらいた」\n○○○に 入るのは？", choices: ["れんげ", "さくら", "うめ"], answer: "れんげ",
+      comment: "ばば「『ひらいたひらいた』は 1年生の 歌唱共通教材よ。れんげの花が ひらく歌ね」" },
+    { title: "日のまる", q: "「しろじに ○○○ ひのまる そめて」\n○○○に 入るのは？", choices: ["あかく", "あおく", "きいろく"], answer: "あかく",
+      comment: "じじ「『日のまる』も 1年生の 歌唱共通教材だ」" },
+    { title: "虫のこえ", q: "「チンチロ チンチロ チンチロリン」\nこれは 何の虫の鳴き声？", choices: ["まつむし", "すずむし", "こおろぎ"], answer: "まつむし",
+      comment: "ばば「『虫のこえ』は 2年生の 歌唱共通教材。すずむしは リンリンリンよ」" },
+    { title: "茶つみ", q: "「なつも ちかづく ○○○○○○○○」\n○○○○○○○○に 入るのは？", choices: ["はちじゅうはちや", "はちじゅうや", "きゅうじゅうはちや"], answer: "はちじゅうはちや",
+      comment: "じじ「『茶つみ』は 3年生の 歌唱共通教材。八十八夜は お茶つみの 季節だ」" },
+    { title: "春の小川", q: "「はるの おがわは ○○○○ いくよ」\n○○○○に 入るのは？", choices: ["さらさら", "どんどん", "ゆらゆら"], answer: "さらさら",
+      comment: "ばば「『春の小川』は 3年生の 歌唱共通教材よ」" },
+    { title: "さくらさくら", q: "「さくら さくら ○○○○○○○」\n○○○○○○○に 入るのは？", choices: ["のやまもさとも", "うみもやまも", "まちもむらも"], answer: "のやまもさとも",
+      comment: "じじ「『さくらさくら』は 4年生の 歌唱共通教材だ」" },
+    { title: "おぼろ月夜", q: "「なのはなばたけに ○○○○○」\n○○○○○に 入るのは？", choices: ["いりひうすれ", "つきがのぼり", "ほしがひかり"], answer: "いりひうすれ",
+      comment: "ばば「『おぼろ月夜』は 6年生の 歌唱共通教材。夕日の歌なのよ」" },
+    { title: "われは海の子", q: "「われは うみのこ ○○○○○」\n○○○○○に 入るのは？", choices: ["しらなみの", "あおぞらの", "かもめの"], answer: "しらなみの",
+      comment: "じじ「『われは海の子』も 6年生の 歌唱共通教材だ」" }
   ];
 
   /* ---------- むかしばなし（伏線エピソード・本編9話版に統一） ---------- */
@@ -189,7 +207,7 @@
           ["ばば", "この ベンチはね、" + motherOf + "が 小さいころから あるのよ。雨の日でも ここに すわって、よく 歌ってたわ。"],
           ["じじ", "歌うとね、音符が 傘みたいに 集まってきて、濡れなかったんだ。ほんとだぞ。"],
           ["ばば", "だから " + hero + "が 歌うと、音符が よってくるの。おかあさん譲りの 声なのよ。"],
-          ["じじ", "バッハ校長も 若いころ、その歌を 聞いてたんだ。…あの人はね、書ききれない 音が あると、どうにも 落ち着かなかったんだよ。"]
+          ["じじ", "バッハ校長も 若いころ、その歌を 聞いてたんだ。…でもね、あの歌の 最後のフレーズだけ、歌詞も メロディーも、誰も 思い出せなくなっちまったんだよ。"]
         ]
       },
       {
@@ -228,12 +246,13 @@
         ]
       },
       {
-        id: "missing-last-note", title: "ピアノの 星印と 最後の音", unlock: cleared >= 4, unlockText: locked,
+        id: "missing-last-note", title: "ピアノの 星印と 最後のフレーズ", unlock: cleared >= 4, unlockText: locked,
         lines: [
           ["じじ", "音楽室の ピアノにはね、小さな 星印が ついてる。まだ 会っていない プリンセスが、子どものころに つけた印だ。"],
-          ["ばば", "あの子は いつも言ってたわ。「みんなの音が ひとつに なったとき、最後の音は みんなで 見つけるの」って。"],
-          ["じじ", "バッハ校長は、その最後の音を 自分の楽譜に 書けなかった。書けないから、閉じ込めたんだろうな。"],
-          ["ばば", "だから " + hero + "たちなら 見つけられるわ。楽譜の外で、みんなで 歌いながらね。"]
+          ["ばば", "あの子たちの 歌には、最後のフレーズが あったの。歌詞も メロディーも、みんなで 歌うための 一節よ。でも今は、誰も 思い出せないの。"],
+          ["じじ", "バッハ校長は、その最後のフレーズを 自分の楽譜に 書けなかった。書けないから、閉じ込めたんだろうな。"],
+          ["ばば", "あの子は 言ってたわ。「みんなの音が ひとつに なったとき、星印に 触れてごらん。最後のフレーズは、みんなで 思い出すの」って。"],
+          ["じじ", "だから " + hero + "たちなら 思い出せるさ。楽譜の外で、みんなで 歌いながらな。"]
         ]
       },
       {
@@ -241,7 +260,8 @@
         lines: [
           ["ばば", "最近ね、風の音に 混じって、おかあさんたちの 歌が 聞こえるの。少しずつ、戻ってきてるのよ。"],
           ["じじ", "プリンセスたちが 戻るたび、学園の 音が 明るくなる。鳥の声も、鐘の音もな。"],
-          ["ばば", "あと少しよ。最後まで、みんなで 歌いながら 行きなさい。おやつは いつでも ここに あるからね。"]
+          ["ばば", "歌の 手前までは、少しずつ 思い出せるように なってきたわ。あとは 最後のフレーズだけ…ピアノの 星印が、光ってる気がするの。"],
+          ["じじ", "あと少しだ。最後まで、みんなで 歌いながら 行きな。おやつは いつでも ここに あるからな。"]
         ]
       },
       {
@@ -257,7 +277,7 @@
         lines: [
           ["ばば", "バッハ校長がね、さっき ここに 来て「一緒に 歌っても いいですか」って 言ったのよ。"],
           ["じじ", "ベートーベン教頭も、拍を 少し 間違えて 笑ってた。あんな顔、久しぶりに 見たなあ。"],
-          ["ばば", "キタプリンセスの ピアノの 最後の音、見つかったでしょう？ みんなの声が、最後の音だったのよ。"],
+          ["ばば", "ピアノの 星印に 触れたら、最後のフレーズが 戻ってきたでしょう？ 歌詞も メロディーも そろって、曲が 完成したのよ。みんなで 歌えたから、音楽も 戻ってきたのね。"],
           ["じじ", "よくやったな、" + hero + "。このベンチは いつでも 空いてる。歌いたくなったら、また おいで。"]
         ]
       }
@@ -266,25 +286,84 @@
 
   /* ---------- たからさがしのヒント ---------- */
   var CHESTS = [
-    { id: "chest-1", place: "グラウンド",
+    { id: "chest-4", place: "ほけんしつ", minCleared: 0,
+      hints: [
+        ["ばば", "たからばこは、けがを したら 行く部屋に あるのよ。星印の ばんそうこうを 思い出すわ。"],
+        ["じじ", "ほけんしつの くすりばこの おくを 見てみな。"],
+        ["ばば", "ほけんしつに 入って「くすりばこ」を タップしてみて。おくに あるはずよ。"]
+      ] },
+    { id: "chest-1", place: "グラウンド", minCleared: 1,
       hints: [
         ["じじ", "たからばこか。むかし、グラウンドの すみに 大きな木が あってな。子どもたちが 根っこのところに 宝物を かくして 遊んでたもんだ。"],
         ["ばば", "グラウンドに 入ったら、すみの木の あたりを よく 見てごらん。とおるおじさんも そこを 気にしてたわよ。"],
         ["じじ", "グラウンドの「すみの木」を 直接タップしてみな。根っこのところに あるはずだ。"]
       ] },
-    { id: "chest-2", place: "としょしつ",
+    { id: "chest-2", place: "としょしつ", minCleared: 1,
       hints: [
         ["ばば", "つぎの たからばこは、校舎（こうしゃ）の中の 静かな部屋よ。本の においが するところね。"],
-        ["じじ", "としょしつの おくの本棚（ほんだな）。むかし " + "おかあさんが 本のうしろに 宝の地図（ちず）を かくしてたことがあってな。"],
+        ["じじ", "としょしつの おくの本棚（ほんだな）。むかし おかあさんが 本のうしろに 宝の地図（ちず）を かくしてたことがあってな。"],
         ["ばば", "としょしつに 入って「おくの本棚」を タップしてみて。本の うしろに あるはずよ。"]
       ] },
-    { id: "chest-3", place: "ダンススタジオ",
+    { id: "chest-5", place: "しちょうかくしつ", minCleared: 1,
+      hints: [
+        ["じじ", "おとを 聞く部屋に、わしの わすれものが あるかもしれん。"],
+        ["ばば", "しちょうかくしつの スピーカーの うらを 見てごらん。"],
+        ["じじ", "しちょうかくしつに 入って「スピーカー」を タップしてみな。うらがわだ。"]
+      ] },
+    { id: "chest-6", place: "おんがくじゅんびしつ", minCleared: 2,
+      hints: [
+        ["ばば", "がっきが たくさん ある部屋に、若いころの バッハ先生の 思い出が 残ってるのよ。"],
+        ["じじ", "おんがくじゅんびしつの がっきだなの おくだ。"],
+        ["ばば", "おんがくじゅんびしつに 入って「がっきだな」を タップしてみて。"]
+      ] },
+    { id: "chest-7", place: "びじゅつしつ", minCleared: 2,
+      hints: [
+        ["じじ", "いろとりどりの 部屋に、音の色の たからが あるらしいぞ。"],
+        ["ばば", "びじゅつしつの えのぐだなを よく 見てごらん。"],
+        ["じじ", "びじゅつしつに 入って「えのぐだな」を タップしてみな。"]
+      ] },
+    { id: "chest-8", place: "コンピュータしつ", minCleared: 3,
+      hints: [
+        ["ばば", "パソコンが ならぶ部屋に、ベートーベン教頭の 思い出が あるのよ。"],
+        ["じじ", "コンピュータしつの パソコンの うらを 見てみな。"],
+        ["ばば", "コンピュータしつに 入って「パソコン」を タップしてみて。うらがわよ。"]
+      ] },
+    { id: "chest-9", place: "りかしつ", minCleared: 3,
+      hints: [
+        ["じじ", "チャレンジへやの ひとつ、じっけんする部屋に たからがあるぞ。"],
+        ["ばば", "りかしつの じっけん台の したを のぞいてごらん。"],
+        ["じじ", "りかしつに 入って「じっけん台」を タップしてみな。しただ。"]
+      ] },
+    { id: "chest-10", place: "しゃかいかしつ", minCleared: 3,
+      hints: [
+        ["ばば", "もうひとつの チャレンジへや、れきしの部屋に むかしの学園の 思い出が あるのよ。"],
+        ["じじ", "しゃかいかしつの 大きな ちずの うらを 見てみな。"],
+        ["ばば", "しゃかいかしつに 入って「大きな ちず」を タップしてみて。うらがわよ。"]
+      ] },
+    { id: "chest-3", place: "ダンススタジオ", minCleared: 5,
       hints: [
         ["じじ", "さいごの たからばこは、上の階の リズムが 聞こえる部屋だ。"],
         ["ばば", "ダンススタジオの 大きな鏡（かがみ）…あれ、むかしから「うらのある鏡」って 言われてたのよ。"],
         ["じじ", "ダンススタジオに 入って「大きな鏡」を タップしてみな。うらがわに あるはずだ。"]
       ] }
   ];
+
+  /* ---------- コレクション（ずかん用に本体へ公開） ---------- */
+  var SONG_TITLES = MELODY_QUIZ.map(function (q) { return q.title; })
+    .concat(LYRIC_QUIZ.map(function (q) { return q.title; }));
+  window.__otoCollection = {
+    songs: SONG_TITLES,
+    stories: episodes({ hero: "uta", joined: ["uta"], rescued: [], bossCleared: [], finalStage: 0 })
+      .map(function (e) { return { id: e.id, title: e.title }; })
+  };
+  function grantMedal(id) {
+    var st = getState();
+    if ((st.medals || []).indexOf(id) !== -1) return false;
+    updateState(function (x) {
+      return Object.assign({}, x, { medals: (x.medals || []).concat([id]) });
+    });
+    return true;
+  }
 
   /* ---------- スタイル ---------- */
   var css = [
@@ -308,6 +387,7 @@
     "#oto-bench-overlay .speaker.jiji{background:#0369a1}",
     "#oto-bench-overlay .speaker.hero{background:#dc2626}",
     "#oto-bench-overlay .speaker.none{background:#92400e}",
+    "#oto-bench-overlay .speaker.princess{background:#7c3aed}",
     "#oto-bench-overlay .line{font-size:1.08rem;font-weight:800;line-height:1.65;color:#292524;white-space:pre-wrap}",
     "#oto-bench-overlay .next{position:absolute;right:.9rem;bottom:.45rem;font-weight:900;color:#b45309;animation:oto-bench-blink 1s ease-in-out infinite}",
     "@keyframes oto-bench-blink{0%,100%{opacity:.25}50%{opacity:1}}",
@@ -351,7 +431,7 @@
     var s = getState();
     var label = who === "hero" ? heroInfo(s).short : who;
     speakerEl.textContent = label || "こうていのベンチ";
-    speakerEl.className = "speaker " + (who === "ばば" ? "baba" : who === "じじ" ? "jiji" : who === "hero" ? "hero" : "none");
+    speakerEl.className = "speaker " + (who === "ばば" ? "baba" : who === "じじ" ? "jiji" : who === "hero" ? "hero" : (who && who.indexOf("プリンセス") !== -1) ? "princess" : "none");
     lineEl.textContent = text;
   }
   function playDialogue(lines, scene, done) {
@@ -394,11 +474,19 @@
     nextEl.style.display = "none";
     actionEl.innerHTML = "";
     var menu = el("div", "menu");
-    menu.appendChild(menuButton("♪ むかしのうたクイズ", "メロディー当て・歌詞クイズ（5もん）", "#db2777", startQuiz));
-    menu.appendChild(menuButton("🍙 おやつをもらう", "みんなのHPが +30 回復するよ", "#ea580c", giveSnack));
-    menu.appendChild(menuButton("🌸 むかしばなしを聞く", unread ? "新しい話が " + unread + "つ あるよ！" : "バッハ校長と おかあさんの話", "#7c3aed", showEpisodes));
-    menu.appendChild(menuButton("🗺 たからさがしのヒント", "ばばとじじの 思い出ヒント", "#0284c7", giveHint));
+    var cards = bench.songCards || [];
+    var readCount = (bench.readEpisodes || []).length;
+    var chestCount = (s.chests || []).length;
+    menu.appendChild(menuButton("♪ むかしのうたクイズ", "うたカード " + cards.length + "/" + SONG_TITLES.length + "・せいかいで カードGET！", "#db2777", startQuiz));
+    menu.appendChild(menuButton("🍙 おやつをもらう", "みんなのHPが +15 回復するよ", "#ea580c", giveSnack));
+    menu.appendChild(menuButton("🌸 むかしばなしを聞く", unread ? "新しい話が " + unread + "つ あるよ！（スタンプ " + readCount + "/" + eps.length + "）" : "スタンプ " + readCount + "/" + eps.length + "・バッハ校長と おかあさんの話", "#7c3aed", showEpisodes));
+    menu.appendChild(menuButton("🗺 たからさがしのヒント", "たからもの " + chestCount + "/" + CHESTS.length + "・思い出ヒント", "#0284c7", giveHint));
     actionEl.appendChild(menu);
+    if (rooftopOpen(s)) {
+      var roof = menuButton("♛ おくじょうへ行く", "プリンセスの ナビ場所", "#7c3aed", function () { showRooftop(); });
+      roof.className = "wide-btn";
+      actionEl.appendChild(roof);
+    }
     var back = menuButton("← がくえんに もどる", "", "#57534e", closeOverlay);
     back.className = "wide-btn";
     actionEl.appendChild(back);
@@ -414,8 +502,14 @@
     return a;
   }
   function startQuiz() {
-    var melody = shuffle(MELODY_QUIZ).slice(0, 3).map(function (q) { return { kind: "melody", data: q }; });
-    var lyric = shuffle(LYRIC_QUIZ).slice(0, 2).map(function (q) { return { kind: "lyric", data: q }; });
+    var haveCards = benchOf(getState()).songCards || [];
+    function pick(list, n) {
+      var un = shuffle(list.filter(function (q) { return haveCards.indexOf(q.title) === -1; }));
+      var got = shuffle(list.filter(function (q) { return haveCards.indexOf(q.title) !== -1; }));
+      return un.concat(got).slice(0, n);
+    }
+    var melody = pick(MELODY_QUIZ, 3).map(function (q) { return { kind: "melody", data: q }; });
+    var lyric = pick(LYRIC_QUIZ, 2).map(function (q) { return { kind: "lyric", data: q }; });
     var questions = shuffle(melody.concat(lyric));
     var idx = 0, correct = 0;
     playDialogue([
@@ -435,7 +529,16 @@
         answered = true;
         var answer = q.kind === "melody" ? q.data.title : q.data.answer;
         var ok = choice === answer;
-        if (ok) correct++;
+        var newCard = false;
+        if (ok) {
+          correct++;
+          var cardsNow = (benchOf(getState()).songCards || []).slice();
+          if (cardsNow.indexOf(q.data.title) === -1) {
+            cardsNow.push(q.data.title);
+            patchBench({ songCards: cardsNow });
+            newCard = true;
+          }
+        }
         playChime(ok);
         Array.prototype.forEach.call(choices.children, function (b) {
           b.disabled = true;
@@ -444,7 +547,8 @@
         });
         setScene(ok ? "happy" : "bench");
         showLine(ok ? "ばば" : "じじ",
-          (ok ? "せいかい！「" + answer + "」よ。\n" : "ざんねん、正解は「" + answer + "」だ。\n") + q.data.comment);
+          (ok ? "せいかい！「" + answer + "」よ。\n" : "ざんねん、正解は「" + answer + "」だ。\n") + q.data.comment +
+          (newCard ? "\n🎴 うたカード「" + q.data.title + "」を てにいれた！（" + (benchOf(getState()).songCards || []).length + "/" + SONG_TITLES.length + "）" : ""));
         nextEl.style.display = "none";
         var next = menuButton(idx + 1 < questions.length ? "つぎの問題へ ▶" : "けっかを見る ▶", "", "#059669", function () { idx++; ask(); });
         next.className = "wide-btn";
@@ -472,7 +576,7 @@
       var s = getState();
       var bench = benchOf(s);
       var firstToday = bench.quizCoinDate !== todayKey();
-      var coins = firstToday ? correct * 3 + (correct === 5 ? 5 : 0) : 0;
+      var coins = firstToday ? correct * 2 + (correct === 5 ? 2 : 0) : 0;
       var best = Math.max(bench.quizBest || 0, correct);
       patchBench({ quizBest: best, quizCoinDate: todayKey() });
       if (coins > 0) {
@@ -481,15 +585,17 @@
       var praise = correct === 5 ? "全問正解！ むかしの歌博士（はかせ）だな！"
         : correct >= 3 ? "よく知ってるねえ。おかあさんも 歌が 上手だったのよ。"
         : "むかしの歌は、聞くほど 覚えるものよ。また 遊びにきてね。";
+      var cardTotal = (benchOf(getState()).songCards || []).length;
+      var cardComplete = cardTotal >= SONG_TITLES.length && grantMedal("song-cards");
       playDialogue([
-        ["ばば", "けっかは 5もん中 " + correct + "もん正解！" + praise],
+        ["ばば", "けっかは 5もん中 " + correct + "もん正解！" + praise + (cardComplete ? "\n🎉 うたカードが ぜんぶ そろった！ コンプリートメダルを あげるね！" : cardTotal >= SONG_TITLES.length - 3 && cardTotal < SONG_TITLES.length ? "\nうたカードは あと " + (SONG_TITLES.length - cardTotal) + "まい！ もうすこしよ。" : "")],
         ["じじ", coins > 0 ? "ごほうびに コインを " + coins + "まい やろう。（いま " + ((s.coins || 0) + coins) + "コイン）"
           : "今日のコインは もう渡したから、また明日な。練習は 何回でも していいぞ。"]
       ], correct >= 3 ? "happy" : "bench", function () { showMenu(); });
     }
   }
 
-  /* ---------- 2) おやつ（本編統一: みんなHP+30、全員満タンならおにぎり+1、1日1回・ベータは無制限） ---------- */
+  /* ---------- 2) おやつ（本編統一: みんなHP+15と少しだけ回復、全員満タンならおにぎり+1、1日1回・ベータは無制限） ---------- */
   function giveSnack() {
     var s = getState();
     var bench = benchOf(s);
@@ -504,7 +610,7 @@
       ], "bench", function () { showMenu(); });
       return;
     }
-    var heal = 30;
+    var heal = 15;
     updateState(function (st) {
       var hp = Object.assign({}, st.hp || {});
       (st.joined || []).forEach(function (id) {
@@ -543,7 +649,12 @@
           var readNow = (benchOf(getState()).readEpisodes || []).slice();
           if (readNow.indexOf(ep.id) === -1) readNow.push(ep.id);
           patchBench({ readEpisodes: readNow });
-          playDialogue(ep.lines, "story", function () { showMenu(); });
+          var lines = ep.lines.slice();
+          if (readNow.length >= episodes(getState()).length && grantMedal("story-stamps")) {
+            lines.push(["ばば", "🎉 むかしばなしが ぜんぶ そろったね！ スタンプ コンプリート！ メダルを あげるよ。"]);
+            lines.push(["じじ", "全部 聞いてくれて ありがとう。あとは みんなの歌で、最後のフレーズを 思い出すだけだ。"]);
+          }
+          playDialogue(lines, "story", function () { showMenu(); });
         });
       }
       list.appendChild(b);
@@ -559,9 +670,20 @@
     var s = getState();
     var bench = benchOf(s);
     var found = s.chests || [];
+    var clearedCount = (s.bossCleared || []).length;
     var chest = null;
+    var lockedLeft = false;
     for (var i = 0; i < CHESTS.length; i++) {
-      if (found.indexOf(CHESTS[i].id) === -1) { chest = CHESTS[i]; break; }
+      if (found.indexOf(CHESTS[i].id) !== -1) continue;
+      if (clearedCount >= (CHESTS[i].minCleared || 0)) { chest = CHESTS[i]; break; }
+      lockedLeft = true;
+    }
+    if (!chest && lockedLeft) {
+      playDialogue([
+        ["じじ", "のこりの たからものは、まだ 開いていない部屋に あるみたいだ。"],
+        ["ばば", "ぼうけんが 進んで 部屋が 開いたら、また 聞きにきてね。たからものは " + found.length + "/" + CHESTS.length + " あつまってるわよ。"]
+      ], "bench", function () { showMenu(); });
+      return;
     }
     if (!chest) {
       playDialogue([
@@ -583,8 +705,84 @@
     playDialogue(lines, "bench", function () { showMenu(); });
   }
 
+
+  /* ---------- おくじょう（ユキプリンセス救出後に開く・プリンセスのナビ場所） ---------- */
+  var PRINCESS_NAVI = [
+    { id: "yuki", name: "ユキプリンセス", line: "屋上は わたしたちの お気に入りの場所。風の音を 聞きながら、好きな歌を 歌いましょう。" },
+    { id: "maya", name: "マヤプリンセス", line: "びじゅつしつでは わたしが ナビゲートするわ。音の うつくしさを 表す練習を しましょう。" },
+    { id: "sanae", name: "サナエプリンセス", line: "コンピュータしつでは わたしが ナビゲートします。音楽の 仕組みを 理解すると、譜読みが もっと 楽しくなりますよ。" },
+    { id: "kaori", name: "カオリプリンセス", line: "おんがくじゅんびしつでは わたしが ナビゲートします。がっきの 音を 正確に 聞き分ける練習を しましょう。" },
+    { id: "saki", name: "サキプリンセス", line: "ダンススタジオでは わたしが ナビゲートするわ。からだで リズムを 表して、いっしょに 踊りましょう。" },
+    { id: "kita", name: "キタプリンセス", line: "最後のフレーズを 思い出してくれて ありがとう。屋上から 見る夕日と みんなの歌が、わたしの 宝物です。" }
+  ];
+  function rescuedPrincesses(st) {
+    var rescued = st.rescued || [];
+    /* ベータテスト中は全プリンセスのナビを確認できる */
+    if (st.settings && st.settings.beta && st.flags && st.flags.betaUnlockAll) return PRINCESS_NAVI.slice();
+    return PRINCESS_NAVI.filter(function (pr) { return rescued.indexOf(pr.id) !== -1; });
+  }
+  function rooftopOpen(s) {
+    return (s.rescued || []).indexOf("yuki") !== -1 ||
+      !!(s.settings && s.settings.beta && s.flags && s.flags.betaUnlockAll);
+  }
+  function showRooftop() {
+    var st = getState();
+    var princesses = rescuedPrincesses(st);
+    var cards = benchOf(st).songCards || [];
+    setScene("rooftop");
+    showLine("ユキプリンセス", callHero(st) + "、屋上へ ようこそ。救出された プリンセスが " + princesses.length + "人 集まっているわ。");
+    nextEl.style.display = "none";
+    actionEl.innerHTML = "";
+    var menu = el("div", "menu");
+    menu.appendChild(menuButton("♛ プリンセスと話す", "教室のナビゲートを 聞く", "#7c3aed", function () {
+      var lines = princesses.map(function (pr) { return [pr.name, pr.line]; });
+      playDialogue(lines, "rooftop", function () { showRooftop(); });
+    }));
+    menu.appendChild(menuButton("♪ うたカードの歌を聞く", "あつめたカード " + cards.length + "/" + SONG_TITLES.length, "#db2777", function () {
+      var playable = MELODY_QUIZ.filter(function (q) { return cards.indexOf(q.title) !== -1; });
+      if (!playable.length) {
+        playDialogue([
+          ["ユキプリンセス", "まだ うたカードが ないのね。こうていのベンチで ばばとじじの うたクイズに 正解すると、カードが もらえるわ。"],
+          ["ユキプリンセス", "カードが 集まったら、屋上で その歌を 演奏してあげる。楽しみにしててね。"]
+        ], "rooftop", function () { showRooftop(); });
+        return;
+      }
+      var q = playable[Math.floor(Math.random() * playable.length)];
+      showLine("ユキプリンセス", "うたカード「" + q.title + "」を 演奏するわね。みんなで 歌いましょう♪");
+      nextEl.style.display = "none";
+      actionEl.innerHTML = "";
+      playMelody(q.notes);
+      var again = menuButton("♪ もう一曲 聞く", "", "#db2777", function () { showRooftop(); });
+      again.className = "wide-btn";
+      actionEl.appendChild(again);
+      var back2 = menuButton("← 屋上メニューへ", "", "#57534e", function () { showRooftop(); });
+      back2.className = "wide-btn";
+      actionEl.appendChild(back2);
+    }));
+    menu.appendChild(menuButton("🗺 つぎの目標を聞く", "プリンセスの ナビゲート", "#0284c7", function () {
+      var cleared = (st.bossCleared || []).length;
+      var chestLeft = CHESTS.length - (st.chests || []).length;
+      var cardLeft = SONG_TITLES.length - cards.length;
+      var goal = cleared < 6
+        ? "つぎは " + (cleared + 1) + "ねんせいの チャレンジね。きょうしつで 曲を クリアして、ボスに 挑戦しましょう。"
+        : (st.finalStage || 0) < 2
+          ? "おんがくしつで 最終決戦よ。みんなの音を 信じて、最後のフレーズを 思い出してね。"
+          : "冒険は 終わったけれど、メダルや たからもの集めは まだまだ 続くわ。";
+      var lines = [["ユキプリンセス", goal]];
+      if (chestLeft > 0) lines.push(["ユキプリンセス", "たからものは あと " + chestLeft + "こ。とおるおじさんや ばばとじじに ヒントを 聞いてみて。"]);
+      if (cardLeft > 0) lines.push(["ユキプリンセス", "うたカードは あと " + cardLeft + "まい。ベンチの うたクイズで 集めましょう。"]);
+      if (chestLeft === 0 && cardLeft === 0) lines.push(["ユキプリンセス", "コレクションは ばっちりね！ ずかんを 見て、もうすぐ そろうものを 探してみて。"]);
+      playDialogue(lines, "rooftop", function () { showRooftop(); });
+    }));
+    menu.appendChild(menuButton("🌸 ベンチへ行く", "ばばとじじに 会う", "#ea580c", function () { showMenu(); }));
+    actionEl.appendChild(menu);
+    var back = menuButton("← がくえんに もどる", "", "#57534e", closeOverlay);
+    back.className = "wide-btn";
+    actionEl.appendChild(back);
+  }
+
   /* ---------- 開く／閉じる ---------- */
-  function openOverlay() {
+  function openOverlay(mode) {
     if (overlay) return;
     ensureAudio();
     var s = getState();
@@ -592,11 +790,11 @@
     overlay = el("div");
     overlay.id = "oto-bench-overlay";
     overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-label", "こうていのベンチ ばばとじじ");
+    overlay.setAttribute("aria-label", mode === "rooftop" ? "おくじょう プリンセスのナビ場所" : "こうていのベンチ ばばとじじ");
     var scene = el("div", "scene");
     sceneImg = el("img", "bob");
-    sceneImg.alt = "校庭のベンチにすわる ばばと じじ";
-    sceneImg.src = imgSrc(IMG.bench);
+    sceneImg.alt = mode === "rooftop" ? "夕日の屋上テラスとピアノ、星印" : "校庭のベンチにすわる ばばと じじ";
+    sceneImg.src = imgSrc(mode === "rooftop" ? IMG.rooftop : IMG.bench);
     scene.appendChild(sceneImg);
     overlay.appendChild(scene);
     [["♪", "8%", "16%", "#fde68a"], ["♫", "86%", "12%", "#fbcfe8"], ["♪", "78%", "30%", "#bae6fd"]].forEach(function (n) {
@@ -629,7 +827,9 @@
     document.body.appendChild(overlay);
     document.body.style.overflow = "hidden";
 
-    if (!bench.met) {
+    if (mode === "rooftop") {
+      showRooftop();
+    } else if (!bench.met) {
       patchBench({ met: true });
       var hero = callHero(s);
       playDialogue([
@@ -655,11 +855,12 @@
   function tryInsertEntry() {
     var screen = window.__otoBench && window.__otoBench.getScreen ? window.__otoBench.getScreen() : null;
     var existing = document.querySelector(".oto-bench-entry");
+    var existingRoof = document.querySelector(".oto-rooftop-entry");
     if (screen && screen !== "map") {
       if (existing) existing.remove();
+      if (existingRoof) existingRoof.remove();
       return;
     }
-    if (existing) return;
     var ps = document.querySelectorAll("p");
     var anchor = null;
     for (var i = 0; i < ps.length; i++) {
@@ -668,24 +869,66 @@
     if (!anchor || !anchor.parentNode) return;
     var s = getState();
     var bench = benchOf(s);
-    var eps = episodes(s);
-    var unread = eps.filter(function (e) { return e.unlock && (bench.readEpisodes || []).indexOf(e.id) === -1; }).length;
-    var btn = el("button", "oto-bench-entry");
-    btn.type = "button";
-    btn.setAttribute("aria-label", "こうていのベンチで ばばとじじに 会う");
-    var img = el("img");
-    img.src = imgSrc(IMG.bench);
-    img.alt = "";
-    img.setAttribute("aria-hidden", "true");
-    var txt = el("span", "txt");
-    if (!bench.met || unread) txt.appendChild(el("span", "badge", !bench.met ? "はじめまして！" : "新しい むかしばなし！"));
-    txt.appendChild(el("span", "ttl", "🌸 こうていのベンチ「ばばとじじ」"));
-    txt.appendChild(el("span", "sub", "むかしのうたクイズ・おやつでHP回復・むかしばなし・たからさがしのヒント"));
-    btn.appendChild(img);
-    btn.appendChild(txt);
-    btn.addEventListener("click", openOverlay);
-    anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+    if (!existing) {
+      var eps = episodes(s);
+      var unread = eps.filter(function (e) { return e.unlock && (bench.readEpisodes || []).indexOf(e.id) === -1; }).length;
+      var btn = el("button", "oto-bench-entry");
+      btn.type = "button";
+      btn.setAttribute("aria-label", "こうていのベンチで ばばとじじに 会う");
+      var img = el("img");
+      img.src = imgSrc(IMG.bench);
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      var txt = el("span", "txt");
+      if (!bench.met || unread) txt.appendChild(el("span", "badge", !bench.met ? "はじめまして！" : "新しい むかしばなし！"));
+      txt.appendChild(el("span", "ttl", "🌸 こうていのベンチ「ばばとじじ」"));
+      txt.appendChild(el("span", "sub", "うたクイズで うたカード・おやつ・むかしばなし スタンプ・たからさがしのヒント"));
+      btn.appendChild(img);
+      btn.appendChild(txt);
+      btn.addEventListener("click", function () { openOverlay(); });
+      anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+      existing = btn;
+    }
+    /* 屋上入口はマップに常時表示する（未解放時は鍵付きで場所だけ見せる。
+       ユキプリンセス救出後、またはベータ全解放中に入れる） */
+    var roofOpen = rooftopOpen(s);
+    if (!existingRoof) {
+      var rbtn = el("button", "oto-bench-entry oto-rooftop-entry");
+      rbtn.type = "button";
+      var rimg = el("img");
+      rimg.src = imgSrc(IMG.rooftop);
+      rimg.alt = "";
+      rimg.setAttribute("aria-hidden", "true");
+      var rtxt = el("span", "txt");
+      rtxt.appendChild(el("span", "badge", ""));
+      rtxt.appendChild(el("span", "ttl", "♛ おくじょう「プリンセスのナビ場所」"));
+      rtxt.appendChild(el("span", "sub", ""));
+      rbtn.appendChild(rimg);
+      rbtn.appendChild(rtxt);
+      rbtn.addEventListener("click", function () {
+        if (rooftopOpen(getState())) { openOverlay("rooftop"); return; }
+        openOverlay();
+        playDialogue([
+          ["ばば", "おくじょうはね、プリンセスを たすけたら 開く場所なのよ。夕日が とっても きれいなの。"],
+          ["じじ", "まずは きょうしつで 曲を クリアして、ボスに 勝つんだ。屋上は その先の 楽しみだぞ。"]
+        ], "rooftop", function () { showMenu(); });
+      });
+      existing.parentNode.insertBefore(rbtn, existing.nextSibling);
+      existingRoof = rbtn;
+    }
+    var badgeEl = existingRoof.querySelector(".badge");
+    var subEl = existingRoof.querySelector(".sub");
+    var badgeText = roofOpen ? "プリンセス " + rescuedPrincesses(s).length + "人" : "🔒 プリンセスを たすけると あくよ";
+    var subText = roofOpen
+      ? "救出された プリンセスと話す・うたカードの歌を聞く・つぎの目標"
+      : "校舎の 屋上テラス。プリンセス救出後に 入れるようになるよ";
+    if (badgeEl && badgeEl.textContent !== badgeText) badgeEl.textContent = badgeText;
+    if (subEl && subEl.textContent !== subText) subEl.textContent = subText;
+    existingRoof.setAttribute("aria-label", roofOpen ? "おくじょうで プリンセスに 会う" : "おくじょう（プリンセスを たすけると あく）");
+    existingRoof.style.opacity = roofOpen ? "" : "0.82";
   }
+  /* ベータテストの全画面ジャンプから直接開けるように公開 */
+  window.__otoBenchOverlay = { open: openOverlay, close: closeOverlay };
   var observer = new MutationObserver(function () { tryInsertEntry(); });
   observer.observe(document.documentElement, { childList: true, subtree: true });
   setInterval(tryInsertEntry, 1200);
