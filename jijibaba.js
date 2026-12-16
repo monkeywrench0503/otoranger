@@ -732,6 +732,12 @@
     var level = Math.min(counts[chest.id] || 0, chest.hints.length - 1);
     counts[chest.id] = (counts[chest.id] || 0) + 1;
     patchBench({ hintCounts: counts });
+    /* ヒントを受けた宝箱だけ、部屋の一番下に場所が設置される（全部屋共通） */
+    updateState(function (st) {
+      var hints = (st.chestHints || []).slice();
+      if (hints.indexOf(chest.id) === -1) hints.push(chest.id);
+      return Object.assign({}, st, { chestHints: hints });
+    });
     var lines = [chest.hints[level]];
     if (level < chest.hints.length - 1) {
       lines.push(["ばば", "見つからなかったら、また 聞きにきてね。もっと 詳（くわ）しく 教えてあげる。"]);
