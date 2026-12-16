@@ -30,3 +30,15 @@
 .oto-macho-burst{position:absolute;left:50%;top:-1.4rem;transform:translateX(-50%) rotate(-4deg);z-index:20;white-space:nowrap;font-weight:900;font-size:clamp(1.35rem,6.5vw,2.1rem);letter-spacing:.02em;color:#b45309;text-shadow:2px 2px 0 #fef3c7,-2px 2px 0 #fef3c7,2px -2px 0 #fef3c7,-2px -2px 0 #fef3c7,0 4px 10px rgba(0,0,0,.35);animation:oto-macho-burst .8s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none}
 @keyframes oto-macho-burst{0%{opacity:0;transform:translateX(-50%) rotate(-10deg) scale(.4)}55%{opacity:1;transform:translateX(-50%) rotate(2deg) scale(1.15)}100%{opacity:1;transform:translateX(-50%) rotate(-4deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.oto-macho-pop,.oto-macho-burst{animation:none}}
+
+/* v2026.12.16.18: へやに入るとき、パーティーが一人ずつバラバラに、ゆっくり入ってくる */
+.walk-in-party{animation:none}
+.walk-in-party>*{animation:2.7s cubic-bezier(.25,.75,.3,1) both walk-in-one}
+.walk-in-party>*:nth-child(1){animation-delay:0s}
+.walk-in-party>*:nth-child(2){animation-delay:.38s}
+.walk-in-party>*:nth-child(3){animation-delay:.76s}
+.walk-in-party>*:nth-child(4){animation-delay:1.14s}
+.walk-in-party>*:nth-child(5){animation-delay:1.52s}
+.walk-in-party>*:nth-child(6){animation-delay:1.9s}
+@keyframes walk-in-one{0%{transform:translate(-46vw,0);opacity:0}12%{opacity:1}30%{transform:translate(-30vw,-7px)}52%{transform:translate(-17vw,0)}72%{transform:translate(-8vw,-6px)}88%{transform:translate(-2.5vw,0)}100%{transform:translate(0,0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.walk-in-party>*{animation:none!important}}
