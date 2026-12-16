@@ -467,6 +467,20 @@
     ".oto-monster-stage{position:relative;height:340px;overflow:hidden;border-radius:1rem;border:4px solid #451a03;background:radial-gradient(ellipse at 50% 38%,#fde68a 0,#7c3aed 42%,#1e1b4b 78%);touch-action:manipulation}",
     ".oto-monster{position:absolute;width:64px;height:64px;border:4px solid #fff;border-radius:50% 50% 46% 46%;color:#fff;font-size:34px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 10px 22px rgba(0,0,0,.45);padding:0}",
     ".oto-ammo-item{position:absolute;z-index:30;width:52px;height:52px;border:3px solid #facc15;border-radius:50%;background:rgba(69,26,3,.75);font-size:26px;cursor:pointer;transform:translate(-50%,-50%);padding:0}",
+    ".oto-escape-cell.exit-cell{background:rgba(250,204,21,.4);box-shadow:inset 0 0 0 3px #facc15}",
+    ".oto-monster .horn{position:absolute;top:-14px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:20px solid #facc15;pointer-events:none}",
+    ".oto-monster .horn.l{left:6px;transform:rotate(-18deg)}",
+    ".oto-monster .horn.r{right:6px;transform:rotate(18deg)}",
+    ".oto-monster .eye{position:absolute;top:20px;width:11px;height:14px;border-radius:50%;background:#fff;pointer-events:none}",
+    ".oto-monster .eye::after{content:'';position:absolute;left:3px;top:5px;width:5px;height:6px;border-radius:50%;background:#1e1b4b}",
+    ".oto-monster .eye.l{left:16px}.oto-monster .eye.r{right:16px}",
+    ".oto-monster .mouth{position:absolute;left:50%;top:40px;width:22px;height:11px;transform:translateX(-50%);border:3px solid #1e1b4b;border-top:none;border-radius:0 0 22px 22px;background:#7f1d1d;pointer-events:none}",
+    ".oto-monster .belly{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:19px;line-height:1;color:rgba(255,255,255,.95);text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}",
+    ".oto-monster .hpbar{position:absolute;left:8px;right:8px;bottom:-11px;height:6px;border-radius:99px;background:rgba(0,0,0,.45);overflow:hidden;pointer-events:none}",
+    ".oto-monster .hpbar i{display:block;height:100%;background:#4ade80;border-radius:99px}",
+    ".oto-monster.fast{border-radius:50% 50% 50% 50% / 58% 58% 42% 42%}",
+    ".oto-monster.tank{border-width:6px;border-color:#facc15}",
+    ".oto-monster.golden{background:radial-gradient(circle at 35% 30%,#fef9c3,#f59e0b 65%,#b45309)!important}",
     "@media (prefers-reduced-motion:reduce){#oto-bench-overlay .bob,#oto-bench-overlay .note-float,#oto-bench-overlay .next,.oto-escape-note.shake{animation:none}}"
   ].join("\n");
   var styleEl = document.createElement("style");
@@ -821,17 +835,17 @@
     stage = stage || 1;
     var conf = [
       null,
-      { cols: 4, rows: 3, hp: 1, balls: 5 },
-      { cols: 5, rows: 3, hp: 1, balls: 6 },
-      { cols: 5, rows: 4, hp: 1, balls: 7 },
-      { cols: 6, rows: 4, hp: 2, balls: 8 },
-      { cols: 6, rows: 5, hp: 2, balls: 9 },
-      { cols: 7, rows: 5, hp: 2, balls: 10 },
-      { cols: 7, rows: 6, hp: 3, balls: 12 },
-      { cols: 8, rows: 6, hp: 3, balls: 14 }
+      { cols: 4, rows: 3, hp: 1, balls: 10 },
+      { cols: 5, rows: 3, hp: 1, balls: 11 },
+      { cols: 5, rows: 4, hp: 1, balls: 13 },
+      { cols: 6, rows: 4, hp: 2, balls: 15 },
+      { cols: 6, rows: 5, hp: 2, balls: 17 },
+      { cols: 7, rows: 5, hp: 2, balls: 19 },
+      { cols: 7, rows: 6, hp: 3, balls: 22 },
+      { cols: 8, rows: 6, hp: 3, balls: 26 }
     ][stage];
     var ui = gamePanel("🎯 おんぷオブジェくずし ステージ" + stage,
-      "ゆびで ひっぱって ねらって、はなすと ボールが とぶよ。おんぷの ブロックを ぜんぶ くずしてね！");
+      "ゆびで ひっぱって ねらって、はなすと ボールが とぶよ。てんてんの せんが とぶ ほうこうだよ。おんぷの ブロックを ぜんぶ くずしてね！");
     var canvas = document.createElement("canvas");
     canvas.width = 360; canvas.height = 330;
     canvas.className = "oto-game-canvas";
@@ -882,10 +896,14 @@
       ctx.fillStyle = "#e11d48"; ctx.font = "900 16px sans-serif"; ctx.textAlign = "center";
       ctx.fillText("♪", origin.x, origin.y + 1);
       if (aim && !ball) {
-        ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
-        ctx.beginPath(); ctx.moveTo(origin.x, origin.y);
-        ctx.lineTo(origin.x + aim.vx * 9, origin.y + aim.vy * 9); ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(253,230,138,0.95)";
+        var px = origin.x, py = origin.y, pvx = aim.vx, pvy = Math.min(aim.vy, -2.5);
+        for (var pi = 0; pi < 26; pi++) {
+          pvy += 0.32; px += pvx; py += pvy;
+          if (px < 13 || px > 347) pvx = -pvx;
+          if (pi % 2 === 0) { ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill(); }
+          if (py > 318) break;
+        }
       }
       if (ball) {
         ctx.fillStyle = "#ffffff";
@@ -910,6 +928,7 @@
     }
     function step() {
       if (!ball) { draw(); return; }
+      ball.age = (ball.age || 0) + 1;
       ball.vy += 0.32;
       ball.x += ball.vx; ball.y += ball.vy;
       if (ball.x < 13) { ball.x = 13; ball.vx = Math.abs(ball.vx) * 0.82; }
@@ -930,7 +949,7 @@
         }
       }
       draw(); status();
-      if (ball.y > 345 || (Math.abs(ball.vx) < 0.4 && Math.abs(ball.vy) < 0.4 && ball.y > 290)) {
+      if (ball.y > 345 || ball.age > 560 || (Math.abs(ball.vx) < 0.55 && Math.abs(ball.vy) < 0.55 && ball.age > 90)) {
         ball = null; draw(); endCheck(); return;
       }
       gameRaf = requestAnimationFrame(step);
@@ -984,20 +1003,22 @@
     };
     var LEVELS = [
       null,
-      { size: 5, exits: [{ x: 5, y: 2, dir: "R" }, { x: 2, y: -1, dir: "U" }],
-        notes: [[4,2,"R"],[3,2,"R"],[2,2,"U"],[2,1,"U"],[2,0,"U"]] },
-      { size: 6, exits: [{ x: 6, y: 2, dir: "R" }, { x: 4, y: 6, dir: "D" }],
-        notes: [[5,2,"R"],[4,2,"D"],[4,3,"D"],[4,4,"D"],[3,2,"R"],[2,2,"R"]] },
-      { size: 6, exits: [{ x: -1, y: 3, dir: "L" }, { x: 2, y: -1, dir: "U" }],
-        notes: [[0,3,"L"],[1,3,"L"],[2,3,"U"],[2,2,"U"],[2,1,"U"],[2,0,"U"],[3,3,"L"],[4,3,"L"]] },
-      { size: 6, exits: [{ x: 6, y: 1, dir: "R" }, { x: 1, y: 6, dir: "D" }, { x: -1, y: 4, dir: "L" }],
-        notes: [[5,1,"R"],[4,1,"R"],[1,1,"D"],[1,2,"D"],[1,3,"D"],[1,4,"L"],[0,4,"L"],[2,4,"L"],[3,4,"L"]] },
-      { size: 7, exits: [{ x: 7, y: 3, dir: "R" }, { x: 3, y: -1, dir: "U" }, { x: 5, y: 7, dir: "D" }],
-        notes: [[6,3,"R"],[5,3,"D"],[5,4,"D"],[5,5,"D"],[4,3,"R"],[3,3,"U"],[3,2,"U"],[3,1,"U"],[3,0,"U"],[2,3,"R"],[1,3,"R"]] }
+      { size: 6, exits: [{x:2,y:6,dir:"D"},{x:4,y:-1,dir:"U"},{x:6,y:2,dir:"R"},{x:6,y:4,dir:"R"}],
+        notes: [[5,2,"R"],[4,2,"R"],[4,3,"U"],[4,4,"U"],[3,4,"R"],[2,4,"R"],[2,3,"D"],[2,2,"D"],[2,1,"D"],[2,5,"D"],[4,0,"U"],[3,2,"R"],[1,2,"R"],[5,4,"R"],[1,4,"R"]] },
+      { size: 6, exits: [{x:-1,y:1,dir:"L"},{x:-1,y:3,dir:"L"},{x:-1,y:4,dir:"L"},{x:1,y:6,dir:"D"},{x:3,y:-1,dir:"U"}],
+        notes: [[0,3,"L"],[1,3,"L"],[1,2,"D"],[1,1,"D"],[2,1,"L"],[3,1,"L"],[3,2,"U"],[3,3,"U"],[3,4,"U"],[4,4,"L"],[5,4,"L"],[0,1,"L"],[4,1,"L"],[2,3,"L"],[4,3,"L"],[0,4,"L"],[2,4,"L"],[1,5,"D"],[3,0,"U"]] },
+      { size: 7, exits: [{x:1,y:-1,dir:"U"},{x:3,y:7,dir:"D"},{x:5,y:-1,dir:"U"},{x:7,y:1,dir:"R"},{x:7,y:4,dir:"R"}],
+        notes: [[6,1,"R"],[5,1,"R"],[5,2,"U"],[5,3,"U"],[5,4,"U"],[4,4,"R"],[3,4,"R"],[3,3,"D"],[3,2,"D"],[3,1,"D"],[2,1,"R"],[1,1,"R"],[1,2,"U"],[1,3,"U"],[1,0,"U"],[1,4,"U"],[1,6,"U"],[3,6,"D"],[3,0,"D"],[5,0,"U"],[5,6,"U"],[4,1,"R"],[0,1,"R"],[6,4,"R"],[2,4,"R"],[0,4,"R"]] },
+      { size: 7, exits: [{x:-1,y:2,dir:"L"},{x:-1,y:4,dir:"L"},{x:1,y:-1,dir:"U"},{x:3,y:-1,dir:"U"},{x:4,y:7,dir:"D"},{x:7,y:1,dir:"R"}],
+        notes: [[3,0,"U"],[3,1,"U"],[2,1,"R"],[1,1,"R"],[1,2,"U"],[1,3,"U"],[1,4,"U"],[2,4,"L"],[3,4,"L"],[4,4,"L"],[4,3,"D"],[4,2,"D"],[5,2,"L"],[6,2,"L"],[0,2,"L"],[2,2,"L"],[0,4,"L"],[6,4,"L"],[1,0,"U"],[1,6,"U"],[3,2,"U"],[3,6,"U"],[4,6,"D"],[4,0,"D"],[6,1,"R"],[4,1,"R"],[0,1,"R"]] },
+      { size: 8, exits: [{x:2,y:-1,dir:"U"},{x:4,y:8,dir:"D"},{x:6,y:-1,dir:"U"},{x:8,y:2,dir:"R"},{x:8,y:3,dir:"R"},{x:8,y:4,dir:"R"},{x:8,y:6,dir:"R"}],
+        notes: [[7,3,"R"],[6,3,"R"],[6,4,"U"],[6,5,"U"],[6,6,"U"],[5,6,"R"],[4,6,"R"],[4,5,"D"],[4,4,"D"],[4,3,"D"],[4,2,"D"],[3,2,"R"],[2,2,"R"],[2,3,"U"],[2,4,"U"],[1,4,"R"],[0,4,"R"],[2,0,"U"],[2,6,"U"],[4,7,"D"],[4,1,"D"],[6,0,"U"],[6,2,"U"],[7,2,"R"],[5,2,"R"],[1,2,"R"],[5,3,"R"],[3,3,"R"],[1,3,"R"],[7,4,"R"],[5,4,"R"],[3,4,"R"],[7,6,"R"],[3,6,"R"],[1,6,"R"]] },
+      { size: 8, exits: [{x:-1,y:1,dir:"L"},{x:-1,y:2,dir:"L"},{x:-1,y:4,dir:"L"},{x:-1,y:5,dir:"L"},{x:1,y:-1,dir:"U"},{x:3,y:8,dir:"D"},{x:5,y:-1,dir:"U"}],
+        notes: [[0,1,"L"],[1,1,"L"],[1,2,"U"],[1,3,"U"],[1,4,"U"],[1,5,"U"],[2,5,"L"],[3,5,"L"],[3,4,"D"],[3,3,"D"],[3,2,"D"],[4,2,"L"],[5,2,"L"],[5,3,"U"],[5,4,"U"],[6,4,"L"],[7,4,"L"],[2,1,"L"],[4,1,"L"],[6,1,"L"],[0,2,"L"],[2,2,"L"],[6,2,"L"],[0,4,"L"],[2,4,"L"],[4,4,"L"],[0,5,"L"],[4,5,"L"],[6,5,"L"],[1,0,"U"],[1,6,"U"],[3,7,"D"],[3,1,"D"],[5,0,"U"],[5,6,"U"]] }
     ];
     var conf = LEVELS[level];
     var ui = gamePanel("🧩 おんぷ だっしゅつパズル レベル" + level,
-      "いろで むきが きまっているよ。でぐちに ちかい おんぷから、じゅんばんに タップして にがしてね。");
+      "いろで むきが きまっているよ。きいろく ひかる マスの ほうに でぐちがあるよ。まえが あいている おんぷから、じゅんばんに タップして にがしてね。");
     var legend = el("div", "oto-game-row");
     Object.keys(DIRS).forEach(function (k) {
       var chip = el("span", "oto-game-legend", DIRS[k].arrow + " " + DIRS[k].name);
@@ -1006,6 +1027,7 @@
     });
     ui.body.appendChild(legend);
     var notes = conf.notes.map(function (n, i) { return { id: i, x: n[0], y: n[1], dir: n[2], out: false }; });
+    var misses = 0;
     var board = el("div", "oto-escape-board");
     board.style.gridTemplateColumns = "repeat(" + conf.size + ", 1fr)";
     ui.body.appendChild(board);
@@ -1014,12 +1036,16 @@
     }
     function status() {
       var left = notes.filter(function (n) { return !n.out; }).length;
-      ui.status.textContent = "のこり " + left + "こ";
+      ui.status.textContent = "のこり " + left + "こ" + (misses ? " ・ ミス " + misses + "かい" : "");
     }
     function render(shakeId) {
       board.innerHTML = "";
       for (var y = 0; y < conf.size; y++) for (var x = 0; x < conf.size; x++) {
-        var cell = el("div", "oto-escape-cell");
+        var isExitCell = conf.exits.some(function (e) {
+          var d = DIRS[e.dir];
+          return e.x - d.dx === x && e.y - d.dy === y;
+        });
+        var cell = el("div", "oto-escape-cell" + (isExitCell ? " exit-cell" : ""));
         var note = notes.find(function (n) { return !n.out && n.x === x && n.y === y; });
         if (note) {
           var b = el("button", "oto-escape-note" + (note.id === shakeId ? " shake" : ""), "♪" + DIRS[note.dir].arrow);
@@ -1044,8 +1070,8 @@
           render(-1);
           if (notes.every(function (n) { return n.out; })) {
             playChime(true);
-            showLine("ユキプリンセス", "ぜんぶ にげられた！ レベル" + level + " クリア！");
-            if (level < 5) ui.body.appendChild(gameButton("つぎの レベルへ ▶", "#059669", function () { roofEscapeGame(level + 1); }));
+            showLine("ユキプリンセス", "ぜんぶ にげられた！ レベル" + level + " クリア！" + (misses === 0 ? " ノーミス、すごい！" : " ミスは " + misses + "かいだったよ。"));
+            if (level < 6) ui.body.appendChild(gameButton("つぎの レベルへ ▶", "#059669", function () { roofEscapeGame(level + 1); }));
             else ui.body.appendChild(gameButton("さいしょから あそぶ", "#059669", function () { roofEscapeGame(1); }));
           }
           return;
@@ -1053,17 +1079,16 @@
         if (x < 0 || y < 0 || x >= conf.size || y >= conf.size) break;
         if (notes.some(function (n) { return !n.out && n.x === x && n.y === y; })) break;
       }
+      misses += 1;
       playChime(false);
-      showLine("ユキプリンセス", "その おんぷは、まえの おんぷに ひっかかってるよ。でぐちに ちかい ほうから にがしてね。");
+      showLine("ユキプリンセス", "その おんぷは、まえの おんぷに ひっかかってるよ。やじるしの さきが あいている おんぷを さがしてね。");
       render(note.id);
     }
     var exitNote = el("p", "oto-game-note",
-      "でぐちは " + conf.exits.map(function (e) {
-        return e.dir === "R" ? "みぎの まんなか" : e.dir === "L" ? "ひだりの まんなか" : e.dir === "U" ? "うえ" : "した";
-      }).join("・") + " の ひかっている ほうだよ。やじるしの むきに でぐちが ある おんぷだけ にげられるよ。");
+      "きいろく ひかる マスの さきが でぐちだよ。やじるしの むきに でぐちが あって、とちゅうに ほかの おんぷが いない おんぷだけ にげられるよ。");
     ui.body.appendChild(exitNote);
     var lvRow = el("div", "oto-game-row");
-    for (var l0 = 1; l0 <= 5; l0++) (function (l0) {
+    for (var l0 = 1; l0 <= 6; l0++) (function (l0) {
       var b = el("button", "oto-game-chip" + (l0 === level ? " on" : ""), String(l0));
       b.type = "button";
       b.addEventListener("click", function () { roofEscapeGame(l0); });
@@ -1074,15 +1099,21 @@
   }
 
   /* 3) おんぷ あつめて けすパズル: となりと いれかえて 3つ そろえると おとが なって きえる */
-  function roofMatchGame() {
-    var ui = gamePanel("✨ おんぷ あつめて けすパズル",
-      "となりどうしの おんぷを タップで いれかえて、おなじ いろ・かたちを 3つ そろえると、おとが なって きえるよ。20てで 30こ あつめよう！");
+  function roofMatchGame(level) {
+    level = level || 1;
+    var CONF = [null,
+      { kinds: 5, moves: 18, goal: 45 },
+      { kinds: 6, moves: 18, goal: 60 },
+      { kinds: 6, moves: 16, goal: 75 }
+    ][level];
+    var ui = gamePanel("✨ おんぷ あつめて けすパズル レベル" + level,
+      "となりどうしの おんぷを タップで いれかえて、おなじ いろ・かたちを 3つ そろえると、おとが なって きえるよ。" + CONF.moves + "てで " + CONF.goal + "こ あつめよう！ 4つ いじょう そろえると 1て ボーナスだよ。");
     var KINDS = [
       { glyph: "♪", color: "#f43f5e", midi: 60 }, { glyph: "♩", color: "#f59e0b", midi: 62 },
       { glyph: "♬", color: "#22c55e", midi: 64 }, { glyph: "♫", color: "#0ea5e9", midi: 65 },
-      { glyph: "𝄞", color: "#8b5cf6", midi: 67 }
-    ];
-    var SIZE = 6, board = [], selected = -1, moves = 20, collected = 0, busy = false, finished = false;
+      { glyph: "𝄞", color: "#8b5cf6", midi: 67 }, { glyph: "𝄢", color: "#ec4899", midi: 69 }
+    ].slice(0, CONF.kinds);
+    var SIZE = 6, board = [], selected = -1, moves = CONF.moves, collected = 0, busy = false, finished = false;
     function rnd() { return Math.floor(Math.random() * KINDS.length); }
     function hasMatch(b) {
       for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
@@ -1095,7 +1126,7 @@
     do { board = Array.from({ length: SIZE * SIZE }, rnd); } while (hasMatch(board));
     var grid = el("div", "oto-match-board");
     ui.body.appendChild(grid);
-    function status() { ui.status.textContent = "のこり " + moves + "て ・ あつめた " + collected + "/30こ"; }
+    function status() { ui.status.textContent = "のこり " + moves + "て ・ あつめた " + collected + "/" + CONF.goal + "こ"; }
     function render(clearSet) {
       grid.innerHTML = "";
       board.forEach(function (v, i) {
@@ -1125,11 +1156,18 @@
       var set = findMatches();
       if (!set.size) {
         busy = false; render(null);
-        if (!finished && (collected >= 30 || moves <= 0)) {
+        if (!finished && (collected >= CONF.goal || moves <= 0)) {
           finished = true;
-          if (collected >= 30) { playChime(true); showLine("ユキプリンセス", "30こ あつまった！ おんぷの うたが きこえるね♪"); }
-          else { playChime(false); showLine("ユキプリンセス", "おしまい！ " + collected + "こ あつまったよ。もういちど あそんでみてね。"); }
-          ui.body.appendChild(gameButton("もういちど あそぶ", "#db2777", roofMatchGame));
+          if (collected >= CONF.goal) {
+            playChime(true);
+            showLine("ユキプリンセス", CONF.goal + "こ あつまった！ レベル" + level + " クリア！ おんぷの うたが きこえるね♪");
+            if (level < 3) ui.body.appendChild(gameButton("つぎの レベルへ ▶", "#059669", function () { roofMatchGame(level + 1); }));
+            else ui.body.appendChild(gameButton("さいしょから あそぶ", "#059669", function () { roofMatchGame(1); }));
+          } else {
+            playChime(false);
+            showLine("ユキプリンセス", "おしまい！ " + collected + "/" + CONF.goal + "こだったよ。4つ そろえと れんさで 一気に ふえるよ。もういちど あそんでみてね。");
+            ui.body.appendChild(gameButton("もういちど レベル" + level, "#db2777", function () { roofMatchGame(level); }));
+          }
         }
         return;
       }
@@ -1138,6 +1176,7 @@
       set.forEach(function (i) { kinds[board[i]] = true; });
       Object.keys(kinds).forEach(function (k, idx) { playNote(KINDS[k].midi + chain * 2, idx * 0.09, 0.4); });
       collected += set.size;
+      if (set.size >= 4 && !finished) { moves += 1; showLine("ユキプリンセス", set.size + "こ そろった！ ボーナスで 1て ふえたよ♪"); }
       render(set);
       gameLater(function () {
         for (var x = 0; x < SIZE; x++) {
@@ -1174,43 +1213,84 @@
       render(null);
       resolveMatches(0);
     }
+    var lvRow = el("div", "oto-game-row");
+    for (var l0 = 1; l0 <= 3; l0++) (function (l0) {
+      var b = el("button", "oto-game-chip" + (l0 === level ? " on" : ""), "レベル" + l0);
+      b.type = "button";
+      b.addEventListener("click", function () { roofMatchGame(l0); });
+      lvRow.appendChild(b);
+    })(l0);
+    ui.body.appendChild(lvRow);
     render(null);
   }
 
   /* 4) おんぷモンスター シューティング: おくから くる モンスターを うつ。たまアイテムを うつと たまが ふえる */
   function roofMonsterGame() {
     var ui = gamePanel("👾 おんぷモンスター シューティング",
-      "おくから おんぷモンスターが ちかづいてくるよ。タップで うってね。⭐たまアイテムを うつと たまが 5こ ふえるよ。モンスターに つかまると たまが へるよ！");
+      "おくから おんぷモンスターが ちかづいてくるよ。タップで うってね。⭐たまアイテムを うつと たまが 6こ ふえるよ。はやい子・かたい子・ジグザグの子・きんいろの子も いるよ。10ひき たおすごとに レベルアップ！");
     var stage = el("div", "oto-monster-stage");
     stage.setAttribute("aria-label", "おんぷモンスターが ちかづいてくる ステージ");
     ui.body.appendChild(stage);
-    var ammo = 14, score = 0, spawned = 0, finished = false;
+    var ammo = 18, score = 0, spawned = 0, finished = false;
     var monsters = [], items = [];
-    var colors = ["#f43f5e", "#8b5cf6", "#0ea5e9", "#22c55e", "#f59e0b"];
-    function status() { ui.status.textContent = "たま " + ammo + "こ ・ たおした " + score + "ひき"; }
+    var colors = ["#f43f5e", "#8b5cf6", "#0ea5e9", "#22c55e", "#f59e0b", "#ec4899"];
+    function level() { return 1 + Math.floor(score / 10); }
+    function status() {
+      ui.status.textContent = "レベル" + level() + " ・ たま " + ammo + "こ ・ たおした " + score + "ひき";
+    }
     function gameOver(reason) {
       if (finished) return;
       finished = true;
       playChime(false);
-      showLine("ユキプリンセス", reason + " " + score + "ひき たおしたよ。もういちど あそんでみてね。");
+      showLine("ユキプリンセス", reason + " レベル" + level() + "まで いって、" + score + "ひき たおしたよ。もういちど あそんでみてね。");
       ui.body.appendChild(gameButton("もういちど あそぶ", "#db2777", roofMonsterGame));
+    }
+    function monsterFace(m) {
+      m.el.innerHTML = "";
+      m.el.appendChild(el("span", "horn l"));
+      m.el.appendChild(el("span", "horn r"));
+      m.el.appendChild(el("span", "eye l"));
+      m.el.appendChild(el("span", "eye r"));
+      m.el.appendChild(el("span", "mouth"));
+      m.el.appendChild(el("span", "belly", m.glyph));
+      if (m.maxHp > 1) {
+        var bar = el("span", "hpbar");
+        var fill = el("i");
+        fill.style.width = Math.round(m.hp / m.maxHp * 100) + "%";
+        bar.appendChild(fill);
+        m.el.appendChild(bar);
+      }
     }
     function spawnMonster() {
       if (finished) return;
       spawned += 1;
-      var hp = spawned > 14 && Math.random() < 0.35 ? 2 : 1;
+      var lv = level();
+      var roll = Math.random();
+      var type = "normal", hp = 1, speedMul = 1, size = 64, glyph = "♪";
+      if (spawned > 6 && roll < 0.10) { type = "golden"; hp = 1; speedMul = 1.5; size = 56; glyph = "★"; }
+      else if (spawned > 10 && roll < 0.30) { type = "tank"; hp = 2 + (lv >= 3 ? 1 : 0); speedMul = 0.62; size = 84; glyph = "♬"; }
+      else if (spawned > 5 && roll < 0.52) { type = "fast"; hp = 1; speedMul = 1.75; size = 52; glyph = "♩"; }
+      else if (spawned > 8 && roll < 0.72) { type = "zigzag"; hp = 1 + (lv >= 4 ? 1 : 0); speedMul = 1.05; size = 62; glyph = "♫"; }
+      else if (lv >= 2 && roll < 0.85) { hp = 2; glyph = "♬"; }
       var m = {
-        x: 8 + Math.random() * 78, z: 0, hp: hp,
-        speed: 0.055 + Math.min(0.075, spawned * 0.0035) + Math.random() * 0.025,
-        color: colors[spawned % colors.length], el: el("button", "oto-monster", "♪")
+        x: 10 + Math.random() * 76, baseX: 0, z: 0, hp: hp, maxHp: hp, type: type, glyph: glyph,
+        phase: Math.random() * Math.PI * 2,
+        speed: (0.05 + Math.min(0.085, spawned * 0.0032) + Math.random() * 0.022) * speedMul,
+        color: colors[spawned % colors.length],
+        el: el("button", "oto-monster" + (type !== "normal" ? " " + type : ""))
       };
+      m.baseX = m.x;
       m.el.type = "button";
       m.el.style.background = m.color;
+      m.el.style.width = size + "px";
+      m.el.style.height = size + "px";
       m.el.setAttribute("aria-label", "おんぷモンスターを うつ");
+      monsterFace(m);
       m.el.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); shootMonster(m); });
       monsters.push(m);
       stage.appendChild(m.el);
-      gameTimers.push(setTimeout(spawnMonster, Math.max(650, 1500 - spawned * 45)));
+      var interval = Math.max(520, 1450 - spawned * 42 - lv * 70);
+      gameTimers.push(setTimeout(spawnMonster, interval));
     }
     function spawnItem() {
       if (finished) return;
@@ -1220,7 +1300,7 @@
       it.el.addEventListener("pointerdown", function (ev) {
         ev.stopPropagation();
         if (finished || ammo <= 0) return;
-        ammo += 4;
+        ammo += 6;
         playNote(84, 0, 0.3); playNote(88, 0.1, 0.35);
         showLine("ユキプリンセス", "たまアイテム ゲット！ たまが ふえたよ（のこり " + ammo + "こ）");
         it.el.remove();
@@ -1229,7 +1309,7 @@
       });
       items.push(it);
       stage.appendChild(it.el);
-      gameTimers.push(setTimeout(spawnItem, 5200 + Math.random() * 2600));
+      gameTimers.push(setTimeout(spawnItem, 4600 + Math.random() * 2400));
     }
     function shootMonster(m) {
       if (finished) return;
@@ -1238,13 +1318,23 @@
       m.hp -= 1;
       playNote(79, 0, 0.18);
       if (m.hp <= 0) {
+        var before = level();
         score += 1;
         playNote(88, 0.05, 0.3);
+        if (m.type === "golden") {
+          ammo += 6;
+          playNote(93, 0.12, 0.4);
+          showLine("ユキプリンセス", "きんいろモンスターを たおした！ たまが 6こ ふえたよ♪");
+        } else if (level() > before) {
+          playChime(true);
+          showLine("ユキプリンセス", "レベル" + level() + "に あがった！ モンスターが はやく なるよ！");
+        }
         m.el.remove();
         monsters = monsters.filter(function (x) { return x !== m; });
       } else {
-        m.el.textContent = "♩";
-        m.el.style.filter = "brightness(1.5)";
+        m.el.style.filter = "brightness(1.6)";
+        setTimeout(function () { m.el.style.filter = ""; }, 140);
+        monsterFace(m);
       }
       status();
       if (ammo <= 0 && monsters.length) gameOver("たまが なくなっちゃった！");
@@ -1263,8 +1353,9 @@
       var dt = Math.min(50, now - last); last = now;
       monsters.slice().forEach(function (m) {
         m.z += m.speed * dt / 16.7;
+        if (m.type === "zigzag") m.x = m.baseX + Math.sin(now / 260 + m.phase) * 13;
         var scale = 0.35 + m.z * 0.16;
-        m.el.style.left = m.x + "%";
+        m.el.style.left = Math.max(6, Math.min(94, m.x)) + "%";
         m.el.style.top = (6 + m.z * 7.2) + "%";
         m.el.style.transform = "translate(-50%,-50%) scale(" + scale + ")";
         m.el.style.zIndex = String(10 + Math.floor(m.z));
@@ -1291,7 +1382,7 @@
     }
     status();
     spawnMonster();
-    gameTimers.push(setTimeout(spawnItem, 2600));
+    gameTimers.push(setTimeout(spawnItem, 2400));
     gameRaf = requestAnimationFrame(frame);
   }
 
@@ -1445,6 +1536,22 @@
       showMenu(["ばば", callHero(s) + "、いらっしゃい。" + (unread ? "あたらしい むかしばなしが あるわよ。" : isCleared(s) ? "うたまもりのすがたで待ってたわよ。きょうは なにを していく？" : "きょうは なにを していく？")]);
     }
   }
+  function openRooftop() {
+    if (overlay) return;
+    ensureAudio();
+    if (rooftopOpen(getState())) {
+      openOverlay("rooftop");
+      playDialogue([
+        ["ユキプリンセス", "かいだんを のぼって きてくれたのね。おくじょうへ ようこそ。"]
+      ], "rooftop", function () { showRooftop(); });
+      return;
+    }
+    openOverlay();
+    playDialogue([
+      ["ばば", "おくじょうへの かいだんはね、まだ かぎが かかっているのよ。"],
+      ["じじ", "ユキプリンセスを たすけたら、のぼれるように なるぞ。まずは きょうしつで がんばるんだ。"]
+    ], "rooftop", function () { showMenu(); });
+  }
   function closeOverlay() {
     clearGame();
     if (!overlay) return;
@@ -1508,70 +1615,9 @@
     } else if (benchBtn) {
       benchBtn.remove();
     }
-    /* どのフロアからでも見つかる おくじょう入口 */
-    var roofBar = document.querySelector(".oto-plan-roofbar");
-    if (!roofBar) {
-      roofBar = el("button", "oto-plan-roofbar");
-      roofBar.type = "button";
-      roofBar.addEventListener("click", function () {
-        ensureAudio();
-        if (rooftopOpen(getState())) {
-          openOverlay("rooftop");
-          playDialogue([["ユキプリンセス", "かいだんを のぼって きてくれたのね。おくじょうへ ようこそ。"]], "rooftop", function () { showRooftop(); });
-          return;
-        }
-        openOverlay();
-        playDialogue([
-          ["ばば", "おくじょうへの かいだんはね、まだ かぎが かかっているのよ。"],
-          ["じじ", "ユキプリンセスを たすけたら、のぼれるように なるぞ。まずは きょうしつで がんばるんだ。"]
-        ], "rooftop", function () { showMenu(); });
-      });
-      plan.appendChild(roofBar);
-    }
-    var rbOpen = rooftopOpen(s);
-    var rbText = rbOpen ? "🪜 おくじょうへ" : "🔒 おくじょうへ";
-    /* textContent は同じ値でも書き直すと childList の変更になり、
-       下の MutationObserver が再発火してマップで無限ループし固まる。
-       変わったときだけ書くこと。 */
-    if (roofBar.textContent !== rbText) roofBar.textContent = rbText;
-    roofBar.setAttribute("aria-label", rbOpen ? "かいだんを のぼって おくじょうへ いく" : "おくじょうへの かいだん（かぎが かかっている）");
-    /* 3かいの かいだんから おくじょうへ のぼる */
-    if (floorLabel === "3かい") {
-      var roofOpen = rooftopOpen(s);
-      if (!roofBtn) {
-        roofBtn = el("button", "oto-plan-roof");
-        roofBtn.type = "button";
-        roofBtn.appendChild(el("span", "", "🪜"));
-        roofBtn.appendChild(el("span", "vert", "おくじょうへ"));
-        roofBtn.appendChild(el("span", "", "↑"));
-        roofBtn.addEventListener("click", function () {
-          if (rooftopOpen(getState())) {
-            openOverlay("rooftop");
-            playDialogue([
-              ["ユキプリンセス", "かいだんを のぼって きてくれたのね。おくじょうへ ようこそ。"]
-            ], "rooftop", function () { showRooftop(); });
-            return;
-          }
-          openOverlay();
-          playDialogue([
-            ["ばば", "おくじょうへの かいだんはね、まだ かぎが かかっているのよ。"],
-            ["じじ", "ぼうけんが すすんだら、のぼれるように なるぞ。まずは きょうしつで がんばるんだ。"]
-          ], "rooftop", function () { showMenu(); });
-        });
-        plan.appendChild(roofBtn);
-      }
-      roofBtn.setAttribute("aria-label", roofOpen ? "かいだんを のぼって おくじょうへ いく" : "おくじょうへの かいだん（かぎが かかっている）");
-      roofBtn.style.opacity = roofOpen ? "" : "0.75";
-      var lockMark = roofBtn.querySelector(".lock");
-      if (!roofOpen && !lockMark) {
-        var lk = el("span", "lock", "🔒");
-        roofBtn.appendChild(lk);
-      } else if (roofOpen && lockMark) {
-        lockMark.remove();
-      }
-    } else if (roofBtn) {
-      roofBtn.remove();
-    }
+    /* 屋上への入口は上タブ「おくじょう」と階段の上ボタンに一本化。
+       旧版が差し込んだ紫の入口ボタンが残っていたら消す。 */
+    document.querySelectorAll(".oto-plan-roofbar, .oto-plan-roof").forEach(function (n) { n.remove(); });
     /* エンディングのさいごはピアノをかこむみんなの演奏で締めるので、
        マップへもどった直後にベンチを自動では開かない。うたまもりの
        さいしゅうけいたいは、ベンチに来たときに見られる。 */
@@ -1579,6 +1625,7 @@
   /* ベータテストのぜんがめんジャンプからちょくせつあけるようにこうかい */
   window.__otoBenchOverlay = {
     open: openOverlay,
+    openRooftop: openRooftop,
     close: closeOverlay,
     finalForm: function () {
       closeOverlay();
