@@ -10,15 +10,28 @@
   window.__otoJijiBabaLoaded = true;
 
   var IMG = {
-    bench: "jijibaba-bench-k7x2p9qm.webp",
-    story: "jijibaba-story-m4t8w1rz.webp",
-    happy: "jijibaba-happy-q9d3n6vx.webp",
+    bench: "jijibaba-bench-598c6bc3.webp",
+    story: "jijibaba-story-30eeb349.webp",
+    happy: "jijibaba-happy-df05e6e1.webp",
+    final: "jijibaba-final-5f83ea93.webp",
+    finalBench: "jijibaba-final-bench-1ff01014.webp",
     rooftop: "rooftop-hoshizora.webp"
   };
   function imgSrc(name) {
     var dict = window.__OTORANGER_IMG__;
     if (dict && dict[name]) return dict[name];
     return "assets/" + name;
+  }
+  /* 全部クリア後、じじばばは「うた守り」の最終形態の衣装になる */
+  function isCleared(s) { return (((s || getState()).finalStage) || 0) >= 2; }
+  function sceneFile(kind) {
+    if (kind === "casual") return IMG.bench;
+    if (kind === "final" || kind === "finalBench") return IMG[kind];
+    if (isCleared()) {
+      if (kind === "bench" || kind === "happy") return IMG.finalBench;
+      if (kind === "story") return IMG.final;
+    }
+    return IMG[kind] || IMG.bench;
   }
 
   var HEROES = {
@@ -278,6 +291,7 @@
           ["ばば", "バッハ校長がね、さっき ここに 来て「一緒に 歌っても いいですか」って 言ったのよ。"],
           ["じじ", "ベートーベン教頭も、拍を 少し 間違えて 笑ってた。あんな顔、久しぶりに 見たなあ。"],
           ["ばば", "ピアノの 星印に 触れたら、最後のフレーズが 戻ってきたでしょう？ 歌詞も メロディーも そろって、曲が 完成したのよ。みんなで 歌えたから、音楽も 戻ってきたのね。"],
+          ["ばば", "この衣装、覚えてる？ わたしたち『うた守り』の最終形態よ。最後のフレーズが戻って、音が衣装を呼び戻してくれたの。"],
           ["じじ", "よくやったな、" + hero + "。このベンチは いつでも 空いてる。歌いたくなったら、また おいで。"]
         ]
       }
@@ -425,7 +439,7 @@
     return e;
   }
   function setScene(kind) {
-    if (sceneImg) sceneImg.src = imgSrc(IMG[kind] || IMG.bench);
+    if (sceneImg) sceneImg.src = imgSrc(sceneFile(kind));
   }
   function showLine(who, text) {
     var s = getState();
@@ -452,6 +466,28 @@
     showLine(line[0], line[1]);
     nextEl.style.display = dialogueQueue.length || dialogueDone ? "" : "none";
     nextEl.textContent = dialogueQueue.length ? "▼ タップ" : "▼";
+  }
+
+  /* クリア後、ベンチで「うた守り」の最終形態になる場面 */
+  var finalFormManual = false;
+  function playFinalForm(s) {
+    var hero = callHero(s || getState());
+    playDialogue([
+      ["ばば", hero + "！ 全部クリアしたのね。…あら？ ベンチのまわりの音が、きらきら光ってるわ"],
+      ["じじ", "最後のフレーズが戻ったからだ。わしらが若いころ着てた『うた守り』の衣装が、音に呼ばれて戻ってきてる"],
+      ["ばば", "そう。おかあさんたちが小さいころ、わたしたちは学園の歌を見守る『うた守り』だったの。バッハ校長に音楽を閉じ込められて、衣装も音も眠ってしまったのよ"]
+    ], "casual", function () {
+      playChime(true);
+      playDialogue([
+        ["じじ", "見てみな。ばばは歌の本、わしは音符の杖。これが、全部クリアした証しの最終形態だ"],
+        ["ばば", "似合ってるかしら？ これからはこの姿で、ベンチからみんなの歌を見守るわね"]
+      ], "final", function () {
+        playDialogue([
+          ["じじ", "おやつも、うたクイズも、むかしばなしも今まで通りだ。さあ、ベンチの小さな音楽会を始めよう"],
+          ["ばば", "歌いたくなったら、いつでもおいで。最終形態のばばとじじが待ってるわよ♪"]
+        ], "finalBench", function () { showMenu(); });
+      });
+    });
   }
 
   function menuButton(label, sub, color, onClick) {
@@ -793,8 +829,8 @@
     overlay.setAttribute("aria-label", mode === "rooftop" ? "おくじょう プリンセスのナビ場所" : "こうていのベンチ ばばとじじ");
     var scene = el("div", "scene");
     sceneImg = el("img", "bob");
-    sceneImg.alt = mode === "rooftop" ? "夕日の屋上テラスとピアノ、星印" : "校庭のベンチにすわる ばばと じじ";
-    sceneImg.src = imgSrc(mode === "rooftop" ? IMG.rooftop : IMG.bench);
+    sceneImg.alt = mode === "rooftop" ? "夕日の屋上テラスとピアノ、星印" : isCleared(s) ? "うた守りの最終形態の衣装で校庭のベンチにすわる ばばと じじ" : "校庭のベンチにすわる ばばと じじ";
+    sceneImg.src = imgSrc(mode === "rooftop" ? IMG.rooftop : sceneFile("bench"));
     scene.appendChild(sceneImg);
     overlay.appendChild(scene);
     [["♪", "8%", "16%", "#fde68a"], ["♫", "86%", "12%", "#fbcfe8"], ["♪", "78%", "30%", "#bae6fd"]].forEach(function (n) {
@@ -827,7 +863,10 @@
     document.body.appendChild(overlay);
     document.body.style.overflow = "hidden";
 
-    if (mode === "rooftop") {
+    if (mode !== "rooftop" && !finalFormManual && isCleared(s) && !bench.finalFormSeen) {
+      patchBench({ met: true, finalFormSeen: true });
+      playFinalForm(s);
+    } else if (mode === "rooftop") {
       showRooftop();
     } else if (!bench.met) {
       patchBench({ met: true });
@@ -841,7 +880,7 @@
     } else {
       var eps = episodes(s);
       var unread = eps.filter(function (e) { return e.unlock && (bench.readEpisodes || []).indexOf(e.id) === -1; }).length;
-      showMenu(["ばば", callHero(s) + "、いらっしゃい。" + (unread ? "新しい むかしばなしが あるわよ。" : "今日は 何を していく？")]);
+      showMenu(["ばば", callHero(s) + "、いらっしゃい。" + (unread ? "新しい むかしばなしが あるわよ。" : isCleared(s) ? "うた守りの姿で待ってたわよ。今日は 何を していく？" : "今日は 何を していく？")]);
     }
   }
   function closeOverlay() {
@@ -876,11 +915,12 @@
       btn.type = "button";
       btn.setAttribute("aria-label", "こうていのベンチで ばばとじじに 会う");
       var img = el("img");
-      img.src = imgSrc(IMG.bench);
+      img.setAttribute("data-file", sceneFile("bench"));
+      img.src = imgSrc(sceneFile("bench"));
       img.alt = "";
       img.setAttribute("aria-hidden", "true");
       var txt = el("span", "txt");
-      if (!bench.met || unread) txt.appendChild(el("span", "badge", !bench.met ? "はじめまして！" : "新しい むかしばなし！"));
+      if (!bench.met || unread || (isCleared(s) && !bench.finalFormSeen)) txt.appendChild(el("span", "badge", !bench.met ? "はじめまして！" : isCleared(s) && !bench.finalFormSeen ? "★ 最終形態！" : "新しい むかしばなし！"));
       txt.appendChild(el("span", "ttl", "🌸 こうていのベンチ「ばばとじじ」"));
       txt.appendChild(el("span", "sub", "うたクイズで うたカード・おやつ・むかしばなし スタンプ・たからさがしのヒント"));
       btn.appendChild(img);
@@ -926,9 +966,31 @@
     if (subEl && subEl.textContent !== subText) subEl.textContent = subText;
     existingRoof.setAttribute("aria-label", roofOpen ? "おくじょうで プリンセスに 会う" : "おくじょう（プリンセスを たすけると あく）");
     existingRoof.style.opacity = roofOpen ? "" : "0.82";
+    var eimg = existing.querySelector("img");
+    var wantFile = sceneFile("bench");
+    if (eimg && eimg.getAttribute("data-file") !== wantFile) {
+      eimg.setAttribute("data-file", wantFile);
+      eimg.src = imgSrc(wantFile);
+    }
+    /* エンディング後にマップへ戻ったら、ベンチで最終形態の場面へ */
+    if (!overlay && !finalFormAutoOpened && isCleared(s) && !bench.finalFormSeen) {
+      finalFormAutoOpened = true;
+      setTimeout(function () { if (!overlay) openOverlay(); }, 700);
+    }
   }
+  var finalFormAutoOpened = false;
   /* ベータテストの全画面ジャンプから直接開けるように公開 */
-  window.__otoBenchOverlay = { open: openOverlay, close: closeOverlay };
+  window.__otoBenchOverlay = {
+    open: openOverlay,
+    close: closeOverlay,
+    finalForm: function () {
+      closeOverlay();
+      finalFormManual = true;
+      openOverlay();
+      finalFormManual = false;
+      playFinalForm(getState());
+    }
+  };
   var observer = new MutationObserver(function () { tryInsertEntry(); });
   observer.observe(document.documentElement, { childList: true, subtree: true });
   setInterval(tryInsertEntry, 1200);
