@@ -52,3 +52,12 @@
 .oto-star-found{animation:oto-star-pulse 1.15s ease-in-out infinite}
 @keyframes oto-star-pulse{0%,100%{transform:translate(-50%,-50%) scale(1);filter:drop-shadow(0 0 14px rgba(251,191,36,.95))}50%{transform:translate(-50%,-50%) scale(1.14);filter:drop-shadow(0 0 34px rgba(251,191,36,1))}}
 @media (prefers-reduced-motion:reduce){.oto-star-rays,.oto-star-found{animation:none}}
+
+/* 階段ボタン（上半分=上の階へ / 下半分=下の階へ）と屋上タブ */
+.plan-tab-roof{background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff}
+.plan-stair-btn{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;background:rgba(255,255,255,.38);border:none;border-bottom:3px dashed rgba(51,65,85,.55);color:#1e293b;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;padding:4px 1px;-webkit-tap-highlight-color:transparent}
+.plan-stair-btn:active{background:rgba(252,211,77,.85)}
+.plan-stair-btn:disabled{opacity:.55;cursor:default}
+.plan-stair-down{border-bottom:none}
+.plan-stair-current{background:rgba(30,41,59,.55);color:#fff;cursor:default;writing-mode:vertical-rl;letter-spacing:.1em}
+.plan-stair-label{writing-mode:vertical-rl;letter-spacing:.06em;line-height:1.15}
