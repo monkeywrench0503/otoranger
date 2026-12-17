@@ -106,10 +106,11 @@
     if (!story) { flash("ストーリーさいせいのじゅんびができていないよ（さいしんばんにこうしんしてね）"); return; }
     takeSnapshot();
     var hero = (state() || {}).hero || "uta";
-    var events, title, lines, returnTo;
+    var events, title, lines, returnTo, hidePartyId;
     if (kind === "rescueJoin") {
       var party = story.party(grade + 1, hero);
       var memberId = story.label(grade, hero).memberId;
+      hidePartyId = memberId;
       events = story.rescueJoin(grade, hero, 9999);
       title = "ボスに かった！";
       lines = ["（テストジャンプ：" + grade + "ねんせい ボスげきはちょくご）"];
@@ -127,6 +128,7 @@
       });
     } else if (kind === "tooru") {
       events = story.tooru();
+      hidePartyId = "tooru";
       title = "ボスに かった！";
       lines = ["（テストジャンプ：6ねんせい ボスげきはちょくご）"];
       returnTo = { name: "classroom", grade: 6 };
@@ -169,7 +171,7 @@
     if (window.__otoBenchOverlay) window.__otoBenchOverlay.close();
     var b = bench();
     setTimeout(function () {
-      if (b && b.go) b.go({ name: "result", title: title, ok: true, lines: lines, events: events, returnTo: returnTo });
+      if (b && b.go) b.go({ name: "result", title: title, ok: true, lines: lines, events: events, hidePartyId: hidePartyId, returnTo: returnTo });
     }, 30);
   }
 
