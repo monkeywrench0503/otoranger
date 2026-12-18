@@ -49,7 +49,7 @@
 @keyframes oto-rays-in{from{opacity:0;transform:scale(.4) rotate(-14deg)}to{opacity:1}}
 .oto-star-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.98),rgba(253,224,71,.75) 34%,transparent 72%);animation:oto-flash 1.9s ease-out both}
 @keyframes oto-flash{0%{opacity:0}14%{opacity:1}55%{opacity:.55}100%{opacity:0}}
-.oto-star-found{animation:oto-star-pulse 1.15s ease-in-out infinite}
+.oto-star-found{animation:oto-star-pulse 1.15s ease-in-out infinite;z-index:3}.oto-star-halo{position:absolute;left:50%;top:38%;width:190px;height:190px;transform:translate(-50%,-50%);border-radius:999px;pointer-events:none;z-index:2;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(253,224,71,.85) 26%,rgba(251,191,36,.45) 48%,transparent 72%);animation:oto-star-halo-pulse 1.15s ease-in-out infinite}@keyframes oto-star-halo-pulse{0%,100%{transform:translate(-50%,-50%) scale(.82);opacity:.75}50%{transform:translate(-50%,-50%) scale(1.18);opacity:1}}
 @keyframes oto-star-pulse{0%,100%{transform:translate(-50%,-50%) scale(1);filter:drop-shadow(0 0 14px rgba(251,191,36,.95))}50%{transform:translate(-50%,-50%) scale(1.14);filter:drop-shadow(0 0 34px rgba(251,191,36,1))}}
 @media (prefers-reduced-motion:reduce){.oto-star-rays,.oto-star-found{animation:none}}
 
