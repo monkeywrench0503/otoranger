@@ -250,7 +250,7 @@
         id: "princess-childhood", title: "たすけた プリンセスの ちいさいころ", unlock: motherRescued, unlockText: "プリンセスを たすけたら、きかせてあげるね",
         lines: [
           ["ばば", motherName + "を たすけてくれて ありがとう。あの子はね、ちいさいころから「" + (MOTHER_POWER[h.mother] || "おんがくを たのしむ こころ") + "」が すごかったの。"],
-          ["じじ", "ないてる子が いると、きょくを うたって わらわせてた。がくふが よめない子には、みみで おぼえるまで なにどでも うたってやるんだ。"],
+          ["じじ", "ないてる子が いると、きょくを うたって わらわせてた。がくふが よめない子には、みみで おぼえるまで なんどでも うたってやるんだ。"],
           ["ばば", "のぶやせんせいもね、さいしょは おんぷが ぜんぜん よめなかったのよ。おかあさんが きょくで おしえてくれたから、せんせいに なれたの。"],
           ["じじ", "だから おぼえておきな。ふよみは、よめる・よめないじゃ ない。すきなきょくを、もっと たのしむための どうぐなんだ。"]
         ]
@@ -280,13 +280,13 @@
           ["ばば", "ベートーベンきょうとうはね、こどものころ いちどだけ、えんそうかいで はくを まちがえて ないたことが あるの。みんなの まえでね。"],
           ["じじ", "それから「まちがえたら ダメだ」って、メトロノームみたいに きっちり いきてきた。バッハこうちょうが「そのとおりだ」って ほめたんだ。"],
           ["ばば", "でも はくはね、まちがえないための ものじゃ ないの。みんなで いっしょに あるくための ものよ。ころんでも、わらって つづければ いいの。"],
-          ["じじ", "きょうとうに あったら、おもいだしてやりな。あのひとも、ほんとうは みんなと うたいたかったんだって。"]
+          ["じじ", "きょうとうに あったら、おもいださせてやりな。あのひとも、ほんとうは みんなと うたいたかったんだって。"]
         ]
       },
       {
         id: "missing-last-note", title: "ピアノの ほしじるしと さいごのフレーズ", unlock: cleared >= 4, unlockText: locked,
         lines: [
-          ["じじ", "おんがくしつの ピアノにはね、小さな ほしじるしが ついてる。まだ あっていない プリンセスが、こどものころに つけた じるしだ。"],
+          ["じじ", "おんがくしつの ピアノにはね、小さな ほしじるしが ついてる。とある プリンセスが、こどものころに つけた じるしだ。"],
           ["ばば", "あの子たちの きょくの さいごには、みんなで うたう「らーらーらー」の ぶぶんが あったの。がくふには かいてなくて、みんなで うたいながら おぼえる ところだったのよ。"],
           ["じじ", "バッハこうちょうは、そのぶぶんを じぶんの がくふに かけなかった。みんなの こえは、がくふに かけないからな。かけないから、うたうこと ぜんぶを とめてしまったんだ。"],
           ["ばば", "あの子は いってたわ。「みんなの おとが ひとつに なったとき、ほしじるしに ふれてごらん。さいごの フレーズは、みんなで おもいだすの」って。"],
@@ -317,7 +317,7 @@
           ["じじ", "ベートーベンきょうとうも、はくを すこし まちがえて わらってた。あんなかお、ひさしぶりに 見たなあ。"],
           ["ばば", "ピアノの ほしじるしに ふれたら、さいごの「らーらーらー」が もどってきたでしょう？ みんなで うたえたから、おんがくも もどってきたのね。"],
           ["ばば", "このいしょう、おぼえてる？ わたしたち『うたまもり』のさいしゅうけいたいよ。さいごのフレーズがもどって、おとがいしょうをよびもどしてくれたの。"],
-          ["じじ", "よくやったな、" + hero + "。このベンチは いつでも そらいてる。うたいたくなったら、また おいで。"]
+          ["じじ", "よくやったな、" + hero + "。このベンチは いつでも あいてる。うたいたくなったら、また おいで。"]
         ]
       }
     ];
@@ -405,7 +405,7 @@
     "@keyframes oto-bench-bob{0%,100%{transform:scale(1.02) translateY(0)}50%{transform:scale(1.02) translateY(-6px)}}",
     "#oto-bench-overlay .panel{position:absolute;left:0;right:0;bottom:0;padding:.7rem .8rem calc(.8rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;gap:.55rem;max-width:760px;margin:0 auto}",
     "#oto-bench-overlay .dialogue{position:relative;background:rgba(255,251,235,.97);border:4px solid #451a03;border-radius:1.3rem;padding:.9rem 1rem .65rem;box-shadow:0 12px 28px rgba(0,0,0,.4);cursor:pointer;min-height:5.2rem}",
-    "#oto-bench-overlay .speaker{position:absolute;top:-.95rem;left:1rem;color:#fff;font-weight:900;border-radius:999px;padding:.18rem 1rem;border:3px solid #451a03;font-size:1rem}",
+    "#oto-bench-overlay .speaker{position:absolute;top:-1.5rem;left:1rem;color:#fff;font-weight:900;border-radius:999px;padding:.18rem 1rem;border:3px solid #451a03;font-size:1rem}",
     "#oto-bench-overlay .speaker.baba{background:#db2777}",
     "#oto-bench-overlay .speaker.jiji{background:#0369a1}",
     "#oto-bench-overlay .speaker.hero{background:#dc2626}",
@@ -1442,7 +1442,7 @@
     { id: "sanae", name: "サナエプリンセス", line: "コンピュータしつでは わたしが ナビゲートします。おんがくの しくみを りかいすると、ふよみが もっと たのしくなりますよ。" },
     { id: "kaori", name: "カオリプリンセス", line: "おんがくじゅんびしつでは わたしが ナビゲートします。がっきの おとを せいかくに ききわけるれんしゅうを しましょう。" },
     { id: "saki", name: "サキプリンセス", line: "びじゅつしつでは わたしが ナビゲートするわ。おとの うつくしさを あらわすれんしゅうを しましょう。" },
-    { id: "kita", name: "キタプリンセス", line: "さいごのフレーズを おもいだしてくれて ありがとう。おくじょうから みるゆうひと みんなのおんがくが、わたしの たからものです。" }
+    { id: "kita", name: "キタプリンセス", line: "さいごのフレーズを おもいださせてくれて ありがとう。おくじょうから みるゆうひと みんなのおんがくが、わたしの たからものです。" }
   ];
   function rescuedPrincesses(st) {
     var rescued = st.rescued || [];
@@ -1565,7 +1565,7 @@
         ["ばば", hero + "！ こっちこっち。こうていのベンチで まってたのよ。わたしは「ばば」。"],
         ["じじ", "わしは「じじ」だ。" + (s.hero === "uta" || s.hero === "ito" ? "おまえたちの おじいちゃんだ。" : "うたといとの おじいちゃんでな、がくえんのみんなを みまもってる。")],
         ["ばば", motherLabel(s) + "の ちいさいころから、このがくえんのことを よく しってるの。バッハこうちょうの むかしのはなしもね…。"],
-        ["じじ", "むかしのきょくクイズに、おやつに、むかしばなし、たからさがしのヒント。なにでも きいてくれ。"]
+        ["じじ", "むかしのきょくクイズに、おやつに、むかしばなし、たからさがしのヒント。なんでも きいてくれ。"]
       ], "bench", function () { showMenu(); });
     } else {
       var eps = episodes(s);
@@ -1586,7 +1586,7 @@
     openOverlay();
     playDialogue([
       ["ばば", "おくじょうへの かいだんはね、まだ かぎが かかっているのよ。"],
-      ["じじ", "ユキプリンセスを たすけたら、のぼれるように なるぞ。まずは きょうしつで がんばるんだ。"]
+      ["じじ", "プリンセスを たすけたら、のぼれるように なるぞ。まずは きょうしつで がんばるんだ。"]
     ], "rooftop", function () { showMenu(); });
   }
   function closeOverlay() {
@@ -1626,7 +1626,7 @@
         benchBtn = el("button", "oto-plan-bench");
         benchBtn.type = "button";
         benchBtn.setAttribute("aria-label", "こうていの ベンチの ばばと じじに あいにいく");
-        benchBtn.style.left = "68%";
+        benchBtn.style.left = "24%";
         benchBtn.style.top = "61%";
         var img = el("img");
         img.alt = "";
