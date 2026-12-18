@@ -1,0 +1,201 @@
+/* extras.js — otoranger 追加機能（app.js より先に読み込む）
+   ・にがて診断（まちがえた おとの きろく）
+   ・あそんだ じかんの きろく（ほごしゃメニュー用）
+   ・ごほうび演出（かみふぶき）／やさしい しっぱい（れんぞく しっぱいの きろく）
+   ・がめんの フェードイン、ボタンの さいしょうサイズ（48px）、タップおと
+   きろくは この たんまつの localStorage だけに のこる。 */
+(function () {
+  var KEY_W = "otoranger-weak-v1";
+  var KEY_P = "otoranger-play-v1";
+
+  function load(k, d) {
+    try {
+      var v = JSON.parse(localStorage.getItem(k));
+      return v && typeof v === "object" ? v : d;
+    } catch (e) {
+      return d;
+    }
+  }
+  function save(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function today() {
+    var e = new Date();
+    return e.getFullYear() + "-" + (e.getMonth() + 1) + "-" + e.getDate();
+  }
+
+  /* ---------- にがて診断 ---------- */
+  var W = load(KEY_W, { total: 0, okTotal: 0, unlocked: false, notes: {} });
+  if (!W.notes) W.notes = {};
+  function keyOf(q) {
+    return (q.clef || "treble") + "|" + q.d + "|" + (q.acc || 0) + "|" + (q.chordD === undefined || q.chordD === null ? "" : q.chordD);
+  }
+  function weakList() {
+    var out = [];
+    Object.keys(W.notes).forEach(function (k) {
+      var n = W.notes[k];
+      var len = n.h.length;
+      if (len < 3) return;
+      var miss = n.h.filter(function (x) { return x === 0; }).length;
+      if (miss >= 3 && miss / len >= 0.3) out.push({ q: n.q, miss: miss, rate: miss / len });
+    });
+    out.sort(function (a, b) { return b.rate - a.rate || b.miss - a.miss; });
+    return out.slice(0, 6);
+  }
+  var RANGE = { treble: [-4, 12], bass: [-12, 4] };
+  var weak = {
+    record: function (q, ok) {
+      if (!q || typeof q.d !== "number") return;
+      var k = keyOf(q);
+      var n = W.notes[k];
+      if (!n) n = W.notes[k] = { q: { d: q.d, acc: q.acc || 0, clef: q.clef || "treble", chordD: q.chordD }, h: [] };
+      n.h.push(ok ? 1 : 0);
+      if (n.h.length > 8) n.h.shift();
+      W.total = (W.total || 0) + 1;
+      if (ok) W.okTotal = (W.okTotal || 0) + 1;
+      if (!W.unlocked && W.total >= 30 && weakList().length > 0) W.unlocked = true;
+      save(KEY_W, W);
+    },
+    unlocked: function () { return !!W.unlocked; },
+    list: weakList,
+    total: function () { return W.total || 0; },
+    okTotal: function () { return W.okTotal || 0; },
+    remaining: function () { return Math.max(0, 30 - (W.total || 0)); },
+    reset: function () {
+      W = { total: 0, okTotal: 0, unlocked: false, notes: {} };
+      save(KEY_W, W);
+    },
+    questions: function (count) {
+      var L = weakList();
+      var res = [];
+      var last = null;
+      for (var i = 0; i < count; i++) {
+        var q;
+        if (L.length && Math.random() < 0.75) {
+          var p = L[Math.floor(Math.random() * L.length)].q;
+          q = { d: p.d, acc: p.acc || 0, clef: p.clef || "treble" };
+          if (p.chordD !== undefined && p.chordD !== null) q.chordD = p.chordD;
+        } else {
+          var base = L.length ? L[Math.floor(Math.random() * L.length)].q : { d: 2, clef: "treble" };
+          var clef = base.clef || "treble";
+          var r = RANGE[clef];
+          var dd = base.d + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 2));
+          dd = Math.max(r[0], Math.min(r[1], dd));
+          q = { d: dd, acc: 0, clef: clef };
+        }
+        if (last !== null && q.d === last && !q.chordD) {
+          var r2 = RANGE[q.clef];
+          q.d = q.d >= r2[1] ? q.d - 1 : q.d + 1;
+        }
+        last = q.d;
+        res.push(q);
+      }
+      return res;
+    }
+  };
+
+  /* ---------- あそんだ じかん ---------- */
+  var P = load(KEY_P, { total: 0, days: {} });
+  if (!P.days) P.days = {};
+  var lastAct = Date.now();
+  ["pointerdown", "keydown"].forEach(function (ev) {
+    window.addEventListener(ev, function () { lastAct = Date.now(); window.__otoUserTapped = true; }, true);
+  });
+  setInterval(function () {
+    if (document.hidden || Date.now() - lastAct > 60000) return;
+    var sc = window.__otoBench && window.__otoBench.getScreen ? window.__otoBench.getScreen() : "";
+    if (sc === "title") return;
+    P.total = (P.total || 0) + 10;
+    var t = today();
+    P.days[t] = (P.days[t] || 0) + 10;
+    var keys = Object.keys(P.days);
+    if (keys.length > 60) delete P.days[keys[0]];
+    save(KEY_P, P);
+  }, 10000);
+  var play = {
+    todayMin: function () { return Math.round((P.days[today()] || 0) / 60); },
+    totalMin: function () { return Math.round((P.total || 0) / 60); },
+    daysLast7: function () {
+      var n = 0;
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(Date.now() - i * 86400000);
+        var k = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+        if (P.days[k] > 0) n++;
+      }
+      return n;
+    }
+  };
+
+  /* ---------- しっぱいの れんぞく きろく ---------- */
+  var fails = {};
+  var songResult = function (key, cleared) {
+    if (cleared) fails[key] = 0;
+    else fails[key] = (fails[key] || 0) + 1;
+    return fails[key];
+  };
+
+  /* ---------- ごほうび演出（かみふぶき） ---------- */
+  var COLORS = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#ec4899", "#a855f7", "#facc15"];
+  var SHAPES = ["★", "♪", "♫", "♬", "●", "◆"];
+  function burst(level) {
+    try {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var n = level === "big" ? 54 : 28;
+      if (reduce) n = Math.round(n / 3);
+      var box = document.createElement("div");
+      box.className = "oto-burst";
+      box.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < n; i++) {
+        var s = document.createElement("span");
+        s.textContent = SHAPES[i % SHAPES.length];
+        s.style.left = Math.random() * 100 + "%";
+        s.style.color = COLORS[i % COLORS.length];
+        s.style.fontSize = 16 + Math.floor(Math.random() * 22) + "px";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.9 + "s";
+        s.style.setProperty("--dx", Math.round(Math.random() * 120 - 60) + "px");
+        box.appendChild(s);
+      }
+      document.body.appendChild(box);
+      setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 4200);
+    } catch (e) {}
+  }
+
+  /* ---------- CSS ---------- */
+  var css = [
+    ".oto-burst{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}",
+    ".oto-burst span{position:absolute;top:-8%;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.35);animation:oto-fall linear both}",
+    "@keyframes oto-fall{0%{transform:translate(0,0) rotate(0deg);opacity:1}85%{opacity:1}100%{transform:translate(var(--dx,0),115vh) rotate(540deg);opacity:0}}",
+    "@keyframes oto-fade{from{opacity:0}to{opacity:1}}",
+    /* がめんの きりかえ：あたらしく でてきた がめんだけ ふわっと */
+    ".min-h-\\[100dvh\\].overflow-x-clip>div:not([class*=anim-]):not(.fixed):not([aria-hidden]){animation:oto-fade .24s ease-out both}",
+    /* ボタンは こどもの ゆびで おしやすい 48px いじょう */
+    "button,[role=tab]{min-height:48px}",
+    "@media (prefers-reduced-motion: reduce){.min-h-\\[100dvh\\].overflow-x-clip>div{animation:none!important}}"
+  ].join("\n");
+  var st = document.createElement("style");
+  st.id = "oto-extras-css";
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------- タップおと（まだ おとが でない ボタンにも） ---------- */
+  document.addEventListener(
+    "click",
+    function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var b = t.closest("button,[role=tab]");
+      if (!b || b.disabled) return;
+      if (String(b.className).indexOf("shadow-[0_4px_0_rgba(0,0,0,0.25)]") >= 0) return; /* ふつうの ボタンは じぶんで ならす */
+      if (b.closest(".oto-nosfx")) return;
+      if (window.__otoSfx && window.__otoSfx.tap) {
+        try { window.__otoSfx.tap(); } catch (e) {}
+      }
+    },
+    true
+  );
+
+  window.__otoExtra = { weak: weak, play: play, songResult: songResult, failCount: function (k) { return fails[k] || 0; }, burst: burst, lastMiss: "" };
+})();
