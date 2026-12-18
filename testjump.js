@@ -204,7 +204,7 @@
 
   /* ---------- UI ---------- */
   var css = [
-    "#oto-test-fab{position:fixed;left:.35rem;top:40%;z-index:99996;border:3px solid #831843;border-radius:999px;background:#db2777;color:#fff;font-weight:900;font-size:.8rem;padding:.7rem .3rem;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer;writing-mode:vertical-rl;font-family:'Hiragino Maru Gothic ProN','M PLUS Rounded 1c','Hiragino Sans','Noto Sans JP',system-ui,sans-serif}",
+    "#oto-test-fab{position:fixed;left:.4rem;bottom:calc(.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:99996;border:3px solid #831843;border-radius:999px;background:#db2777;color:#fff;font-weight:900;font-size:.72rem;padding:.35rem .6rem;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer;opacity:.94;font-family:'Hiragino Maru Gothic ProN','M PLUS Rounded 1c','Hiragino Sans','Noto Sans JP',system-ui,sans-serif}",
     "#oto-test-panel{position:fixed;inset:0;z-index:99997;background:rgba(24,4,16,.88);overflow-y:auto;padding:1rem .8rem calc(1.2rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-family:'Hiragino Maru Gothic ProN','M PLUS Rounded 1c','Hiragino Sans','Noto Sans JP',system-ui,sans-serif}",
     "#oto-test-panel .box{max-width:680px;margin:0 auto;background:#fff7ed;border:4px solid #831843;border-radius:1.4rem;padding:1rem}",
     "#oto-test-panel h2{margin:0 0 .3rem;font-size:1.25rem;color:#831843}",
