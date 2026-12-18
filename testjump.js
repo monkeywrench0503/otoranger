@@ -37,7 +37,7 @@
 
   function bench() { return window.__otoBench || null; }
   function state() { var b = bench(); return b && b.getState ? b.getState() : null; }
-  function isBeta() { var s = state(); return !!(s && s.settings && s.settings.beta); }
+  function isBeta() { return true; /* ベータ版のあいだはテストモード常時ON */ }
   function update(fn) { var b = bench(); if (b && b.update) b.update(fn); }
 
   var snapshot = null;
@@ -335,7 +335,7 @@
 
   function syncFab() {
     if (isBeta() && !fab) {
-      fab = el("button", "🧪 テストぜんがめん");
+      fab = el("button", "🧪 テストモードON");
       fab.id = "oto-test-fab"; fab.type = "button";
       fab.setAttribute("aria-label", "ベータテスト ぜんがめんジャンプをひらく");
       fab.addEventListener("click", function () { if (!panel) buildPanel(); });

@@ -444,7 +444,7 @@
     ".oto-princess-row figure{margin:0;display:flex;flex-direction:column;align-items:center}",
     ".oto-princess-row img{height:86px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}",
     ".oto-princess-row figcaption{background:rgba(124,58,237,.92);color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:1px 7px;margin-top:-8px;white-space:nowrap}",
-    ".oto-tea-img{width:100%;height:auto;max-height:30dvh;object-fit:cover;object-position:center 38%;display:block;border-radius:1rem;border:3px solid rgba(255,255,255,.85);box-shadow:0 10px 24px rgba(0,0,0,.45)}",
+    ".oto-tea-img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#312e81;display:block;border-radius:1rem;border:3px solid rgba(255,255,255,.85);box-shadow:0 10px 24px rgba(0,0,0,.45)}",
     ".oto-game{display:flex;flex-direction:column;gap:.55rem;background:rgba(255,251,235,.97);border:4px solid #451a03;border-radius:1.3rem;padding:.8rem;box-shadow:0 12px 28px rgba(0,0,0,.4);max-height:62dvh;overflow-y:auto}",
     ".oto-game-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}",
     ".oto-game-title{font-weight:900;color:#581c87;font-size:1.05rem}",
@@ -540,7 +540,7 @@
     playDialogue([
       ["ばば", hero + "！ ピアノをかこんでみんなでうたったあの日から、わたしたちはこの『うたまもり』のいしょうのままなのよ"],
       ["じじ", "さいごのフレーズが もどって、おとに よばれて いしょうも かえってきた。あの えんそうは、わかいころを おもいだす いいきょくだったな"],
-      ["ばば", "おかあさんたちがちいさいころ、わたしたちはがくえんのおんがくを見まもる『うたまもり』だったの。バッハこうちょうに とじこめられて ねむっていた いしょうが、みんなの おかげで めざめたのよ"]
+      ["ばば", "おかあさんたちがちいさいころ、わたしたちは むかし おんがくを まもっていた『うたまもり』だったの。バッハこうちょうに とじこめられて ねむっていた いしょうが、みんなの おかげで めざめたのよ"]
     ], "final", function () {
       playChime(true);
       playDialogue([
@@ -561,8 +561,8 @@
     var hero = callHero(s || getState());
     playDialogue([
       ["ばば", hero + "！ バッハこうちょうを たおしたのね。ほら、わたしたちの いしょうが もどったのよ"],
-      ["じじ", "むかし がくえんの おんがくを 見まもっていた『うたまもり』のすがただ。バッハこうちょうに とじこめられて、ねむっていたんだ"],
-      ["ばば", "おかあさんたちが ちいさいころ、わたしたちは この いしょうで がくえんの おんがくを みまもっていたの。みんなの おかげで めざめたのよ"]
+      ["じじ", "むかし おんがくを まもっていた『うたまもり』のすがただ。バッハこうちょうに とじこめられて、ねむっていたんだ"],
+      ["ばば", "おかあさんたちが ちいさいころ、わたしたちは この いしょうで おんがくを まもっていたの。みんなの おかげで めざめたのよ"]
     ], "final", function () {
       playChime(true);
       playDialogue([
@@ -815,8 +815,8 @@
 
   /* ---------- おくじょうの あそび（コインも メダルも なし） ---------- */
   var PRINCESS_IMG = {
-    yuki: "yuki-v22.webp", maya: "maya-v22.webp", sanae: "sanae-v22.webp",
-    kaori: "kaori-za7pt2p5.webp", saki: "saki-v22.webp", kita: "kita-v22.webp"
+    yuki: "yuki-v23.webp", maya: "maya-v23.webp", sanae: "sanae-v23.webp",
+    kaori: "kaori-v23.webp", saki: "saki-v23.webp", kita: "kita-v23.webp"
   };
   var gameTimers = [], gameRaf = 0, gameCleanup = null;
   function clearGame() {
