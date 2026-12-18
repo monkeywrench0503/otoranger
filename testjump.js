@@ -316,6 +316,7 @@
     btn(g5, "🎒 アイテム", function () { go({ name: "items" }); });
     btn(g5, "🏅 メダルずかん", function () { go({ name: "medals" }); });
     btn(g5, "🦸 スーツ", function () { go({ name: "suit" }); });
+    btn(g5, "⚡ スーツしんかチャレンジ", function () { go({ name: "evo", grade: 6 }); });
     btn(g5, "💾 セーブ・ロード", function () { go({ name: "saveload" }); });
     btn(g5, "🎬 プロローグ", function () { go({ name: "prologue" }); });
     btn(g5, "🎬 イントロ（さいしょの会はなし）", function () { go({ name: "intro" }); });
