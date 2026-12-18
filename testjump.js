@@ -153,11 +153,11 @@
           rescued: PRINCESS_BY_GRADE.concat(["tooru"]), finalStage: 1
         });
       });
-    } else { /* bach: キタきゅうしゅつ会はなし → エンディング */
+    } else { /* bach: キタきゅうしゅつ会はなし → ベンチ（ジジババ）→ エンディング */
       events = story.bach();
       title = "ボスに かった！";
       lines = ["（テストジャンプ：バッハこうちょうげきはちょくご）"];
-      returnTo = { name: "ending" };
+      returnTo = { name: "benchfinal" };
       window.__otoTooruMacho = true;
       update(function (s) {
         return Object.assign({}, unlockAll(s), {
