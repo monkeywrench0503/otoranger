@@ -280,7 +280,7 @@
           ["ばば", "ベートーベンきょうとうはね、こどものころ いちどだけ、えんそうかいで はくを まちがえて ないたことが あるの。みんなの まえでね。"],
           ["じじ", "それから「まちがえたら ダメだ」って、メトロノームみたいに きっちり いきてきた。バッハこうちょうが「そのとおりだ」って ほめたんだ。"],
           ["ばば", "でも はくはね、まちがえないための ものじゃ ないの。みんなで いっしょに あるくための ものよ。ころんでも、わらって つづければ いいの。"],
-          ["じじ", "きょうとうに あったら、おもいでしてやりな。あのひとも、ほんとうは みんなと うたいたかったんだって。"]
+          ["じじ", "きょうとうに あったら、おもいだしてやりな。あのひとも、ほんとうは みんなと うたいたかったんだって。"]
         ]
       },
       {
@@ -290,7 +290,7 @@
           ["ばば", "あの子たちの きょくの さいごには、みんなで うたう「らーらーらー」の ぶぶんが あったの。がくふには かいてなくて、みんなで うたいながら おぼえる ところだったのよ。"],
           ["じじ", "バッハこうちょうは、そのぶぶんを じぶんの がくふに かけなかった。みんなの こえは、がくふに かけないからな。かけないから、うたうこと ぜんぶを とめてしまったんだ。"],
           ["ばば", "あの子は いってたわ。「みんなの おとが ひとつに なったとき、ほしじるしに ふれてごらん。さいごの フレーズは、みんなで おもいだすの」って。"],
-          ["じじ", "だから " + hero + "たちなら おもいでせるさ。がくふの そとで、みんなで うたいながらな。それが こうちょうを たすける ほうほうだ。"]
+          ["じじ", "だから " + hero + "たちなら おもいだせるさ。がくふの そとで、みんなで うたいながらな。それが こうちょうを たすける ほうほうだ。"]
         ]
       },
       {
@@ -411,6 +411,10 @@
     "#oto-bench-overlay .speaker.hero{background:#dc2626}",
     "#oto-bench-overlay .speaker.none{background:#92400e}",
     "#oto-bench-overlay .speaker.princess{background:#7c3aed}",
+    "#oto-bench-overlay .speaker-img{display:none;height:min(38dvh,360px);width:auto;max-width:78vw;object-fit:contain;margin:0 auto -0.4rem;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));pointer-events:none}",
+    "#oto-bench-overlay .speaker-img.show{display:block;animation:oto-speaker-pop .35s ease-out}",
+    "@keyframes oto-speaker-pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}",
+    "@media (prefers-reduced-motion: reduce){#oto-bench-overlay .speaker-img.show{animation:none}}",
     "#oto-bench-overlay .line{font-size:1.08rem;font-weight:800;line-height:1.65;color:#292524;white-space:pre-wrap}",
     "#oto-bench-overlay .next{position:absolute;right:.9rem;bottom:.45rem;font-weight:900;color:#b45309;animation:oto-bench-blink 1s ease-in-out infinite}",
     "@keyframes oto-bench-blink{0%,100%{opacity:.25}50%{opacity:1}}",
@@ -490,7 +494,11 @@
 
   /* ---------- オーバーレイUI ---------- */
   var overlay = null;
-  var sceneImg = null, speakerEl = null, lineEl = null, nextEl = null, actionEl = null;
+  var sceneImg = null, speakerEl = null, lineEl = null, nextEl = null, actionEl = null, speakerImgEl = null;
+  /* 屋上セリフ（プリンセスとはなす／ナビゲート／つぎのもくひょう）のあいだだけ、
+     セリフを言っているプリンセスのイラストをセリフ枠の上に出す */
+  var dialoguePortrait = false;
+  var PRINCESS_SPEAKER = { "ユキプリンセス": "yuki", "マヤプリンセス": "maya", "サナエプリンセス": "sanae", "カオリプリンセス": "kaori", "サキプリンセス": "saki", "キタプリンセス": "kita" };
   var dialogueQueue = [], dialogueDone = null;
 
   function el(tag, className, text) {
@@ -508,8 +516,22 @@
     speakerEl.textContent = label || "こうていのベンチ";
     speakerEl.className = "speaker " + (who === "ばば" ? "baba" : who === "じじ" ? "jiji" : who === "hero" ? "hero" : (who && who.indexOf("プリンセス") !== -1) ? "princess" : "none");
     lineEl.textContent = text;
+    if (speakerImgEl) {
+      var pid = dialoguePortrait ? PRINCESS_SPEAKER[who] : null;
+      if (pid && typeof PRINCESS_IMG !== "undefined" && PRINCESS_IMG[pid]) {
+        var src = imgSrc(PRINCESS_IMG[pid]);
+        if (speakerImgEl.getAttribute("src") !== src) speakerImgEl.src = src;
+        speakerImgEl.alt = who;
+        speakerImgEl.classList.remove("show");
+        void speakerImgEl.offsetWidth;
+        speakerImgEl.classList.add("show");
+      } else {
+        speakerImgEl.classList.remove("show");
+      }
+    }
   }
   function playDialogue(lines, scene, done) {
+    dialoguePortrait = true;
     setScene(scene || "bench");
     dialogueQueue = lines.slice();
     dialogueDone = done || null;
@@ -518,6 +540,8 @@
   }
   function advanceDialogue() {
     if (!dialogueQueue.length) {
+      dialoguePortrait = false;
+      if (speakerImgEl) speakerImgEl.classList.remove("show");
       nextEl.style.display = "none";
       var done = dialogueDone; dialogueDone = null;
       if (done) done();
@@ -587,6 +611,7 @@
   }
 
   function showMenu(greeting) {
+    dialoguePortrait = false;
     var s = getState();
     var bench = benchOf(s);
     var eps = episodes(s);
@@ -815,8 +840,8 @@
 
   /* ---------- おくじょうの あそび（コインも メダルも なし） ---------- */
   var PRINCESS_IMG = {
-    yuki: "yuki-v23.webp", maya: "maya-v23.webp", sanae: "sanae-v23.webp",
-    kaori: "kaori-v23.webp", saki: "saki-v23.webp", kita: "kita-v23.webp"
+    yuki: "yuki-v24.webp", maya: "maya-v24.webp", sanae: "sanae-v24.webp",
+    kaori: "kaori-v24.webp", saki: "saki-v24.webp", kita: "kita-v24.webp"
   };
   var gameTimers = [], gameRaf = 0, gameCleanup = null;
   function clearGame() {
@@ -828,6 +853,7 @@
   }
   function gameLater(fn, ms) { gameTimers.push(setTimeout(fn, ms)); }
   function gamePanel(title, instruction) {
+    dialoguePortrait = false;
     clearGame();
     setScene("rooftop");
     showLine("ユキプリンセス", instruction);
@@ -1416,7 +1442,7 @@
     { id: "sanae", name: "サナエプリンセス", line: "コンピュータしつでは わたしが ナビゲートします。おんがくの しくみを りかいすると、ふよみが もっと たのしくなりますよ。" },
     { id: "kaori", name: "カオリプリンセス", line: "おんがくじゅんびしつでは わたしが ナビゲートします。がっきの おとを せいかくに ききわけるれんしゅうを しましょう。" },
     { id: "saki", name: "サキプリンセス", line: "びじゅつしつでは わたしが ナビゲートするわ。おとの うつくしさを あらわすれんしゅうを しましょう。" },
-    { id: "kita", name: "キタプリンセス", line: "さいごのフレーズを おもいでしてくれて ありがとう。おくじょうから みるゆうひと みんなのおんがくが、わたしの たからものです。" }
+    { id: "kita", name: "キタプリンセス", line: "さいごのフレーズを おもいだしてくれて ありがとう。おくじょうから みるゆうひと みんなのおんがくが、わたしの たからものです。" }
   ];
   function rescuedPrincesses(st) {
     var rescued = st.rescued || [];
@@ -1429,6 +1455,7 @@
       !!(s.settings && s.settings.beta && s.flags && s.flags.betaUnlockAll);
   }
   function showRooftop() {
+    dialoguePortrait = false;
     clearGame();
     var st = getState();
     var princesses = rescuedPrincesses(st);
@@ -1455,7 +1482,7 @@
       var goal = cleared < 6
         ? "つぎは " + (cleared + 1) + "ねんせいの チャレンジね。きょうしつで きょくを クリアして、ボスに ちょうせんしましょう。"
         : (st.finalStage || 0) < 2
-          ? "おんがくしつで さいしゅうけっせんよ。みんなのおとを しんじて、さいごのフレーズを おもいでしてね。"
+          ? "おんがくしつで さいしゅうけっせんよ。みんなのおとを しんじて、さいごのフレーズを おもいだしてね。"
           : "ぼうけんは おわったけれど、メダルや たからものあつめは まだまだ つづくわ。";
       var lines = [["ユキプリンセス", goal]];
       if (chestLeft > 0) lines.push(["ユキプリンセス", "たからものは あと " + chestLeft + "こ。とおるおじさんや ばばとじじに ヒントを きいてみて。"]);
@@ -1516,6 +1543,10 @@
     actionEl.style.display = "flex";
     actionEl.style.flexDirection = "column";
     actionEl.style.gap = ".55rem";
+    speakerImgEl = el("img", "speaker-img");
+    speakerImgEl.alt = "";
+    speakerImgEl.draggable = false;
+    panel.appendChild(speakerImgEl);
     panel.appendChild(dialogue);
     panel.appendChild(actionEl);
     overlay.appendChild(panel);
