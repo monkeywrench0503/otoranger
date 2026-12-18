@@ -554,6 +554,28 @@
     });
   }
 
+  /* バッハこうちょうを たおした直後、キタプリンセスの ピアノ(エンディング)へ行く前に
+     かならず ベンチで「うたまもり」さいしゅうけいたいの じじ・ばばに あう。 */
+  function playPreEnding(s, done) {
+    var hero = callHero(s || getState());
+    playDialogue([
+      ["ばば", hero + "！ バッハこうちょうを たおしたのね。ほら、わたしたちの いしょうが もどったのよ"],
+      ["じじ", "むかし がくえんの うたを 見まもっていた『うたまもり』のすがただ。バッハこうちょうに 閉じ込められて、眠っていたんだ"],
+      ["ばば", "おかあさんたちが ちいさいころ、わたしたちは この いしょうで がくえんの うたを 見まもっていたの。みんなの おかげで 目覚めたのよ"]
+    ], "final", function () {
+      playChime(true);
+      playDialogue([
+        ["じじ", "ばばは うたのほん、わしは おんぷの杖。これが ぜんぶクリアした 証しの さいしゅうけいたいだ"],
+        ["ばば", "にあってるかしら？ これからは この すがたで、ベンチから みんなの うたを 見まもるわね"]
+      ], "final", function () {
+        playDialogue([
+          ["じじ", "さあ、キタプリンセスが ピアノの へやで 待っている。さいごの フレーズを とりもどしに 行っておいで"],
+          ["ばば", "わたしたちも あとから 行くわ。みんなで ピアノを かこんで うたいましょう♪"]
+        ], "finalBench", done);
+      });
+    });
+  }
+
   function menuButton(label, sub, color, onClick) {
     var b = el("button", "", label);
     b.type = "button";
@@ -1627,6 +1649,18 @@
     open: openOverlay,
     openRooftop: openRooftop,
     close: closeOverlay,
+    /* バッハ撃破 → ベンチで最終形態 → エンディング の順にするための入口 */
+    preEnding: function (onDone) {
+      closeOverlay();
+      finalFormManual = true;
+      openOverlay();
+      finalFormManual = false;
+      patchBench({ met: true, finalFormSeen: true });
+      playPreEnding(getState(), function () {
+        closeOverlay();
+        if (onDone) onDone();
+      });
+    },
     finalForm: function () {
       closeOverlay();
       finalFormManual = true;
