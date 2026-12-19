@@ -910,6 +910,10 @@
   }
 
   /* 1) おんぷオブジェくずし: ボールを ねらって なげて、つみあがった おんぷを ぜんぶ くずす */
+  function recRoof(key, val) {
+    try { var m = window.__otoExtra && window.__otoExtra.meta; return m && m.roof(key, val) ? " ★ しんきろく！ ずかんに のこるよ" : ""; } catch (e) { return ""; }
+  }
+  function countRoof(key) { try { var m = window.__otoExtra && window.__otoExtra.meta; if (m) m.count(key); } catch (e) {} }
   function roofBlockGame(stage) {
     stage = stage || 1;
     var conf = [
@@ -1013,7 +1017,7 @@
       if (finished) return;
       if (!blocks.length) {
         finished = true; playChime(true);
-        showLine("ユキプリンセス", "ぜんぶ くずれた！ ステージ" + stage + " クリア！");
+        showLine("ユキプリンセス", "ぜんぶ くずれた！ ステージ" + stage + " クリア！" + recRoof("block", stage));
         if (stage < 8) ui.body.appendChild(gameButton("つぎの ステージへ ▶", "#059669", function () { roofBlockGame(stage + 1); }));
         else ui.body.appendChild(gameButton("さいしょから あそぶ", "#059669", function () { roofBlockGame(1); }));
       } else if (ballsLeft <= 0 && !ball) {
@@ -1252,7 +1256,8 @@
           render(-1);
           if (notes.every(function (n) { return n.out; })) {
             playChime(true);
-            showLine("ユキプリンセス", "ぜんぶ にげられた！ レベル" + level + " クリア！" + (misses === 0 ? " ノーミス、すごい！" : " ミスは " + misses + "かいだったよ。"));
+            showLine("ユキプリンセス", "ぜんぶ にげられた！ レベル" + level + " クリア！" + (misses === 0 ? " ノーミス、すごい！" : " ミスは " + misses + "かいだったよ。") + recRoof("escape", level));
+            if (misses === 0) countRoof("escape-nomiss");
             if (level < 6) ui.body.appendChild(gameButton("つぎの レベルへ ▶", "#059669", function () { roofEscapeGame(level + 1); }));
             else ui.body.appendChild(gameButton("さいしょから あそぶ", "#059669", function () { roofEscapeGame(1); }));
           }
@@ -1357,7 +1362,7 @@
           finished = true;
           if (collected >= CONF.goal) {
             playChime(true);
-            showLine("ユキプリンセス", CONF.goal + "こ あつまった！ レベル" + level + " クリア！ おんぷの メロディーが きこえるね♪");
+            showLine("ユキプリンセス", CONF.goal + "こ あつまった！ レベル" + level + " クリア！ おんぷの メロディーが きこえるね♪" + recRoof("match", level));
             if (level < 5) ui.body.appendChild(gameButton("つぎの レベルへ ▶", "#059669", function () { roofMatchGame(level + 1); }));
             else ui.body.appendChild(gameButton("さいしょから あそぶ", "#059669", function () { roofMatchGame(1); }));
           } else {
@@ -1445,7 +1450,7 @@
       if (finished) return;
       finished = true;
       playChime(false);
-      showLine("ユキプリンセス", reason + " レベル" + level() + "まで いって、" + score + "ひき たおしたよ。もういちど あそんでみてね。");
+      showLine("ユキプリンセス", reason + " レベル" + level() + "まで いって、" + score + "ひき たおしたよ。もういちど あそんでみてね。" + recRoof("monster", score));
       ui.body.appendChild(gameButton("もういちど あそぶ", "#db2777", roofMonsterGame));
     }
     function monsterFace(m) {
