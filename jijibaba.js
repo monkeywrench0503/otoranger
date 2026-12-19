@@ -43,7 +43,7 @@
     runa: { short: "るな", gender: "female", mother: "saki" }
   };
   var MOTHER_NAME = { yuki: "ユキ", maya: "マヤ", sanae: "サナエ", kaori: "カオリ", saki: "サキ" };
-  var MOTHER_POWER = { yuki: "おんがくを たのしむ こころ", maya: "おとの うつくしさ・ひょうげん", sanae: "おんがくの しくみ・りかい", kaori: "せいかくさ・おとの ききわけ", saki: "リズム・からだの ひょうげん" };
+  var MOTHER_POWER = { yuki: "おんがくを たのしむ こころ", maya: "リズム・からだの ひょうげん", sanae: "おんがくの しくみ・りかい", kaori: "せいかくさ・おとの ききわけ", saki: "おとの うつくしさ・ひょうげん" };
 
   function getState() {
     if (window.__otoBench && window.__otoBench.getState) return window.__otoBench.getState();
@@ -235,6 +235,7 @@
       ? (joined.indexOf("uta") !== -1 ? "うた" : "いと") + "の おかあさん"
       : "おかあさん";
     var hero = callHero(s);
+    var bench = benchOf(s);
     var locked = "もうすこし ぼうけんが すすんだら、きかせてあげるね";
     return [
       {
@@ -260,9 +261,9 @@
         lines: [
           ["じじ", "バッハこうちょうはね、わかいころは とっても いい せんせいだったんだ。あめの日は かさを かして、ないてる子には きょくを うたって あげてた。"],
           ["ばば", "こうていで みんなで がっしょうするのが 大すきでね。がくふが よめない子が いても「だいじょうぶ、みみで おぼえよう」って わらってたのよ。"],
-          ["じじ", "ところが ある日、はっぴょうかいで こうちょうの きょくだけが 大きく はくしゅされて、ほかの子の きょくには はくしゅが すくなかったんだ。"],
-          ["ばば", "それから こうちょうは「じぶんの きょくが いちばん すごいんだ。みんな、わたしの がくふどおりに ひきなさい」って いうように なっちゃったの。"],
-          ["じじ", "ほんとうは こわかったんだろうな。じぶんの おんがくを だれも きいてくれなくなるのが。だから ぜんぶを いっさつの がくふに かいて、とじこめようとしたんだ。"],
+          ["じじ", "ところが ある年の そつぎょうしきで、いっしょに うたってきた 子たちが、がくえんから いなくなったんだ。こうちょうは、いつまでも その うしろすがたを みおくっていたよ。"],
+          ["ばば", "それから こうちょうは「みんなの こえは、ずっと ここに あってほしい」と いうように なったの。さいしょは、やさしい ねがいだったのよ。"],
+          ["じじ", "でも その ねがいは だんだん ふくらんで、「だれにも わたしたくない」に なっていった。だから ぜんぶを いっさつの がくふに かいて、とじこめようとしたんだ。"],
           ["ばば", "でもね、がくふに とじこめたきょくは、ほんものの きょくじゃ なくなるの。プリンセスたちを たすけて、みんなで うたえば、こうちょうも きっと むかしの やさしい せんせいに もどれるわ。"]
         ]
       },
@@ -321,7 +322,7 @@
           ["じじ", "よくやったな、" + hero + "。このベンチは いつでも あいてる。うたいたくなったら、また おいで。"]
         ]
       }
-    ]);
+    ]).concat(uraEpisodes(s, bench));
   }
 
   /* プリンセスの ちいさいころ（先生ページからも読める。app.js の window.__otoPrincessStories を使う） */
@@ -644,6 +645,9 @@
     menu.appendChild(menuButton("♪ むかしのきょくクイズ", "ハーモニカと かしのクイズ 5もん", "#db2777", startQuiz));
     menu.appendChild(menuButton("🍙 おやつをもらう", "みんなのHPが +15 かいふくするよ", "#ea580c", giveSnack));
     menu.appendChild(menuButton("🌸 むかしばなしをきく", unread ? "あたらしいはなしが " + unread + "つ あるよ！" : "バッハこうちょうと おかあさんのはなし", "#7c3aed", showEpisodes));
+    if (uraOpen(s) && !ura4Found() && genpuReady()) {
+      menu.appendChild(menuButton("🌳 グラウンドの 木の したを ほる", "とおるくんが うめた はこが ありそう…", "#15803d", digGenpu));
+    }
     menu.appendChild(menuButton("🗺 たからさがしのヒント", "たからもの " + chestCount + "/" + CHESTS.length + "・おもいでヒント", "#0284c7", giveHint));
     actionEl.appendChild(menu);
     if (rooftopOpen(s)) {
@@ -807,6 +811,246 @@
     var back = menuButton("← ベンチに もどる", "", "#57534e", function () { showMenu(); });
     back.className = "wide-btn";
     actionEl.appendChild(back);
+  }
+
+  /* ---------- クリアごの うらばなし（バッハこうちょうの わかいころ・とおるくんの ひみつ） ----------
+     1しゅうめを クリアした あと（この たんまつで クリアしたことが ある ひと）だけに ひらく。 */
+  function uraOpen(s) {
+    try {
+      var m = window.__otoExtra && window.__otoExtra.meta;
+      return !!(m && m.uraOpen());
+    } catch (e) { return false; }
+  }
+  function genpuReady() {
+    try { var m = window.__otoExtra.meta; return !!(m && m.flag && m.flag("genpuReady")); } catch (e) { return false; }
+  }
+  function ura4Found() {
+    try { var m = window.__otoExtra.meta; return !!(m && m.flag && m.flag("genpu")); } catch (e) { return false; }
+  }
+  function digGenpu() {
+    var eps = episodes(getState()), ep = null;
+    for (var i = 0; i < eps.length; i++) if (eps[i].id === "ura-4") ep = eps[i];
+    if (!ep) return;
+    var readNow = (benchOf(getState()).readEpisodes || []).slice();
+    if (readNow.indexOf("ura-4") === -1) readNow.push("ura-4");
+    patchBench({ readEpisodes: readNow });
+    actionEl.innerHTML = "";
+    genpuCinema(function () {
+      playDialogue(ep.lines.slice(), "story", function () {
+        try { window.__otoExtra.meta.setFlag("genpu"); } catch (e) {}
+        showMenu();
+      });
+    });
+  }
+  /* ---------- 木の下の げんぷ：この ものがたりの しゅうたいせい（だいえんしゅつ） ---------- */
+  function genpuCinema(done) {
+    ensureAudio();
+    if (!document.getElementById("oto-gp-style")) {
+      var st = document.createElement("style"); st.id = "oto-gp-style";
+      st.textContent = [
+        ".oto-gp{position:absolute;inset:0;z-index:99995;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#4a2c12 0%,#1c0a00 70%);font-family:inherit;color:#fff;user-select:none}",
+        ".oto-gp .tree{position:absolute;top:4%;left:50%;transform:translateX(-50%);font-size:4.5rem;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}",
+        ".oto-gp .ground{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,#5a3a1a,#2a1606)}",
+        ".oto-gp .crew{position:absolute;left:0;right:0;bottom:30%;text-align:center;font-size:2.1rem;letter-spacing:2px;z-index:1}",
+        ".oto-gp .crew span{display:inline-block;animation:oto-gp-dig .7s ease-in-out infinite}",
+        "@keyframes oto-gp-dig{0%,100%{transform:rotate(0)}50%{transform:translateY(6px) rotate(-14deg)}}",
+        ".oto-gp .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}",
+        ".oto-gp .cap{position:absolute;left:4%;right:4%;bottom:5%;background:rgba(255,255,255,.96);color:#1f2937;border:3px solid #fbbf24;border-radius:20px;padding:14px 16px;font-weight:900;font-size:1.05rem;line-height:1.7;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}",
+        ".oto-gp .cap small{display:block;margin-top:4px;color:#b45309;font-size:.75rem;animation:oto-gp-blink 1s infinite}",
+        ".oto-gp .skip{position:absolute;right:10px;top:10px;z-index:3;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 12px;font-weight:900;font-size:.8rem;font-family:inherit}",
+        ".oto-gp.shake{animation:oto-gp-shake .35s}",
+        ".oto-gp .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}",
+        ".oto-gp .flash.on{animation:oto-gp-flash 1.2s ease-out}",
+        ".oto-gp .rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,rgba(253,224,71,.55) 0 6deg,rgba(253,224,71,0) 6deg 18deg);animation:oto-gp-spin 9s linear infinite;opacity:0;transition:opacity 1.2s;mask-image:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 55%)}",
+        ".oto-gp .rays.on{opacity:1}",
+        ".oto-gp .box{font-size:7rem;filter:drop-shadow(0 0 30px #fde047);animation:oto-gp-rise 1.6s ease-out both}",
+        ".oto-gp .scroll{text-align:center;animation:oto-gp-rise 1.8s ease-out both}",
+        ".oto-gp .scroll .ttl{font-size:1.6rem;font-weight:900;color:#fde68a;text-shadow:0 0 18px #f59e0b,0 2px 0 #92400e;margin-bottom:8px}",
+        ".oto-gp .paper{background:#fef3c7;border:4px solid #b45309;border-radius:12px;padding:10px 8px;box-shadow:0 0 40px 8px rgba(253,224,71,.65);width:min(92vw,340px)}",
+        ".oto-gp .blank{animation:oto-gp-glow 1.4s ease-in-out infinite}",
+        ".oto-gp .spark{position:absolute;font-size:1.4rem;animation:oto-gp-float 3.2s linear infinite;opacity:0}",
+        ".oto-gp .banner{position:absolute;left:0;right:0;top:18%;text-align:center;font-size:2rem;font-weight:900;color:#fde047;text-shadow:0 0 20px #f59e0b,0 3px 0 #92400e;animation:oto-gp-pop 1s ease-out both}",
+        "@keyframes oto-gp-blink{50%{opacity:.3}}",
+        "@keyframes oto-gp-shake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,5px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}",
+        "@keyframes oto-gp-flash{0%{opacity:.95}100%{opacity:0}}",
+        "@keyframes oto-gp-spin{to{transform:rotate(360deg)}}",
+        "@keyframes oto-gp-rise{0%{opacity:0;transform:translateY(80px) scale(.5)}100%{opacity:1;transform:none}}",
+        "@keyframes oto-gp-glow{50%{fill:#fde047;opacity:.45}}",
+        "@keyframes oto-gp-float{0%{opacity:0;transform:translateY(40px)}20%{opacity:1}100%{opacity:0;transform:translateY(-70vh) rotate(25deg)}}",
+        "@keyframes oto-gp-pop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.15)}100%{transform:scale(1)}}"
+      ].join("\n");
+      document.head.appendChild(st);
+    }
+    var root = el("div", "oto-gp"), alive = true, timers = [], waitCb = null;
+    function T(fn, ms) { var id = setTimeout(function () { if (alive) fn(); }, ms); timers.push(id); }
+    var tree = el("div", "tree", "🌳"), ground = el("div", "ground"), rays = el("div", "rays"),
+        stage = el("div", "stage"), flash = el("div", "flash"), cap = el("div", "cap");
+    cap.style.display = "none";
+    var skip = el("button", "skip", "スキップ ≫");
+    var crew = el("div", "crew"), pc = rescuedPrincessCount(getState()), ci;
+    crew.appendChild(el("span", "", "🧒")); crew.appendChild(el("span", "", "👨"));
+    for (ci = 0; ci < pc; ci++) { var ps = el("span", "", "👸"); ps.style.animationDelay = (ci * 0.12) + "s"; crew.appendChild(ps); }
+    crew.appendChild(el("span", "", "⛏️"));
+    root.appendChild(tree); root.appendChild(ground); root.appendChild(crew); root.appendChild(rays); root.appendChild(stage);
+    root.appendChild(flash); root.appendChild(cap); root.appendChild(skip);
+    overlay.appendChild(root);
+    function finish() {
+      if (!alive) return; alive = false; timers.forEach(clearTimeout);
+      if (root.parentNode) root.parentNode.removeChild(root);
+      done();
+    }
+    skip.addEventListener("click", function (ev) { ev.stopPropagation(); finish(); });
+    function say(text, next) {
+      cap.innerHTML = ""; cap.appendChild(document.createTextNode(text)); cap.appendChild(el("small", "", "▼ タップ"));
+      cap.style.display = "block"; waitCb = next;
+    }
+    function hush() { cap.style.display = "none"; waitCb = null; }
+    root.addEventListener("click", function () { if (waitCb) { var f = waitCb; waitCb = null; f(); } });
+    function doFlash() { flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on"); }
+    function shake() { root.classList.remove("shake"); void root.offsetWidth; root.classList.add("shake"); }
+    function thud(m) { playNote(m, 0, 0.22); playNote(m - 12, 0, 0.3); }
+    function sparkles(n) {
+      var ch = ["✨", "⭐", "♪", "♫", "🌟"];
+      for (var i = 0; i < n; i++) {
+        var s = el("span", "spark", ch[i % ch.length]);
+        s.style.left = (5 + Math.random() * 90) + "%"; s.style.bottom = (Math.random() * 30) + "%";
+        s.style.animationDelay = (Math.random() * 2.5) + "s";
+        root.appendChild(s);
+      }
+    }
+    function staffSvg() {
+      var ln = "", y, i;
+      for (i = 0; i < 5; i++) { y = 20 + i * 12; ln += '<line x1="6" x2="334" y1="' + y + '" y2="' + y + '" stroke="#78350f" stroke-width="1.5"/>'; }
+      var bars = '<line x1="6" x2="6" y1="20" y2="68" stroke="#78350f" stroke-width="2"/><line x1="112" x2="112" y1="20" y2="68" stroke="#78350f" stroke-width="2"/><line x1="218" x2="218" y1="20" y2="68" stroke="#78350f" stroke-width="2"/><line x1="334" x2="334" y1="20" y2="68" stroke="#78350f" stroke-width="2"/>';
+      var notes = "", xs = [24, 50, 76, 94, 130, 156, 182, 200], ys = [56, 50, 44, 50, 44, 38, 32, 38];
+      for (i = 0; i < xs.length; i++) notes += '<ellipse cx="' + xs[i] + '" cy="' + ys[i] + '" rx="6" ry="4.5" fill="#451a03" transform="rotate(-18 ' + xs[i] + ' ' + ys[i] + ')"/><line x1="' + (xs[i] + 5) + '" x2="' + (xs[i] + 5) + '" y1="' + ys[i] + '" y2="' + (ys[i] - 26) + '" stroke="#451a03" stroke-width="1.6"/>';
+      var blank = '<rect class="blank" x="226" y="16" width="102" height="56" rx="6" fill="#fde047" fill-opacity=".25" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="277" y="52" text-anchor="middle" font-size="26" font-weight="900" fill="#b45309">？</text>';
+      return '<svg viewBox="0 0 340 90" width="100%">' + ln + bars + notes + blank + '</svg>';
+    }
+    function ending() {
+      hush(); doFlash(); shake();
+      [60, 64, 67, 72, 76, 79, 84].forEach(function (m, k) { playNote(m, k * 0.09, 1.6); });
+      playNote(48, 0, 2.2); playNote(55, 0, 2.2);
+      var b = el("div", "banner", "📜 ほんとうの がくふを みつけた！");
+      root.appendChild(b); sparkles(26);
+      T(function () { say("「みんなの うた」の げんぷ。この ものがたりの、いちばん 大きな ひみつを、わたしたちは みつけた。", finish); }, 1800);
+    }
+    function scrollScene() {
+      stage.innerHTML = "";
+      var sc = el("div", "scroll");
+      sc.appendChild(el("div", "ttl", "📜 みんなの うた"));
+      var paper = el("div", "paper"); paper.innerHTML = staffSvg(); sc.appendChild(paper);
+      stage.appendChild(sc); sparkles(14);
+      [60, 64, 67].forEach(function (m) { playNote(m, 0, 3); });
+      T(function () { [72, 76, 79].forEach(function (m, k) { playNote(m, k * 0.2, 2.4); }); }, 1200);
+      T(function () {
+        say("バッハせんせいが さいしょに かいた、ほんものの がくふ…！ さいごの 1ぎょうだけが、まっしろに あいている。", function () {
+          say("ここは せんせいも かけなかった ばしょ。みんなの こえで うめる ために、のこして あった あきなんだ。", ending);
+        });
+      }, 2200);
+    }
+    function boxScene() {
+      crew.style.display = "none"; hush(); doFlash(); shake(); rays.classList.add("on");
+      [55, 59, 62, 67, 71, 74, 79].forEach(function (m, k) { playNote(m, k * 0.11, 1.4); });
+      stage.innerHTML = ""; stage.appendChild(el("div", "box", "📦")); sparkles(10);
+      T(function () {
+        say("ふるい はこが でてきた。すきまから、まぶしい ひかりが あふれている…！", function () {
+          hush(); doFlash(); shake();
+          [48, 52, 55, 60].forEach(function (m) { playNote(m, 0, 2.4); });
+          stage.innerHTML = ""; T(scrollScene, 500);
+        });
+      }, 1700);
+    }
+    function dig(k) {
+      var notesLow = [36, 34, 31];
+      if (k >= 3) {
+        shake(); thud(26); doFlash();
+        T(function () {
+          say("コツン…！ なにか かたい ものに あたった。", boxScene);
+        }, 500);
+        return;
+      }
+      cap.style.display = "block"; cap.innerHTML = ""; cap.appendChild(document.createTextNode(["みんなで ざく…", "ざく… ざく…", "プリンセスも いっしょに ざくっ！！"][k]));
+      shake(); thud(notesLow[k]);
+      T(function () { dig(k + 1); }, 950);
+    }
+    say("グラウンドの 木の した。とおるくんが うめた ばしょを、プリンセスたちと いっしょに、みんなで ほってみよう！", function () { hush(); T(function () { dig(0); }, 300); });
+  }
+  function uraEpisodes(s, bench) {
+    var open = uraOpen(s), read = (bench && bench.readEpisodes) || [];
+    var hint = "クリアごに きかせてあげるね";
+    return [
+      { id: "ura-1", title: "ひとりぼっちの バッハくん", unlock: open, unlockText: hint,
+        lines: [
+          ["ばば", "バッハこうちょうはね、こどものころ、ともだちが ひとりも いなかったの。"],
+          ["じじ", "あそぶ子も、はなす子も いない。いつも ひとりで、学校の すみで ハミングを していたんだ。"],
+          ["ばば", "その ハミングを、ある日 ひとりの せんせいが きいて「いい うただね」と ほめてくれた。うまれて はじめて、おとを ほめられた日だったわ。"],
+          ["じじ", "それから おんがくが ともだちに なった。おんがくの おかげで、はじめて 人と はなせて、わらえるように なったんだ。"],
+          ["ばば", "だから わかい バッハせんせいは、おんがくも、いっしょに うたってくれる みんなの こえも、ほんとうに 大すきだったのよ。"],
+          ["じじ", "おんがくに すくわれたから、こんどは じぶんが だれかを すくう せんせいに なろう。そう きめたんだ。"]
+        ] },
+      { id: "ura-2", title: "ひとりじめしたい こえ", unlock: open, unlockText: hint,
+        lines: [
+          ["ばば", "そんな せんせいに とって、いちばん つらかったのが「そつぎょうしき」だったの。"],
+          ["じじ", "いっしょに うたってきた 子たちが、まいとし がくえんから いなくなる。あの 大すきな こえが、もう きこえなくなるんだ。"],
+          ["ばば", "さいしょは「また あそびに おいで」と わらって みおくっていたわ。でも、ひとりぼっちだった ころの さびしさが、むねの おくで ふくらんでいったのね。"],
+          ["じじ", "「ずっと ここに いてほしい」が、「だれにも わたしたくない」に かわっていった。"],
+          ["ばば", "いつしか「みんなの こえは わたしの もの」と おもうように なったの。じぶんの がくふどおりに うたわせて、うたいかたまで きめて…。"],
+          ["じじ", "ベートーベンきょうとうにも、その きまりを まもらせるように たのんだ。きょうとうは せんせいを しんじて、そのとおりに しどうしたんだ。"],
+          ["ばば", "みんなが じゆうに うたって いた がくえんは、そうやって すこしずつ しずかに なっていったわ。"],
+          ["じじ", "さいごの 1ぎょうだけは、せんせいも かけなかった。じぶんの こえで うめても、どうしても うたに ならなかったんだ。"],
+          ["ばば", "あの 1ぎょうは、みんなの こえで うめるための あきだったから。"]
+        ] },
+      { id: "ura-3", title: "とおるくんの ひみつの がくふ", unlock: open, unlockText: hint,
+        lines: [
+          ["じじ", "とおるくんはね、うたが とくいな子じゃ なかった。でも、バッハせんせいの うたう こえが だれよりも 大すきだったんだ。"],
+          ["ばば", "みんなの こえを 大じに して、じゆうに うたわせてくれる せんせいが、ほこらしかったのよ。"],
+          ["じじ", "だから すぐに 気づいた。せんせいの ようすが おかしい。みんなの がくふを あつめて、じぶんの ほんに とじこめていく。"],
+          ["ばば", "ある日、はじめの がくふ…さいごの 1ぎょうが あいている あの がくふを、せんせいが「かして」と いったの。"],
+          ["じじ", "とおるくんは おもった。「これを わたしたら、あの 1ぎょうまで せんせいの ものに なってしまう」って。それで うそを ついたんだ。「なくしました」と。"],
+          ["ばば", "そして グラウンドの きの したに うめたの。プリンセスたちに たのんで、がくえんじゅうに おもいでの はこを かくして、あとで みんなで さがしだせるように。"],
+          ["じじ", "あれが、いまの 10この たからばこだ。ぜんぶ、うめた がくふへ たどりつく ための しるしだったんだよ。"],
+          ["ばば", "とおるくんは いまでも、せんせいが きらいなんじゃない。もういちど、じゆうに うたう せんせいに もどってほしいのよ。"],
+          ["じじ", "その はこが どこに あるのか…。うらモードで ランク10まで すすんだ とき、きの したが ひかって おしえてくれるはずだ。"]
+        ] },
+      { id: "ura-4", title: "木の したの はこ", unlock: open && ura4Found(), unlockText: "うらモードで ランク10まで クリアして、木の したを ほると きけるよ",
+        lines: [
+          ["ばば", "グラウンドの きの したに、もうひとつ、はこが ねむっていたのよ。とおるくんが うめた、いちばん さいしょの がくふ。"],
+          ["じじ", "ひらくと、なつかしい じで「みんなの うた」と かいてある。そして さいごの 1ぎょうは、まっしろの まま。"],
+          ["ばば", "その したに、とおるくんの ちいさな ひとことが あったわ。「ここは、みんなの こえで うめよう」って。"],
+          ["じじ", "ピアノの ほしじるしは、この あきの ばしょを わすれない ための しるしだったんだな。"],
+          ["キタプリンセス", "わたし、ずっと『わすれた』と おもっていたの。でも ちがったのね。もともと、だれも かいていない ところだったんだわ。"],
+          ["キタプリンセス", "あのとき みんなで うたって うまれた『らーらーらー』は、おもいだしたんじゃなくて、わたしたちが はじめて つくった うただったのよ。"],
+          ["じじ", "そのとおり。だから がくふの うえは、まだ まっしろのままなんだ。"],          ["ばば", "この あいている 1ぎょうを うめられるのは、せんせいじゃなくて、みんなの こえだけ。"],
+          ["じじ", "さあ、みんなで あつめた こえを、ここに かさねよう。"],
+          ["ばば", "…あっ、さいごの 1ぎょうが、ひかって うまっていく…！"],
+          ["バッハこうちょう", "…ありがとう。わたしは、みんなの こえを ひとりじめ しなくても よかったんだな。"],
+          ["ばば", "あの日 うまれた うたが、ようやく がくふに かきこまれたのね。"]
+        ] }
+    ];
+  }
+
+  /* プリンセスたちの おちゃかい（クリアご）：はじめて ほめられた日 */
+  function showTeaTalk() {
+    var st = getState();
+    var res = st.rescued || [];
+    var has = function (id) { return res.indexOf(id) !== -1; };
+    var L = [];
+    if (has("yuki")) L.push(["ユキプリンセス", "わたしが いちばん さいしょに ほめられたのよ。バッハせんせいは「きみの うたは たのしいね」って わらってくれたの。"]);
+    if (has("maya")) L.push(["マヤプリンセス", "あら、わたしだって！ ダンスで からだを うごかしたら「リズムが いきているね」って ほめてくれたわ。"]);
+    if (has("sanae")) L.push(["サナエプリンセス", "わたしは「どうして？」と ききました。そうしたら「いい しつもんだ」って。"]);
+    if (has("kaori")) L.push(["カオリプリンセス", "わたしは、ほかの 子が きづかない ちいさな おとを ききわけて、ほめられました。"]);
+    if (has("saki")) L.push(["サキプリンセス", "わたしは、うつくしい おとを いろに して えがいたら「きれいな おとだ」って いってくれたわ。"]);
+    if (has("kita")) {
+      L.push(["キタプリンセス", "みんな、じぶんが いちばん さいしょ みたいに はなすのね。でも せんせいは、だれの ことも おなじように ほめてくれたのよ。"]);
+      L.push(["ユキプリンセス", "でも、ほんとうに いちばん さいしょに ほめられたのは だれかしら？"]);
+      L.push(["カオリプリンセス", "そういえば…とおるくんが いちばん さいしょだと、きいたことが あるわ。"]);
+      L.push(["キタプリンセス", "ええ。とおるくんは、みんなの がっしょうの ならぶ じゅんばんを ぜんぶ おぼえていたの。せんせいは「それも りっぱな おんがくの ちからだよ」と ほめたのよ。"]);
+      L.push(["サナエプリンセス", "だから とおるくんは、せんせいが かわっていくのが、だれよりも かなしかったのね。みんなで ならんで うたう がっしょうが、大すきだったから。"]);
+    } else {
+      L.push(["ユキプリンセス", "ぜんいんが そろったら、もっと ふかい はなしが きけるかもしれないわね。"]);
+    }
+    playDialogue(L, "rooftop", function () { showRooftop(); });
   }
 
   /* ---------- 3) たからさがしのヒント ---------- */
@@ -1651,6 +1895,7 @@
       var lines = princesses.map(function (pr) { return [pr.name, pr.line]; });
       playDialogue(lines, "rooftop", function () { showRooftop(); });
     }));
+    if (uraOpen(st)) menu.appendChild(menuButton("🫖 おちゃかいの うらばなし", "はじめて ほめられた日", "#be185d", showTeaTalk));
     menu.appendChild(menuButton("🗺 つぎのもくひょうをきく", "プリンセスの ナビゲート", "#0284c7", function () {
       var cleared = (st.bossCleared || []).length;
       var chestLeft = CHESTS.length - (st.chests || []).length;

@@ -240,6 +240,9 @@
       var k = "n:" + key; M.rec[k] = (M.rec[k] || 0) + 1; save(KEY_M, M); return M.rec[k];
     },
     get: function (k) { return M.rec[k]; },
+    /* ひみつの はっけんなど（1かい みつけたら ずっと のこる） */
+    flag: function (k) { return !!M.rec["x:" + k]; },
+    setFlag: function (k) { if (!M.rec["x:" + k]) { M.rec["x:" + k] = 1; save(KEY_M, M); } },
     /* うらモード（ランク1〜5）：10もん中 8もん いじょうで クリア。10もん ぜんぶで パーフェクト */
     ura: function (rank, correct, total) {
       var k = "u:" + rank, o = M.rec[k] || { best: 0, cleared: false, perfect: false, plays: 0 };
@@ -252,12 +255,25 @@
       if (firstClear) lines.push("🌙 ランク" + rank + " はじめての クリア！ きんいろメダル +1");
       else if (passed) lines.push("🌙 ランク" + rank + " クリア！（ベスト " + o.best + "もん）");
       if (firstPerfect) lines.push("✨ パーフェクト！ きんいろメダル +1");
+      if (firstClear && rank < 10) {
+        var hint = rank <= 4 ? "ランク10まで すすむと、バッハせんせいの ひみつに たどりつけるよ" :
+          rank === 5 ? "ちょうど はんぶん！ グラウンドの 木の したが、ぽうっと ひかりはじめた…" :
+          rank === 9 ? "あと 1ランク！ 木の したの ひかりが、いまにも あふれそう…！" :
+          "ひかりが どんどん つよく なっている！（あと " + (10 - rank) + "ランク）";
+        lines.push("📜 みんなの こえの かけらが あつまった（" + rank + " / 10）");
+        lines.push(hint);
+      }
+      if (firstClear && rank === 10) {
+        M.rec["x:genpuReady"] = 1; save(KEY_M, M);
+        lines.push("🌟 ランク10 クリア！ みんなの こえが ぜんぶ そろった！");
+        lines.push("グラウンドの 木の したが、まぶしく ひかっている…！ ベンチの じじばばに はなしかけて、ほってみよう！");
+      }
       return { passed: passed, lines: lines, firstClear: firstClear, firstPerfect: firstPerfect };
     },
     /* うらモードに はいれるか／どこまで クリアしたか（0〜5） */
     uraOpen: function () { return Object.keys(M.heroes).length > 0; },
     uraRank: function (r) { return M.rec["u:" + r] || null; },
-    uraCleared: function () { var n = 0; for (var i = 1; i <= 5; i++) { var o = M.rec["u:" + i]; if (o && o.cleared) n = i; else break; } return n; },
+    uraCleared: function () { var n = 0; for (var i = 1; i <= 10; i++) { var o = M.rec["u:" + i]; if (o && o.cleared) n = i; else break; } return n; },
     /* きんいろメダルの ごうけい：クリアした しゅじんこう ＋ ミニゲーム 100てん ＋ うらモード（クリア・パーフェクト） */
     gold: function () {
       var g = Object.keys(M.heroes).length, k, o;
