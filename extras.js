@@ -239,7 +239,35 @@
     count: function (key) {
       var k = "n:" + key; M.rec[k] = (M.rec[k] || 0) + 1; save(KEY_M, M); return M.rec[k];
     },
-    get: function (k) { return M.rec[k]; }
+    get: function (k) { return M.rec[k]; },
+    /* うらモード（ランク1〜5）：10もん中 8もん いじょうで クリア。10もん ぜんぶで パーフェクト */
+    ura: function (rank, correct, total) {
+      var k = "u:" + rank, o = M.rec[k] || { best: 0, cleared: false, perfect: false, plays: 0 };
+      var passed = correct >= 8, perf = correct >= total && total >= 10, firstClear = passed && !o.cleared, firstPerfect = perf && !o.perfect;
+      o.plays += 1; if (correct > o.best) o.best = correct;
+      if (passed) o.cleared = true; if (perf) o.perfect = true;
+      M.rec[k] = o; save(KEY_M, M);
+      var lines = [];
+      if (!passed) lines.push("ランク" + rank + "は 8もん いじょう せいかいで クリア！ もういちど ちょうせんしよう");
+      if (firstClear) lines.push("🌙 ランク" + rank + " はじめての クリア！ きんいろメダル +1");
+      else if (passed) lines.push("🌙 ランク" + rank + " クリア！（ベスト " + o.best + "もん）");
+      if (firstPerfect) lines.push("✨ パーフェクト！ きんいろメダル +1");
+      return { passed: passed, lines: lines, firstClear: firstClear, firstPerfect: firstPerfect };
+    },
+    /* うらモードに はいれるか／どこまで クリアしたか（0〜5） */
+    uraOpen: function () { return Object.keys(M.heroes).length > 0; },
+    uraRank: function (r) { return M.rec["u:" + r] || null; },
+    uraCleared: function () { var n = 0; for (var i = 1; i <= 5; i++) { var o = M.rec["u:" + i]; if (o && o.cleared) n = i; else break; } return n; },
+    /* きんいろメダルの ごうけい：クリアした しゅじんこう ＋ ミニゲーム 100てん ＋ うらモード（クリア・パーフェクト） */
+    gold: function () {
+      var g = Object.keys(M.heroes).length, k, o;
+      for (k in M.rec) {
+        o = M.rec[k];
+        if (k.indexOf("f:") === 0 && o.best >= 100) g++;
+        if (k.indexOf("u:") === 0 && o) { if (o.cleared) g++; if (o.perfect) g++; }
+      }
+      return g;
+    }
   };
   window.__otoExtra = { weak: weak, meta: meta, play: play, songResult: songResult, failCount: function (k) { return fails[k] || 0; }, burst: burst, lastMiss: "" };
 })();
