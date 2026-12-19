@@ -250,7 +250,7 @@
         id: "princess-childhood", title: "たすけた プリンセスの ちいさいころ", unlock: motherRescued, unlockText: "プリンセスを たすけたら、きかせてあげるね",
         lines: [
           ["ばば", motherName + "を たすけてくれて ありがとう。あの子はね、ちいさいころから「" + (MOTHER_POWER[h.mother] || "おんがくを たのしむ こころ") + "」が すごかったの。"],
-          ["じじ", "ないてる子が いると、きょくを うたって わらわせてた。がくふが よめない子には、みみで おぼえるまで なんどでも うたってやるんだ。"],
+          ["じじ", "きょくが だいすきで、まわりの 子を よく たすけてた。がくふが よめない子には、みみで おぼえるまで いっしょに うたってやるんだ。"],
           ["ばば", "のぶやせんせいもね、さいしょは おんぷが ぜんぜん よめなかったのよ。おかあさんが きょくで おしえてくれたから、せんせいに なれたの。"],
           ["じじ", "だから おぼえておきな。ふよみは、よめる・よめないじゃ ない。すきなきょくを、もっと たのしむための どうぐなんだ。"]
         ]
@@ -302,6 +302,7 @@
           ["じじ", "あとすこしだ。さいごまで、みんなで うたいながら いきな。おやつは いつでも ここに あるからな。"]
         ]
       },
+      ].concat(princessEpisodes(s)).concat([
       {
         id: "tooru-secret", title: "とおるおじさんの ひみつ", unlock: cleared >= 6, unlockText: "がくねんを ぜんぶ クリアしたら、きかせてあげるね",
         lines: [
@@ -320,7 +321,19 @@
           ["じじ", "よくやったな、" + hero + "。このベンチは いつでも あいてる。うたいたくなったら、また おいで。"]
         ]
       }
-    ];
+    ]);
+  }
+
+  /* プリンセスの ちいさいころ（先生ページからも読める。app.js の window.__otoPrincessStories を使う） */
+  function princessEpisodes(s) {
+    var P = window.__otoPrincessStories || {}, out = [];
+    ["yuki", "maya", "sanae", "kaori", "saki", "kita"].forEach(function (id) {
+      if (!P[id]) return;
+      var ok = (s.rescued || []).indexOf(id) !== -1 || (id === "kita" && (s.finalStage || 0) >= 2);
+      out.push({ id: "pr-" + id, title: P[id].name + "プリンセスの ちいさいころ", unlock: ok,
+        unlockText: "プリンセスを たすけたら、きかせてあげるね", lines: P[id].lines });
+    });
+    return out;
   }
 
   /* ---------- たからさがしのヒント ---------- */
@@ -429,7 +442,7 @@
     "#oto-bench-overlay .choices button:disabled{opacity:.85;cursor:default}",
     "#oto-bench-overlay .wide-btn{width:100%;background:#059669}",
     "#oto-bench-overlay .ep-list{display:flex;flex-direction:column;gap:.5rem;max-height:38dvh;overflow-y:auto;padding-right:.15rem}",
-    "#oto-bench-overlay .ep-list button{text-align:left;border:3px solid #451a03;border-radius:1rem;padding:.65rem .8rem;font-weight:900;font-family:inherit;cursor:pointer;background:#fff7ed;color:#7c2d12;font-size:.98rem}",
+    "#oto-bench-overlay .ep-list button{flex-shrink:0;text-align:left;border:3px solid #451a03;border-radius:1rem;padding:.65rem .8rem;font-weight:900;font-family:inherit;cursor:pointer;background:#fff7ed;color:#7c2d12;font-size:.98rem}",
     "#oto-bench-overlay .ep-list button.locked{background:rgba(41,37,36,.82);color:#d6d3d1;cursor:default}",
     "#oto-bench-overlay .ep-list .sub{display:block;font-size:.76rem;font-weight:800;opacity:.85;margin-top:.1rem}",
     "#oto-bench-overlay .note-float{position:absolute;font-size:1.6rem;pointer-events:none;animation:oto-bench-float 2.6s ease-in-out infinite;text-shadow:0 2px 8px rgba(0,0,0,.4)}",
