@@ -777,7 +777,7 @@
       var b = el("button", ep.unlock ? "" : "locked");
       b.type = "button";
       var mark = !ep.unlock ? "🔒 " : read.indexOf(ep.id) !== -1 ? "✓ " : "🌸 ";
-      b.appendChild(document.createTextNode(mark + "だい" + (i + 1) + "はなし「" + ep.title + "」"));
+      b.appendChild(document.createTextNode(mark + "だい" + (i + 1) + "はなし「" + (ep.unlock ? ep.title : "？？？") + "」"));
       b.appendChild(el("span", "sub", ep.unlock ? (read.indexOf(ep.id) !== -1 ? "もういちど きけるよ" : "あたらしいはなし！") : ep.unlockText));
       if (ep.unlock) {
         b.addEventListener("click", function (ev) {
