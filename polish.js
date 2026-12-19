@@ -1,4 +1,4 @@
-/* オトレンジャー 画像ポリッシュ v27
+/* オトレンジャー 画像ポリッシュ v28
    マッチョとおる／のぶや先生のポーズ違い（場面切り替えごとにランダム）／
    タイトルロゴ（譜読み戦隊）／学年別ボス背景／エフェクト／キービジュアル／HPバー装飾。
    本体 app.js は変更せず、表示だけを差し替える。
@@ -6,7 +6,7 @@
    そちらがあれば辞書から、なければ assets/ から読む。 */
 (function () {
   "use strict";
-  var V = window.__otoStaticVersion || "2026.12.19.8";
+  var V = window.__otoStaticVersion || "2026.12.19.11";
   function dict() { return window.__OTORANGER_IMG__ || null; }
   function asset(name) {
     var d = dict();
@@ -21,14 +21,14 @@
     "tooru-macho-pose5-v26.webp"
   ];
   var NOBUYA_POSES = [
-    "nobuya-main-v16.webp",
-    "nobuya-pose2-v27.webp",
-    "nobuya-pose3-v27.webp",
-    "nobuya-pose4-v27.webp",
-    "nobuya-pose5-v27.webp"
+    "nobuya-main-v28.webp",
+    "nobuya-pose2-v28.webp",
+    "nobuya-pose3-v28.webp",
+    "nobuya-pose4-v28.webp",
+    "nobuya-pose5-v28.webp"
   ];
   var KNOWN = TOORU_POSES.concat(NOBUYA_POSES, [
-    "nobuya-normal-v16.webp", "boss-stage-v22.webp"
+    "nobuya-normal-v28.webp", "boss-stage-v22.webp"
   ]);
   var reverse = null;
   function srcName(img) {
@@ -86,7 +86,7 @@
         img.dataset.otoPose = "1";
         var pick = TOORU_POSES[Math.floor(Math.random() * TOORU_POSES.length)];
         if (pick !== name) img.setAttribute("src", asset(pick));
-      } else if (name === "nobuya-main-v16.webp" || name === "nobuya-normal-v16.webp") {
+      } else if (name === "nobuya-main-v28.webp" || name === "nobuya-normal-v28.webp") {
         /* のぶや先生：笑顔・通常の場面だけポーズ違いにする
            （驚き・心配などの表情差分はそのまま） */
         img.dataset.otoPose = "1";
