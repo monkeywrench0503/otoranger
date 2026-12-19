@@ -173,6 +173,9 @@
     ".min-h-\\[100dvh\\].overflow-x-clip>div:not([class*=anim-]):not(.fixed):not([aria-hidden]){animation:oto-fade .24s ease-out both}",
     /* ボタンは こどもの ゆびで おしやすい 48px いじょう */
     "button,[role=tab]{min-height:48px}",
+    /* たからばこの きらっと：うしろの もじが きえない よわい ひかり */
+    ".oto-soft-flash{animation:.9s ease-out forwards oto-soft-flash!important;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.45),rgba(250,204,21,.18) 34%,transparent 68%)!important}",
+    "@keyframes oto-soft-flash{0%{opacity:0}25%{opacity:.5}100%{opacity:0}}",
     "@media (prefers-reduced-motion: reduce){.min-h-\\[100dvh\\].overflow-x-clip>div{animation:none!important}}"
   ].join("\n");
   var st = document.createElement("style");
