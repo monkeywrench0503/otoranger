@@ -43,7 +43,7 @@
     runa: { short: "るな", gender: "female", mother: "saki" }
   };
   var MOTHER_NAME = { yuki: "ユキ", maya: "マヤ", sanae: "サナエ", kaori: "カオリ", saki: "サキ" };
-  var MOTHER_POWER = { yuki: "おんがくを たのしむ こころ", maya: "おとの うつくしさ・ひょうげん", sanae: "おんがくの しくみ・りかい", kaori: "せいかくさ・おとの ききわけ", saki: "リズム・からだの ひょうげん" };
+  var MOTHER_POWER = { yuki: "おんがくを たのしむ こころ", maya: "リズム・からだの ひょうげん", sanae: "おんがくの しくみ・りかい", kaori: "せいかくさ・おとの ききわけ", saki: "おとの うつくしさ・ひょうげん" };
 
   function getState() {
     if (window.__otoBench && window.__otoBench.getState) return window.__otoBench.getState();
