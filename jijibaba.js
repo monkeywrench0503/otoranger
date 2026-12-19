@@ -210,7 +210,7 @@
       comment: "ばば「『ひらいたひらいた』は 1ねんせいの きょくの きょうつうきょうざいよ。れんげのはなが ひらくきょくね」" },
     { title: "日のまる", q: "「しろじに ○○○ ひのまる そめて」\n○○○に はいるのは？", choices: ["あかく", "あおく", "きいろく"], answer: "あかく",
       comment: "じじ「『日のまる』も 1ねんせいの きょくの きょうつうきょうざいだ」" },
-    { title: "むしのこえ", q: "「チンチロ チンチロ チンチロリン」\nこれは なにのむしの鳴きこえ？", choices: ["まつむし", "すずむし", "こおろぎ"], answer: "まつむし",
+    { title: "むしのこえ", q: "「チンチロ チンチロ チンチロリン」\nこれは なにのむしのなきごえ？", choices: ["まつむし", "すずむし", "こおろぎ"], answer: "まつむし",
       comment: "ばば「『むしのこえ』は 2ねんせいの きょくの きょうつうきょうざい。すずむしは リンリンリンよ」" },
     { title: "ちゃつみ", q: "「なつも ちかづく ○○○○○○○○」\n○○○○○○○○に はいるのは？", choices: ["はちじゅうはちや", "はちじゅうや", "きゅうじゅうはちや"], answer: "はちじゅうはちや",
       comment: "じじ「『ちゃつみ』は 3ねんせいの きょくの きょうつうきょうざい。はちじゅうはちよるは おちゃつみの きせつだ」" },
@@ -777,7 +777,7 @@
       var b = el("button", ep.unlock ? "" : "locked");
       b.type = "button";
       var mark = !ep.unlock ? "🔒 " : read.indexOf(ep.id) !== -1 ? "✓ " : "🌸 ";
-      b.appendChild(document.createTextNode(mark + "だい" + (i + 1) + "はなし「" + (ep.unlock ? ep.title : "？？？") + "」"));
+      b.appendChild(document.createTextNode(mark + "だい" + (i + 1) + "はなし（第" + (i + 1) + "話）「" + (ep.unlock ? ep.title : "？？？") + "」"));
       b.appendChild(el("span", "sub", ep.unlock ? (read.indexOf(ep.id) !== -1 ? "もういちど きけるよ" : "あたらしいはなし！") : ep.unlockText));
       if (ep.unlock) {
         b.addEventListener("click", function (ev) {
