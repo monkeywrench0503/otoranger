@@ -916,12 +916,12 @@
       null,
       { cols: 4, rows: 3, hp: 1, balls: 18 },
       { cols: 5, rows: 3, hp: 1, balls: 20 },
-      { cols: 5, rows: 4, hp: 1, balls: 24 },
-      { cols: 6, rows: 4, hp: 2, balls: 28 },
-      { cols: 6, rows: 5, hp: 2, balls: 32 },
-      { cols: 7, rows: 5, hp: 2, balls: 36 },
-      { cols: 7, rows: 6, hp: 3, balls: 42 },
-      { cols: 8, rows: 6, hp: 3, balls: 50 }
+      { cols: 5, rows: 4, hp: 1, balls: 20 },
+      { cols: 5, rows: 4, hp: 1, hard: 0.3, hpHard: 2, balls: 24 },
+      { cols: 6, rows: 4, hp: 1, hard: 0.4, hpHard: 2, balls: 30 },
+      { cols: 6, rows: 5, hp: 1, hard: 0.5, hpHard: 2, balls: 32 },
+      { cols: 7, rows: 5, hp: 1, hard: 0.5, hpHard: 2, balls: 42 },
+      { cols: 7, rows: 6, hp: 1, hard: 0.4, hpHard: 3, balls: 50 }
     ][stage];
     var ui = gamePanel("🎯 おんぷオブジェくずし ステージ" + stage,
       "ゆびで ひっぱって ねらって、はなすと ボールが とぶよ。てんてんの せんが とぶ ほうこうだよ。おんぷの ブロックを ぜんぶ くずしてね！",
@@ -943,9 +943,11 @@
     var blocks = [];
     for (var r0 = 0; r0 < conf.rows; r0++) for (var c0 = 0; c0 < conf.cols; c0++) {
       if (stage >= 3 && (r0 + c0) % 7 === 3) continue;
+      var hpv = conf.hp;
+      if (conf.hard && ((r0 * 3 + c0 * 5) % 10) < conf.hard * 10) hpv = conf.hpHard;
       blocks.push({
         x: 180 - conf.cols * bw / 2 + c0 * bw + 2, y: 26 + r0 * (bh + 4),
-        w: bw - 4, h: bh, hp: conf.hp, maxHp: conf.hp,
+        w: bw - 4, h: bh, hp: hpv, maxHp: hpv,
         color: colors[(r0 + c0) % colors.length], glyph: glyphs[(r0 * 2 + c0) % glyphs.length]
       });
     }
@@ -1106,6 +1108,62 @@
   }
 
   /* 2) おんぷ だっしゅつパズル: いろで むきが きまった おんぷを、でぐちから じゅんばんに にがす */
+  /* だっしゅつパズルの もんだいを その場で つくる（かならず とける。まえに ある おんぷが じゃまを する ひっかけ つき） */
+  function genEscapeNotes(base, n, minDepth, maxFree, minTricky) {
+    var D = { R: [1, 0], L: [-1, 0], U: [0, -1], D: [0, 1] };
+    var size = base.size, exits = base.exits, cands = [];
+    exits.forEach(function (e) {
+      var d = D[e.dir];
+      for (var k = 1; k <= size; k++) {
+        var x = e.x - d[0] * k, y = e.y - d[1] * k;
+        if (x < 0 || y < 0 || x >= size || y >= size) break;
+        cands.push({ x: x, y: y, dir: e.dir });
+      }
+    });
+    function pathCells(c) {
+      var d = D[c.dir], out = [], x = c.x + d[0], y = c.y + d[1];
+      while (x >= 0 && y >= 0 && x < size && y < size) { out.push(x + "," + y); x += d[0]; y += d[1]; }
+      return out;
+    }
+    cands.forEach(function (c) { c.path = pathCells(c); });
+    var best = null, bestScore = -1e9;
+    for (var tr = 0; tr < 300; tr++) {
+      var placed = [], occ = {}, ok = true;
+      for (var t = 0; t < n; t++) {
+        var pool = [], tw = 0;
+        cands.forEach(function (c) {
+          if (occ[c.x + "," + c.y]) return;
+          for (var q = 0; q < c.path.length; q++) if (occ[c.path[q]]) return;
+          var blocks = 0, key = c.x + "," + c.y;
+          placed.forEach(function (p) { if (p.path.indexOf(key) !== -1) blocks++; });
+          var w = 1 + blocks * 3;
+          pool.push({ c: c, w: w }); tw += w;
+        });
+        if (!pool.length) { ok = false; break; }
+        var r = Math.random() * tw, pick = pool[pool.length - 1].c;
+        for (var pi = 0; pi < pool.length; pi++) { r -= pool[pi].w; if (r <= 0) { pick = pool[pi].c; break; } }
+        placed.push(pick); occ[pick.x + "," + pick.y] = true;
+      }
+      if (!ok) continue;
+      var idx = {};
+      placed.forEach(function (p, i) { idx[p.x + "," + p.y] = i; });
+      var blk = placed.map(function (p) {
+        var b = [];
+        p.path.forEach(function (k) { if (idx[k] !== undefined) b.push(idx[k]); });
+        return b;
+      });
+      var memo = {};
+      function dep(i) { if (memo[i] !== undefined) return memo[i]; return memo[i] = blk[i].length ? 1 + Math.max.apply(null, blk[i].map(dep)) : 0; }
+      var depth = Math.max.apply(null, placed.map(function (p, i) { return dep(i); }));
+      var free = blk.filter(function (b) { return !b.length; }).length;
+      var tricky = placed.filter(function (p, i) { return blk[i].length && p.path[0] !== undefined && idx[p.path[0]] === undefined && blk[i].length >= 1; }).length;
+      var score = Math.min(depth, minDepth) * 3 + Math.min(tricky, minTricky) * 2 - Math.max(0, free - maxFree) * 3;
+      if (score > bestScore) { bestScore = score; best = placed.map(function (p) { return [p.x, p.y, p.dir]; }); best.stat = { depth: depth, free: free, tricky: tricky }; }
+      if (depth >= minDepth && free <= maxFree && tricky >= minTricky) break;
+    }
+    return best;
+  }
+
   function roofEscapeGame(level) {
     level = level || 1;
     var DIRS = {
@@ -1130,13 +1188,17 @@
         notes: [[0,1,"L"],[1,1,"L"],[1,2,"U"],[1,3,"U"],[1,4,"U"],[1,5,"U"],[2,5,"L"],[3,5,"L"],[3,4,"D"],[3,3,"D"],[3,2,"D"],[4,2,"L"],[5,2,"L"],[5,3,"U"],[5,4,"U"],[6,4,"L"],[7,4,"L"],[2,1,"L"],[4,1,"L"],[6,1,"L"],[0,2,"L"],[2,2,"L"],[6,2,"L"],[0,4,"L"],[2,4,"L"],[4,4,"L"],[0,5,"L"],[4,5,"L"],[6,5,"L"],[1,0,"U"],[1,6,"U"],[3,7,"D"],[3,1,"D"],[5,0,"U"],[5,6,"U"]] }
     ];
     var conf = LEVELS[level];
+    var GEN = [null, null, [14, 4, 5, 2, 99], [16, 5, 5, 3, 8], [18, 5, 5, 4, 7], [20, 6, 6, 5, 6], [22, 6, 6, 6, 5]][level];
+    if (GEN) { var gn = genEscapeNotes(conf, GEN[0], GEN[1], GEN[2], GEN[3]); if (gn) conf = { size: conf.size, exits: conf.exits, notes: gn }; }
+    var maxMiss = GEN && GEN[4] < 99 ? GEN[4] : 0, over = false;
     var ui = gamePanel("🧩 おんぷ だっしゅつパズル レベル" + level,
       "いろで むきが きまっているよ。きいろく ひかる マスの ほうに でぐちがあるよ。まえが あいている おんぷから、じゅんばんに タップして にがしてね。",
       ["おんぷには いろと やじるしが ついているよ。あかは みぎ・あおは ひだり・みどりは うえ・きいろは した に すすむよ。",
        "きいろく ひかる マスの さきが でぐち。やじるしの むきに でぐちが ある おんぷだけ にげられるよ。",
        "おんぷを タップすると、やじるしの ほうこうへ すすんで でぐちから でていくよ。",
        "とちゅうに ほかの おんぷが いると とおれないよ。まえが あいている おんぷから じゅんばんに にがそう。",
-       "ぜんぶ にがしたら クリア！"],
+       "ぜんぶ にがしたら クリア！",
+       "レベル3からは、まちがえて タップすると ♥が へるよ。♥が ぜんぶ なくなると やりなおし。ひっかかった おんぷは ゆれて おしえてくれるよ。"],
       "escape");
     var legend = el("div", "oto-game-row");
     Object.keys(DIRS).forEach(function (k) {
@@ -1155,9 +1217,9 @@
     }
     function status() {
       var left = notes.filter(function (n) { return !n.out; }).length;
-      ui.status.textContent = "のこり " + left + "こ" + (misses ? " ・ ミス " + misses + "かい" : "");
+      ui.status.textContent = "のこり " + left + "こ" + (maxMiss ? " ・ " + "♥".repeat(Math.max(0, maxMiss - misses)) + "♡".repeat(Math.min(maxMiss, misses)) : (misses ? " ・ ミス " + misses + "かい" : ""));
     }
-    function render(shakeId) {
+    function render(shakeId, blockId) {
       board.innerHTML = "";
       for (var y = 0; y < conf.size; y++) for (var x = 0; x < conf.size; x++) {
         var isExitCell = conf.exits.some(function (e) {
@@ -1167,7 +1229,7 @@
         var cell = el("div", "oto-escape-cell" + (isExitCell ? " exit-cell" : ""));
         var note = notes.find(function (n) { return !n.out && n.x === x && n.y === y; });
         if (note) {
-          var b = el("button", "oto-escape-note" + (note.id === shakeId ? " shake" : ""), "♪" + DIRS[note.dir].arrow);
+          var b = el("button", "oto-escape-note" + (note.id === shakeId || note.id === blockId ? " shake" : ""), "♪" + DIRS[note.dir].arrow);
           b.type = "button";
           b.style.background = DIRS[note.dir].color;
           b.setAttribute("aria-label", DIRS[note.dir].name + "の おんぷ");
@@ -1179,8 +1241,9 @@
       status();
     }
     function tapNote(note) {
+      if (over) return;
       var d = DIRS[note.dir];
-      var x = note.x, y = note.y;
+      var x = note.x, y = note.y, blocker = null;
       while (true) {
         x += d.dx; y += d.dy;
         if (exitAt(x, y, note.dir)) {
@@ -1196,12 +1259,20 @@
           return;
         }
         if (x < 0 || y < 0 || x >= conf.size || y >= conf.size) break;
-        if (notes.some(function (n) { return !n.out && n.x === x && n.y === y; })) break;
+        blocker = notes.find(function (n) { return !n.out && n.x === x && n.y === y; });
+        if (blocker) break;
       }
       misses += 1;
       playChime(false);
-      showLine("ユキプリンセス", "その おんぷは、まえの おんぷに ひっかかってるよ。やじるしの さきが あいている おんぷを さがしてね。");
-      render(note.id);
+      if (maxMiss && misses >= maxMiss) {
+        over = true;
+        showLine("ユキプリンセス", "♥が なくなっちゃった。ゆれている おんぷが じゃまを していたよ。もういちど あたらしい もんだいで ちょうせんしよう！");
+        render(note.id, blocker && blocker.id);
+        ui.body.appendChild(gameButton("もういちど レベル" + level, "#db2777", function () { roofEscapeGame(level); }));
+        return;
+      }
+      showLine("ユキプリンセス", "その おんぷは、まえの おんぷに ひっかかってるよ。ゆれている おんぷが じゃまを しているね。");
+      render(note.id, blocker && blocker.id);
     }
     var exitNote = el("p", "oto-game-note",
       "きいろく ひかる マスの さきが でぐちだよ。やじるしの むきに でぐちが あって、とちゅうに ほかの おんぷが いない おんぷだけ にげられるよ。");
@@ -1221,9 +1292,11 @@
   function roofMatchGame(level) {
     level = level || 1;
     var CONF = [null,
-      { kinds: 5, moves: 18, goal: 45 },
-      { kinds: 6, moves: 18, goal: 60 },
-      { kinds: 6, moves: 16, goal: 75 }
+      { kinds: 5, moves: 16, goal: 70 },
+      { kinds: 5, moves: 15, goal: 85 },
+      { kinds: 6, moves: 15, goal: 90 },
+      { kinds: 6, moves: 14, goal: 105 },
+      { kinds: 6, moves: 13, goal: 120 }
     ][level];
     var ui = gamePanel("✨ おんぷ あつめて けすパズル レベル" + level,
       "となりどうしの おんぷを タップで いれかえて、おなじ いろ・かたちを 3つ そろえると、おとが なって きえるよ。" + CONF.moves + "てで " + CONF.goal + "こ あつめよう！ 4つ いじょう そろえると 1て ボーナスだよ。",
@@ -1285,7 +1358,7 @@
           if (collected >= CONF.goal) {
             playChime(true);
             showLine("ユキプリンセス", CONF.goal + "こ あつまった！ レベル" + level + " クリア！ おんぷの メロディーが きこえるね♪");
-            if (level < 3) ui.body.appendChild(gameButton("つぎの レベルへ ▶", "#059669", function () { roofMatchGame(level + 1); }));
+            if (level < 5) ui.body.appendChild(gameButton("つぎの レベルへ ▶", "#059669", function () { roofMatchGame(level + 1); }));
             else ui.body.appendChild(gameButton("さいしょから あそぶ", "#059669", function () { roofMatchGame(1); }));
           } else {
             playChime(false);
@@ -1338,7 +1411,7 @@
       resolveMatches(0);
     }
     var lvRow = el("div", "oto-game-row");
-    for (var l0 = 1; l0 <= 3; l0++) (function (l0) {
+    for (var l0 = 1; l0 <= 5; l0++) (function (l0) {
       var b = el("button", "oto-game-chip" + (l0 === level ? " on" : ""), "レベル" + l0);
       b.type = "button";
       b.addEventListener("click", function () { roofMatchGame(l0); });
