@@ -252,6 +252,11 @@
       if (firstClear) lines.push("🌙 ランク" + rank + " はじめての クリア！ きんいろメダル +1");
       else if (passed) lines.push("🌙 ランク" + rank + " クリア！（ベスト " + o.best + "もん）");
       if (firstPerfect) lines.push("✨ パーフェクト！ きんいろメダル +1");
+      if (firstClear) lines.push("📜 バッハせんせいの かきかけの がくふが 1まい もどった（" + rank + "/5）");
+      if (firstClear && rank === 5) {
+        lines.push("✨ さいごの 1ぎょうが、みんなの こえで ひかって うまっていく…");
+        lines.push("バッハせんせいの こえ「…ありがとう。わたしは、みんなの こえを ひとりじめ しなくても よかったんだな」");
+      }
       return { passed: passed, lines: lines, firstClear: firstClear, firstPerfect: firstPerfect };
     },
     /* うらモードに はいれるか／どこまで クリアしたか（0〜5） */
