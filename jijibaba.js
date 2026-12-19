@@ -459,6 +459,11 @@
     ".oto-game-chip{border:3px solid #451a03;border-radius:999px;background:#fff7ed;color:#7c2d12;font-weight:900;padding:.3rem .8rem;cursor:pointer;font-family:inherit}",
     ".oto-game-chip.on{background:#7c3aed;color:#fff}",
     ".oto-game-legend{color:#fff;font-weight:900;font-size:.78rem;border-radius:999px;padding:.2rem .6rem}",
+    ".oto-game-help{background:#fff;border:3px solid #7c3aed;border-radius:1rem;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.45rem}",
+    ".oto-game-help h4{margin:0;font-weight:900;color:#581c87;font-size:1.05rem;text-align:center}",
+    ".oto-game-help ol{list-style:decimal outside;margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem}",
+    ".oto-game-help li{display:list-item;list-style:decimal outside;font-weight:800;color:#3f2a14;font-size:.92rem;line-height:1.5}",
+    ".oto-game-help-btn{border:3px solid #451a03;border-radius:999px;background:#fef3c7;color:#7c2d12;font-weight:900;padding:.1rem .7rem;cursor:pointer;font-family:inherit;font-size:.85rem}",
     ".oto-game-note{font-weight:800;color:#57534e;font-size:.85rem;text-align:center;line-height:1.5}",
     ".oto-escape-board{display:grid;gap:4px;background:linear-gradient(180deg,#1e1b4b,#581c87);border:4px solid #facc15;border-radius:1rem;padding:8px}",
     ".oto-escape-cell{aspect-ratio:1;background:rgba(255,255,255,.14);border-radius:.6rem;display:flex;align-items:center;justify-content:center}",
@@ -852,7 +857,8 @@
     if (gameCleanup) { try { gameCleanup(); } catch (e) {} gameCleanup = null; }
   }
   function gameLater(fn, ms) { gameTimers.push(setTimeout(fn, ms)); }
-  function gamePanel(title, instruction) {
+  var helpSeen = {};
+  function gamePanel(title, instruction, help, key, noReopen) {
     dialoguePortrait = false;
     clearGame();
     setScene("rooftop");
@@ -866,12 +872,36 @@
     head.appendChild(status);
     wrap.appendChild(head);
     var body = el("div", "oto-game-body");
+    var queue = [], pending = false;
+    var api = { wrap: wrap, body: body, status: status, whenReady: function (fn) { if (pending) queue.push(fn); else fn(); } };
+    if (help && help.length) {
+      var card = el("div", "oto-game-help");
+      card.appendChild(el("h4", null, "📖 あそびかた"));
+      var ol = el("ol");
+      help.forEach(function (t) { ol.appendChild(el("li", null, t)); });
+      var go = gameButton("わかった！ はじめる ▶", "#059669", function () {
+        card.style.display = "none"; body.style.display = "";
+        helpSeen[key] = 1;
+        if (pending) { pending = false; var q = queue; queue = []; q.forEach(function (f) { f(); }); }
+      });
+      card.appendChild(go);
+      card.appendChild(ol);
+      wrap.appendChild(card);
+      if (!noReopen) {
+        var hb = el("button", "oto-game-help-btn", "？ あそびかた");
+        hb.type = "button";
+        hb.addEventListener("click", function (ev) { ev.stopPropagation(); card.style.display = ""; body.style.display = "none"; });
+        head.insertBefore(hb, status);
+      }
+      if (!helpSeen[key]) { pending = true; body.style.display = "none"; }
+      else card.style.display = "none";
+    }
     wrap.appendChild(body);
     var back = menuButton("← おくじょうメニューへ", "", "#57534e", function () { clearGame(); showRooftop(); });
     back.className = "wide-btn";
     wrap.appendChild(back);
     actionEl.appendChild(wrap);
-    return { wrap: wrap, body: body, status: status };
+    return api;
   }
   function gameButton(label, color, onClick) {
     var b = menuButton(label, "", color, onClick);
@@ -894,7 +924,13 @@
       { cols: 8, rows: 6, hp: 3, balls: 50 }
     ][stage];
     var ui = gamePanel("🎯 おんぷオブジェくずし ステージ" + stage,
-      "ゆびで ひっぱって ねらって、はなすと ボールが とぶよ。てんてんの せんが とぶ ほうこうだよ。おんぷの ブロックを ぜんぶ くずしてね！");
+      "ゆびで ひっぱって ねらって、はなすと ボールが とぶよ。てんてんの せんが とぶ ほうこうだよ。おんぷの ブロックを ぜんぶ くずしてね！",
+      ["がめんを ゆびで おさえて、うしろに ひっぱるよ。ひっぱった はんたいがわに ボールが とぶよ（てんてんの せんが めやす）。",
+       "ゆびを はなすと ボールが とんで、ブロックに あたると ブロックが きえるよ。",
+       "♥の ある ブロックは かたいよ。♥の かずだけ あてると きえるよ。",
+       "ブロックと ブロックの ちょうど あいだに あてると、りょうほうの ブロックが いっしょに きえるよ！ ダブルを ねらおう！",
+       "ぜんぶ くずしたら クリア。ボールが なくなったら おしまいだよ。うえの すうじで ステージを えらべるよ。"],
+      "block");
     var canvas = document.createElement("canvas");
     canvas.width = 360; canvas.height = 330;
     canvas.className = "oto-game-canvas";
@@ -913,7 +949,7 @@
         color: colors[(r0 + c0) % colors.length], glyph: glyphs[(r0 * 2 + c0) % glyphs.length]
       });
     }
-    var ballsLeft = conf.balls, ball = null, aim = null, finished = false;
+    var ballsLeft = conf.balls, ball = null, aim = null, finished = false, pops = [];
     var origin = { x: 180, y: 302 };
     function status() {
       ui.status.textContent = "ボール のこり " + ballsLeft + "こ ・ ブロック " + blocks.length + "こ";
@@ -939,6 +975,15 @@
           ctx.font = "900 11px sans-serif";
           ctx.fillText("♥".repeat(b.hp), b.x + b.w / 2, b.y + b.h - 7);
         }
+      });
+      pops = pops.filter(function (p) { return p.t > 0; });
+      pops.forEach(function (p) {
+        p.t -= 1;
+        ctx.globalAlpha = Math.min(1, p.t / 20);
+        ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#7c2d12"; ctx.lineWidth = 4;
+        ctx.font = "900 22px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.strokeText(p.txt, p.x, p.y - 18 - (40 - p.t) * 0.6); ctx.fillText(p.txt, p.x, p.y - 18 - (40 - p.t) * 0.6);
+        ctx.globalAlpha = 1;
       });
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.arc(origin.x, origin.y, 13, 0, Math.PI * 2); ctx.fill();
@@ -983,23 +1028,42 @@
       if (ball.x < 13) { ball.x = 13; ball.vx = Math.abs(ball.vx) * 0.82; }
       if (ball.x > 347) { ball.x = 347; ball.vx = -Math.abs(ball.vx) * 0.82; }
       if (ball.y < 13) { ball.y = 13; ball.vy = Math.abs(ball.vy) * 0.82; }
-      for (var i = blocks.length - 1; i >= 0; i--) {
-        var b = blocks[i];
+      function d2(b) {
         var cx = Math.max(b.x, Math.min(ball.x, b.x + b.w));
         var cy = Math.max(b.y, Math.min(ball.y, b.y + b.h));
-        if ((ball.x - cx) * (ball.x - cx) + (ball.y - cy) * (ball.y - cy) < 144) {
+        return (ball.x - cx) * (ball.x - cx) + (ball.y - cy) * (ball.y - cy);
+      }
+      var first = null;
+      for (var i = blocks.length - 1; i >= 0; i--) {
+        if (d2(blocks[i]) < 144) { first = blocks[i]; break; }
+      }
+      if (first) {
+        var hitSet = [first];
+        /* ブロックの すきまに ちょうど あたったら、となりの ブロックも いっしょに あたる */
+        blocks.forEach(function (o) {
+          if (o === first) return;
+          var gx = Math.max(0, Math.max(o.x - (first.x + first.w), first.x - (o.x + o.w)));
+          var gy = Math.max(0, Math.max(o.y - (first.y + first.h), first.y - (o.y + o.h)));
+          if (gx <= 6 && gy <= 6 && d2(o) < 225) hitSet.push(o);
+        });
+        var cx0 = Math.max(first.x, Math.min(ball.x, first.x + first.w));
+        var cy0 = Math.max(first.y, Math.min(ball.y, first.y + first.h));
+        hitSet.forEach(function (b, k) {
           b.hp -= 1;
-          playNote(64 + (stage * 2) + (b.maxHp - b.hp) * 4, 0, 0.25);
-          if (b.hp <= 0) blocks.splice(i, 1);
-          if (Math.abs(ball.x - cx) > Math.abs(ball.y - cy)) ball.vx = -ball.vx * 0.85;
-          else ball.vy = -ball.vy * 0.85;
-          ball.x += ball.vx * 1.5; ball.y += ball.vy * 1.5;
-          break;
+          playNote(64 + (stage * 2) + (b.maxHp - b.hp) * 4 + k * 4, k * 0.06, 0.25);
+          if (b.hp <= 0) blocks.splice(blocks.indexOf(b), 1);
+        });
+        if (hitSet.length > 1) {
+          pops.push({ x: ball.x, y: ball.y, t: 40, txt: hitSet.length > 2 ? "トリプル！" : "ダブル！" });
+          playNote(84, 0.1, 0.3);
         }
+        if (Math.abs(ball.x - cx0) > Math.abs(ball.y - cy0)) ball.vx = -ball.vx * 0.85;
+        else ball.vy = -ball.vy * 0.85;
+        ball.x += ball.vx * 1.5; ball.y += ball.vy * 1.5;
       }
       draw(); status();
       if (ball.y > 345 || ball.age > 560 || (Math.abs(ball.vx) < 0.55 && Math.abs(ball.vy) < 0.55 && ball.age > 90)) {
-        ball = null; draw(); endCheck(); return;
+        ball = null; pops = []; draw(); endCheck(); return;
       }
       gameRaf = requestAnimationFrame(step);
     }
@@ -1067,7 +1131,13 @@
     ];
     var conf = LEVELS[level];
     var ui = gamePanel("🧩 おんぷ だっしゅつパズル レベル" + level,
-      "いろで むきが きまっているよ。きいろく ひかる マスの ほうに でぐちがあるよ。まえが あいている おんぷから、じゅんばんに タップして にがしてね。");
+      "いろで むきが きまっているよ。きいろく ひかる マスの ほうに でぐちがあるよ。まえが あいている おんぷから、じゅんばんに タップして にがしてね。",
+      ["おんぷには いろと やじるしが ついているよ。あかは みぎ・あおは ひだり・みどりは うえ・きいろは した に すすむよ。",
+       "きいろく ひかる マスの さきが でぐち。やじるしの むきに でぐちが ある おんぷだけ にげられるよ。",
+       "おんぷを タップすると、やじるしの ほうこうへ すすんで でぐちから でていくよ。",
+       "とちゅうに ほかの おんぷが いると とおれないよ。まえが あいている おんぷから じゅんばんに にがそう。",
+       "ぜんぶ にがしたら クリア！"],
+      "escape");
     var legend = el("div", "oto-game-row");
     Object.keys(DIRS).forEach(function (k) {
       var chip = el("span", "oto-game-legend", DIRS[k].arrow + " " + DIRS[k].name);
@@ -1156,7 +1226,12 @@
       { kinds: 6, moves: 16, goal: 75 }
     ][level];
     var ui = gamePanel("✨ おんぷ あつめて けすパズル レベル" + level,
-      "となりどうしの おんぷを タップで いれかえて、おなじ いろ・かたちを 3つ そろえると、おとが なって きえるよ。" + CONF.moves + "てで " + CONF.goal + "こ あつめよう！ 4つ いじょう そろえると 1て ボーナスだよ。");
+      "となりどうしの おんぷを タップで いれかえて、おなじ いろ・かたちを 3つ そろえると、おとが なって きえるよ。" + CONF.moves + "てで " + CONF.goal + "こ あつめよう！ 4つ いじょう そろえると 1て ボーナスだよ。",
+      ["おんぷを 1つ タップして、つぎに となりの おんぷを タップすると、2つが いれかわるよ。",
+       "おなじ いろ・かたちが たて か よこに 3つ いじょう ならぶと、おとが なって きえるよ。",
+       "きえた あとに うえから あたらしい おんぷが おちてきて、つづけて そろうと コンボ！",
+       "きめられた 手かず（のこり 手）の なかで、もくひょうの かずを あつめたら クリア！ 4つ いじょう そろえると 1て ボーナス。"],
+      "match");
     var KINDS = [
       { glyph: "♪", color: "#f43f5e", midi: 60 }, { glyph: "♩", color: "#f59e0b", midi: 62 },
       { glyph: "♬", color: "#22c55e", midi: 64 }, { glyph: "♫", color: "#0ea5e9", midi: 65 },
@@ -1276,7 +1351,13 @@
   /* 4) おんぷモンスター シューティング: おくから くる モンスターを うつ。たまアイテムを うつと たまが ふえる */
   function roofMonsterGame() {
     var ui = gamePanel("👾 おんぷモンスター シューティング",
-      "おくから おんぷモンスターが ちかづいてくるよ。タップで うってね。⭐たまアイテムを うつと たまが 6こ ふえるよ。はやい子・かたい子・ジグザグの子・きんいろの子も いるよ。10ひき たおすごとに レベルアップ！");
+      "おくから おんぷモンスターが ちかづいてくるよ。タップで うってね。⭐たまアイテムを うつと たまが 6こ ふえるよ。はやい子・かたい子・ジグザグの子・きんいろの子も いるよ。10ひき たおすごとに レベルアップ！",
+      ["おくから モンスターが ちかづいてくるよ。モンスターを タップして うとう！ ちかづきすぎると ダメだよ。",
+       "うつたびに たまが 1こ へるよ。のこりの たまは うえに でているよ。",
+       "⭐の たまアイテムを うつと、たまが 6こ ふえるよ。わすれずに ねらおう！",
+       "はやい子・かたい子（なんかいか うつ）・ジグザグの子・きんいろの子も いるよ。",
+       "10ひき たおすごとに レベルアップ。たまが なくなったら おしまいだよ。"],
+      "monster", true);
     var stage = el("div", "oto-monster-stage");
     stage.setAttribute("aria-label", "おんぷモンスターが ちかづいてくる ステージ");
     ui.body.appendChild(stage);
@@ -1430,9 +1511,12 @@
       gameRaf = requestAnimationFrame(frame);
     }
     status();
-    spawnMonster();
-    gameTimers.push(setTimeout(spawnItem, 2400));
-    gameRaf = requestAnimationFrame(frame);
+    ui.whenReady(function () {
+      last = performance.now();
+      spawnMonster();
+      gameTimers.push(setTimeout(spawnItem, 2400));
+      gameRaf = requestAnimationFrame(frame);
+    });
   }
 
   /* ---------- おくじょう（ユキプリンセスきゅうしゅつあとにひらく・プリンセスのナビばしょ） ---------- */
