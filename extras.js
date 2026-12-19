@@ -255,6 +255,7 @@
       if (firstClear) lines.push("📜 バッハせんせいの かきかけの がくふが 1まい もどった（" + rank + "/5）");
       if (firstClear && rank === 5) {
         lines.push("✨ さいごの 1ぎょうが、みんなの こえで ひかって うまっていく…");
+        lines.push("あの日 うまれた うたが、ようやく がくふに かきこまれた。");
         lines.push("バッハせんせいの こえ「…ありがとう。わたしは、みんなの こえを ひとりじめ しなくても よかったんだな」");
       }
       return { passed: passed, lines: lines, firstClear: firstClear, firstPerfect: firstPerfect };
