@@ -200,5 +200,46 @@
     true
   );
 
-  window.__otoExtra = { weak: weak, play: play, songResult: songResult, failCount: function (k) { return fails[k] || 0; }, burst: burst, lastMiss: "" };
+  /* ---------- しゅうかいを こえて のこる きろく（クリアした しゅじんこう・ベスト きろく） ----------
+     セーブデータとは べつに、この たんまつの localStorage に ずっと のこす。 */
+  var KEY_M = "otoranger-meta-v1";
+  var M = load(KEY_M, { heroes: {}, rec: {} });
+  if (!M.heroes) M.heroes = {};
+  if (!M.rec) M.rec = {};
+  var meta = {
+    heroClear: function (id) {
+      if (!id || M.heroes[id]) return;
+      M.heroes[id] = { n: 1, at: Date.now() };
+      save(KEY_M, M);
+    },
+    heroes: function () { return M.heroes; },
+    /* ミニゲームの ベスト（0〜100てん）。あたらしい きろくなら true */
+    facility: function (fid, gid, tier, score) {
+      var k = "f:" + fid + ":" + gid, o = M.rec[k], isNew = !o || score > o.best;
+      if (isNew) { M.rec[k] = { best: score, tier: tier }; save(KEY_M, M); }
+      return isNew && !!o;
+    },
+    /* ふよみチャレンジ：がくねんごとの ベストの せいかいりつと パーフェクトの かいすう */
+    challenge: function (grade, R) {
+      if (!R || !R.total || R.total < 5) return false;
+      var k = "c:" + grade, o = M.rec[k] || { pct: 0, perfect: 0, plays: 0 };
+      var pct = Math.round(R.correct / R.total * 100), isNew = pct > o.pct;
+      o.plays += 1;
+      if (R.perfect) o.perfect += 1;
+      if (isNew) { o.pct = pct; o.correct = R.correct; o.total = R.total; }
+      M.rec[k] = o; save(KEY_M, M);
+      return isNew && o.plays > 1;
+    },
+    /* おくじょうゲーム：mode は "max"（おおきいほど よい）。あたらしい きろくなら true */
+    roof: function (key, value, extra) {
+      var k = "r:" + key, o = M.rec[k], isNew = !o || value > o.best;
+      if (isNew) { M.rec[k] = { best: value, extra: extra || null }; save(KEY_M, M); }
+      return isNew && !!o;
+    },
+    count: function (key) {
+      var k = "n:" + key; M.rec[k] = (M.rec[k] || 0) + 1; save(KEY_M, M); return M.rec[k];
+    },
+    get: function (k) { return M.rec[k]; }
+  };
+  window.__otoExtra = { weak: weak, meta: meta, play: play, songResult: songResult, failCount: function (k) { return fails[k] || 0; }, burst: burst, lastMiss: "" };
 })();
