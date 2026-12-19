@@ -303,7 +303,7 @@
           ["じじ", "あとすこしだ。さいごまで、みんなで うたいながら いきな。おやつは いつでも ここに あるからな。"]
         ]
       },
-      ].concat(princessEpisodes(s)).concat(uraEpisodes(s, bench)).concat([
+      ].concat(princessEpisodes(s)).concat([
       {
         id: "tooru-secret", title: "とおるおじさんの ひみつ", unlock: cleared >= 6, unlockText: "がくねんを ぜんぶ クリアしたら、きかせてあげるね",
         lines: [
@@ -322,7 +322,7 @@
           ["じじ", "よくやったな、" + hero + "。このベンチは いつでも あいてる。うたいたくなったら、また おいで。"]
         ]
       }
-    ]);
+    ]).concat(uraEpisodes(s, bench));
   }
 
   /* プリンセスの ちいさいころ（先生ページからも読める。app.js の window.__otoPrincessStories を使う） */
@@ -815,7 +815,7 @@
   function uraOpen(s) {
     try {
       var m = window.__otoExtra && window.__otoExtra.meta;
-      return (s.finalStage || 0) >= 2 || !!(m && m.uraOpen());
+      return !!(m && m.uraOpen());
     } catch (e) { return false; }
   }
   function uraEpisodes(s, bench) {
@@ -861,7 +861,7 @@
           ["ばば", "その したに、とおるくんの ちいさな ひとことが あったわ。「ここは、みんなの こえで うめよう」って。"],
           ["じじ", "ピアノの ほしじるしは、この あきの ばしょを わすれない ための しるしだったんだな。"],
           ["ばば", "この あいている 1ぎょうを うめられるのは、せんせいじゃなくて、みんなの こえだけ。"],
-          ["じじ", "ベンチの うらにわで きいたんだが、「うらモード」の ランク5まで すすめた 子が いたら、その 1ぎょうが ひかって うまるらしい。" + "おまえさんも ためしてみな。"]
+          ["じじ", "たいいくかんの「うらモード」で ランク5まで すすんだ 子の こえが あつまると、その 1ぎょうが ひかって うまるそうだ。おまえさんも ためしてみな。"]
         ] }
     ];
   }
