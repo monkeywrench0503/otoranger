@@ -448,7 +448,7 @@
     "#oto-bench-overlay .ep-list .sub{display:block;font-size:.76rem;font-weight:800;opacity:.85;margin-top:.1rem}",
     "#oto-bench-overlay .note-float{position:absolute;font-size:1.6rem;pointer-events:none;animation:oto-bench-float 2.6s ease-in-out infinite;text-shadow:0 2px 8px rgba(0,0,0,.4)}",
     "@keyframes oto-bench-float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(8deg)}}",
-    ".oto-plan-bench{position:absolute;z-index:30;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:none;cursor:pointer;padding:0;font-family:inherit}",
+    ".oto-plan-bench{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:absolute;z-index:30;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:none;cursor:pointer;padding:0;font-family:inherit}",
     ".oto-plan-bench img{width:92px;height:64px;object-fit:cover;object-position:center 32%;border:3px solid rgba(69,26,3,.8);border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.35)}",
     ".oto-plan-bench .lbl{margin-top:-10px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:2px 9px;white-space:nowrap}",
     ".oto-plan-bench .new{position:absolute;top:-8px;right:-6px;background:#dc2626;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:2px 7px;box-shadow:0 3px 8px rgba(0,0,0,.35)}",
@@ -2047,6 +2047,8 @@
     }
     var plan = document.querySelector(".plan-corridor");
     if (!plan) return;
+    if (plan.scrollLeft || plan.scrollTop) { plan.scrollLeft = 0; plan.scrollTop = 0; }
+    if (!overlay && document.body.style.overflow === "hidden") document.body.style.overflow = "";
     var tab = document.querySelector('[role="tab"][aria-selected="true"]');
     var floorLabel = tab ? tab.textContent.trim() : "";
     var s = getState();
@@ -2067,7 +2069,8 @@
         img.setAttribute("aria-hidden", "true");
         benchBtn.appendChild(img);
         benchBtn.appendChild(el("span", "lbl", "🌳 こうていの ベンチ"));
-        benchBtn.addEventListener("click", function () { openOverlay(); });
+        benchBtn.addEventListener("click", function (ev) { ev.stopPropagation(); openOverlay(); });
+        benchBtn.addEventListener("touchstart", function (ev) { ev.stopPropagation(); }, { passive: true });
         plan.appendChild(benchBtn);
       }
       var bimg = benchBtn.querySelector("img");
