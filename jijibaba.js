@@ -1286,8 +1286,10 @@
         ui.body.appendChild(gameButton("もういちど ステージ" + stage, "#db2777", function () { roofBlockGame(stage); }));
       }
     }
-    function step() {
-      if (!ball) { draw(); return; }
+    /* ぶつりは 1/60びょうごとの うごき。がめんの こうしんが おそい たんまつ（iOS 15など）でも、
+       じかんに あわせて なんかいか まとめて うごかして はやさを そろえる */
+    var lastT = 0, accT = 0;
+    function stepOnce() {
       ball.age = (ball.age || 0) + 1;
       ball.vy += 0.32;
       ball.x += ball.vx; ball.y += ball.vy;
@@ -1327,10 +1329,20 @@
         else ball.vy = -ball.vy * 0.85;
         ball.x += ball.vx * 1.5; ball.y += ball.vy * 1.5;
       }
-      draw(); status();
-      if (ball.y > 345 || ball.age > 560 || (Math.abs(ball.vx) < 0.55 && Math.abs(ball.vy) < 0.55 && ball.age > 90)) {
-        ball = null; pops = []; draw(); endCheck(); return;
+      return ball.y > 345 || ball.age > 560 || (Math.abs(ball.vx) < 0.55 && Math.abs(ball.vy) < 0.55 && ball.age > 90);
+    }
+    function step(ts) {
+      if (!ball) { draw(); return; }
+      var now = typeof ts === "number" ? ts : performance.now();
+      if (!lastT) lastT = now;
+      accT += Math.min(120, Math.max(0, now - lastT)); lastT = now;
+      var over = false, cnt = 0;
+      while (accT >= 16.6 && cnt < 6 && ball) {
+        accT -= 16.6; cnt++;
+        if (stepOnce()) { over = true; break; }
       }
+      if (over) { ball = null; pops = []; draw(); endCheck(); return; }
+      draw(); status();
       gameRaf = requestAnimationFrame(step);
     }
     function posOf(ev) {
@@ -1355,7 +1367,7 @@
       if (!aim || ball || finished) return;
       if (aim.vy > -2.5) aim.vy = -2.5;
       ball = { x: origin.x, y: origin.y, vx: aim.vx, vy: aim.vy };
-      aim = null; ballsLeft -= 1;
+      aim = null; ballsLeft -= 1; lastT = 0; accT = 16.6;
       playNote(72, 0, 0.2);
       status();
       gameRaf = requestAnimationFrame(step);
