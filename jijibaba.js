@@ -182,13 +182,13 @@
       comment: "じじ「むかしは このきょくで リコーダーの れんしゅうを したもんだ」" },
     { title: "メリーさんのひつじ", notes: [[64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,2],[62,1],[62,1],[62,2],[64,1],[67,1],[67,2]],
       choices: ["メリーさんのひつじ", "ちょうちょう", "かえるのがっしょう"],
-      comment: "ばば「このきょく、せかいで はじめて レコードに ろくおん（ろくおん）されたきょくの ひとつなのよ」" }
+      comment: "ばば「このきょく、せかいで はじめて レコードに ろくおんされたきょくの ひとつなのよ」" }
   ];
   var LYRIC_QUIZ = [
     { title: "かたつむり", q: "「でんでん むしむし ○○○○○」\n○○○○○に はいるのは？", choices: ["かたつむり", "てんとうむし", "かぶとむし"], answer: "かたつむり",
-      comment: "ばば「あめの日、おかあさんは かさ（かさ）も ささずに かたつむりを さがしてたわ」" },
+      comment: "ばば「あめの日、おかあさんは かさも ささずに かたつむりを さがしてたわ」" },
     { title: "ゆうやけこやけ", q: "「ゆうやけ こやけで ○○ くれる」\n○○に はいるのは？", choices: ["ひが", "つきが", "ほしが"], answer: "ひが",
-      comment: "じじ「このベンチからみる ゆうやけは かくべつ（かくべつ）だ。むかしは バッハせんせいも いっしょに みてたんだがな…」" },
+      comment: "じじ「このベンチからみる ゆうやけは かくべつだ。むかしは バッハせんせいも いっしょに みてたんだがな…」" },
     { title: "はるがきた", q: "「はるが きた はるが きた ○○に きた」\n○○に はいるのは？", choices: ["どこ", "やま", "うみ"], answer: "どこ",
       comment: "ばば「『どこにきた』の あとは『やまにきた、さとにきた、のにもきた』って つづくのよ」" },
     { title: "こいのぼり", q: "「やねより たかい ○○○○○」\n○○○○○に はいるのは？", choices: ["こいのぼり", "ふきながし", "かざぐるま"], answer: "こいのぼり",
@@ -200,7 +200,7 @@
     { title: "どんぐりころころ", q: "「どんぐり ころころ ○○○○○○」\n○○○○○○に はいるのは？", choices: ["どんぶりこ", "ころころこ", "どんぐりこ"], answer: "どんぶりこ",
       comment: "ばば「どんぐりを ポケットいっぱいに あつめる子が いてね…だれだったかしら」" },
     { title: "もみじ", q: "「あきの ゆうひに てる ○○○○○」\n○○○○○に はいるのは？", choices: ["やまもみじ", "あかとんぼ", "すすきはら"], answer: "やまもみじ",
-      comment: "じじ「『もみじ』は がっしょう（がっしょう）でも にんきのきょくだ。うえのパートと したのパートが かさなるんだ」" },
+      comment: "じじ「『もみじ』は がっしょうでも にんきのきょくだ。うえのパートと したのパートが かさなるんだ」" },
     { title: "かくれんぼ", q: "「もう いいかい」「まあだだよ」\nこれは なんの かけこえ？", choices: ["かくれんぼ", "かごめかごめ", "はないちもんめ"], answer: "かくれんぼ",
       comment: "ばば「こうていで かくれんぼを すると、だれかは かならず このベンチの うしろに かくれたのよ」" },
     { title: "ふじやま", q: "「あたまを くもの うえに だし」\nこれは なにのやまのきょく？", choices: ["ふじやま", "あさまやま", "たかおやま"], answer: "ふじやま",
@@ -518,7 +518,7 @@
      セリフを言っているプリンセスのイラストをセリフ枠の上に出す */
   var dialoguePortrait = false;
   var PRINCESS_SPEAKER = { "ユキプリンセス": "yuki", "マヤプリンセス": "maya", "サナエプリンセス": "sanae", "カオリプリンセス": "kaori", "サキプリンセス": "saki", "キタプリンセス": "kita" };
-  var dialogueQueue = [], dialogueDone = null;
+  var dialogueQueue = [], dialogueDone = null, dialogueShown = [], backEl = null;
 
   function el(tag, className, text) {
     var e = document.createElement(tag);
@@ -553,6 +553,7 @@
     dialoguePortrait = true;
     setScene(scene || "bench");
     dialogueQueue = lines.slice();
+    dialogueShown = [];
     dialogueDone = done || null;
     actionEl.innerHTML = "";
     advanceDialogue();
@@ -567,7 +568,9 @@
       return;
     }
     var line = dialogueQueue.shift();
+    dialogueShown.push(line);
     showLine(line[0], line[1]);
+    if (backEl) backEl.style.display = dialogueShown.length > 1 ? "" : "none";
     nextEl.style.display = dialogueQueue.length || dialogueDone ? "" : "none";
     nextEl.textContent = dialogueQueue.length ? "▼ タップ" : "▼";
   }
@@ -679,7 +682,7 @@
     var idx = 0, correct = 0;
     playDialogue([
       ["じじ", "よし、ハーモニカで むかしのきょくを ふくぞ。なにのきょくか あててみな。"],
-      ["ばば", "かし（かし）のもんだいも あるわよ。ぜんぶで 5もん。がんばってね！"]
+      ["ばば", "かしのもんだいも あるわよ。ぜんぶで 5もん。がんばってね！"]
     ], "bench", ask);
 
     function ask() {
@@ -737,7 +740,7 @@
       if (coins > 0) {
         updateState(function (st) { return Object.assign({}, st, { coins: (st.coins || 0) + coins }); });
       }
-      var praise = correct === 5 ? "ぜんもんせいかい！ むかしのきょくはかせ（はかせ）だな！"
+      var praise = correct === 5 ? "ぜんもんせいかい！ むかしのきょくはかせだな！"
         : correct >= 3 ? "よくしってるねえ。おかあさんも うたうのが じょうずだったのよ。"
         : "むかしのきょくは、きくほど おぼえるものよ。また あそびにきてね。";
       playDialogue([
@@ -1949,9 +1952,20 @@
     speakerEl = el("span", "speaker baba", "ばば");
     lineEl = el("p", "line", "");
     nextEl = el("span", "next", "▼ タップ");
+    backEl = el("button", "", "◀ もどる");
+    backEl.type = "button";
+    backEl.style.cssText = "display:none;margin-top:.35rem;background:#0ea5e9;color:#fff;border:none;border-radius:999px;padding:.3rem .9rem;font-weight:900;font-size:.85rem;font-family:inherit";
+    backEl.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (dialogueShown.length < 2) return;
+      var cur = dialogueShown.pop(), prev = dialogueShown.pop();
+      dialogueQueue.unshift(cur); dialogueQueue.unshift(prev);
+      advanceDialogue();
+    });
     dialogue.appendChild(speakerEl);
     dialogue.appendChild(lineEl);
     dialogue.appendChild(nextEl);
+    dialogue.appendChild(backEl);
     dialogue.setAttribute("role", "button");
     dialogue.setAttribute("aria-label", "つぎの おはなしへ");
     dialogue.addEventListener("click", function (ev) { ev.stopPropagation(); advanceDialogue(); });
