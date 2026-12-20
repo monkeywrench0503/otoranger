@@ -285,5 +285,12 @@
       return g;
     }
   };
-  window.__otoExtra = { weak: weak, meta: meta, play: play, songResult: songResult, failCount: function (k) { return fails[k] || 0; }, burst: burst, lastMiss: "" };
+  /* セーブデータの なまえ（スロットごと。このたんまつに ほぞん） */
+  var NAME_KEY = "otoranger-savenames-v1";
+  function loadNames() { try { return JSON.parse(localStorage.getItem(NAME_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  var saveNames = {
+    get: function (slot) { return loadNames()[slot] || ""; },
+    set: function (slot, name) { var o = loadNames(); if (name) o[slot] = name; else delete o[slot]; try { localStorage.setItem(NAME_KEY, JSON.stringify(o)); } catch (e) {} }
+  };
+  window.__otoExtra = { saveNames: saveNames, weak: weak, meta: meta, play: play, songResult: songResult, failCount: function (k) { return fails[k] || 0; }, burst: burst, lastMiss: "" };
 })();

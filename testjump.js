@@ -37,7 +37,7 @@
 
   function bench() { return window.__otoBench || null; }
   function state() { var b = bench(); return b && b.getState ? b.getState() : null; }
-  function isBeta() { return true; /* ベータ版のあいだはテストモード常時ON */ }
+  function isBeta() { var s = state(); return !!(s && s.settings && s.settings.beta); /* おとなが「テストモード」をONにした ときだけ */ }
   function update(fn) { var b = bench(); if (b && b.update) b.update(fn); }
 
   var snapshot = null;
