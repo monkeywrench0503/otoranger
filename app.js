@@ -1515,7 +1515,6 @@ function a$(e){return d(ba,{children:[r("div",{className:e.facilityId==="dance"?
   var mt=window.__otoExtra&&window.__otoExtra.meta;
   if(!mt)return null;
   var hs=mt.heroes(),g=function(k){return mt.get(k)},rows=[],otoBeta=!!(t.settings&&t.settings.beta&&t.flags&&t.flags.betaUnlockAll),otoClr=(t.finalStage||0)>=2||otoBeta,otoRoof=(t.rescued||[]).includes("yuki")||otoBeta,sec=function(title,list){return list.length?d("div",{className:"mt-3",children:[r("p",{className:"text-sm font-black text-sky-700",children:title}),list]}):null};
-  if(!otoClr)return null;
   var line=function(k,a,b){return d("p",{className:"mt-0.5 flex justify-between gap-2 text-sm font-bold text-slate-700",children:[r("span",{children:a}),r("span",{className:"shrink-0 font-black text-slate-900",children:b})]},k)};
   var fac=[];
   gn.filter(function(f){return f.medal&&(otoBeta||cs(t,f.id))}).forEach(function(f){(Qm(f.id)||[]).forEach(function(gm){var o=g("f:"+f.id+":"+gm.id);if(o)fac.push(line(f.id+gm.id,f.name+"「"+gm.name+"」",o.best+"てん"))})});
