@@ -294,3 +294,44 @@
   };
   window.__otoExtra = { saveNames: saveNames, weak: weak, meta: meta, play: play, songResult: songResult, failCount: function (k) { return fails[k] || 0; }, burst: burst, lastMiss: "" };
 })();
+
+/* おとが きゅうに ならなくなる もんだいの たいさく（とくに iOS 15）。
+   ・でんわ・つうち・ロック・タブきりかえで おとが「interrupted」に なると、じどうでは もどらない
+   ・もどっても、おとの でぐちが しんでいて ならないまま（currentTime が すすまない）ことが ある
+   → さわったとき・もどってきたとき に さいかいし、しんでいたら つくりなおす */
+(function () {
+  function ctx() { return window.Dt || null; }
+  function kick() {
+    var c = ctx(); if (!c || c.state === "running" || c.state === "closed") return;
+    try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  ["touchstart", "touchend", "pointerdown", "mousedown", "keydown", "click"].forEach(function (ev) {
+    document.addEventListener(ev, kick, { capture: true, passive: true });
+  });
+  function back() {
+    kick();
+    setTimeout(kick, 400);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) back(); });
+  window.addEventListener("pageshow", back);
+  window.addEventListener("focus", back);
+  /* ばんにん：「ながれている」のに じかんが すすまないときは、つくりなおす */
+  var lastT = -1, lastAt = 0, stuck = 0;
+  setInterval(function () {
+    var c = ctx();
+    if (!c || document.hidden) { stuck = 0; lastT = -1; return; }
+    if (c.state === "closed") { window.Dt = null; stuck = 0; lastT = -1; return; }
+    if (c.state !== "running") { stuck = 0; lastT = -1; return; }
+    var t = c.currentTime, now = Date.now();
+    if (lastT >= 0 && t === lastT && now - lastAt > 1500) {
+      stuck++;
+      if (stuck >= 2) {
+        stuck = 0; lastT = -1;
+        try { c.close(); } catch (e) {}
+        window.Dt = null; window.Xe = null; window.wt = null;
+        return;
+      }
+    } else { stuck = 0; }
+    if (t !== lastT) { lastT = t; lastAt = now; }
+  }, 1500);
+})();
