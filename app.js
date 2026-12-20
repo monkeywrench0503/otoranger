@@ -473,7 +473,7 @@ function otoTempo(e){
   }
   function finish(){
     if(finished.current)return; finished.current=true;
-    var base=lv===0?0.38:lv===1?0.32:0.27;
+    var base=lv===0?0.30:lv===1?0.26:0.22;
     var tolMs=Math.max(iv>=1?base*beatMs:80,iv<1?iv*beatMs*0.38:0)*(silent?1.2:1);
     var got=0,res=[],matched=0,used={};
     for(var k=0;k<n;k++){
@@ -483,7 +483,7 @@ function otoTempo(e){
       res.push(ok); got+=ok?1-best/tolMs*0.35:0;
     }
     var extra=Math.max(0,taps.current.length-matched);
-    var score=Math.max(0,Math.round(got/n*100)-extra*3);
+    var score=Math.max(0,Math.round(got/n*100*n/(n+extra)));
     setJudge(res); setPhase("done"); setBeat(-1); setAbs(-1);
     setMsg(score>=85?"パーフェクト！ テンポ ばっちり！":score>=65?"いいね！ テンポを たもてたよ！":score>=40?"おしい！ はやさが すこし ずれたよ":"ざんねん… おてほんの はやさを よく きこう");
     if(score>=65)H.correct();else H.wrong();
@@ -820,7 +820,7 @@ function Bc(e){let now=Date.now();if(now-otoBcLast<2300)return;otoBcLast=now;if(
       res.push(ok); got+=ok?1-best/tol*0.35:0;
     });
     var extra=Math.max(0,taps.current.length-matched);
-    var score=Math.max(0,Math.round(got/targets.length*100)-extra*7);
+    var score=Math.max(0,Math.round(got/targets.length*100*targets.length/(targets.length+extra)));
     total.current+=score; setJudge(res); setPhase("done"); setBeat(-1); setAbs(-1);
     setMsg(score>=85?"パーフェクト！ リズムぴったり！":score>=65?"いいね！ その リズム！":score>=40?"おしい！ ウンは たたかないよ":"ざんねん… おてほんを よく きこう");
     if(score>=65)H.correct();else H.wrong();
@@ -1091,7 +1091,7 @@ function w_(e){
       pos+=c.beats;
     });
     var extraN=Math.max(0,taps.current.length-matchedN);
-    var score=Math.max(0,Math.round(got/Math.max(1,total)*100)-extraN*7);
+    var score=Math.max(0,Math.round(got/Math.max(1,total)*100*Math.max(1,total)/(Math.max(1,total)+extraN)));
     totalScore.current+=score;
     setJudge(res); setPhase("done"); setActive(-1); setBeat(-1); setAbs(-1);
     setMsg(score>=85?"パーフェクト！ リズムぴったり！":score>=65?"いいね！ そのリズム！":score>=40?"おしい！ ウンは たたかないよ":"ざんねん… おてほんを よく きこう");
