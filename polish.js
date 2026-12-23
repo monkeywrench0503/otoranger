@@ -6,7 +6,7 @@
    そちらがあれば辞書から、なければ assets/ から読む。 */
 (function () {
   "use strict";
-  var V = window.__otoStaticVersion || "2026.12.19.11";
+  var V = window.__otoStaticVersion || "2026.12.24.2";
   function dict() { return window.__OTORANGER_IMG__ || null; }
   function asset(name) {
     var d = dict();

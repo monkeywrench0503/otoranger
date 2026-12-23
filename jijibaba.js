@@ -751,7 +751,7 @@
     }
   }
 
-  /* ---------- 2) おやつ（ほん編とういつ: みんなHP+15とすこしだけかい復、ぜんいん満タンならおにぎり+1、1日1かい・ベータはむせいげん） ---------- */
+  /* ---------- 2) おやつ（ほん編とういつ: みんなHP+15とすこしだけかい復、ぜんいん満タンならおにぎり+1、1日1かい・テストモードはむせいげん） ---------- */
   function giveSnack() {
     var s = getState();
     var bench = benchOf(s);
@@ -853,6 +853,9 @@
       st.textContent = [
         ".oto-gp{position:absolute;inset:0;z-index:99995;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#4a2c12 0%,#1c0a00 70%);font-family:inherit;color:#fff;user-select:none}",
         ".oto-gp .tree{position:absolute;top:4%;left:50%;transform:translateX(-50%);font-size:4.5rem;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}",
+        ".oto-gp .digimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}",
+        ".oto-gp.hasimg .tree,.oto-gp.hasimg .ground,.oto-gp.hasimg .crew{display:none}",
+        ".oto-gp .paper img{display:block;width:100%;height:auto;border-radius:8px}",
         ".oto-gp .ground{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,#5a3a1a,#2a1606)}",
         ".oto-gp .crew{position:absolute;left:0;right:0;bottom:30%;text-align:center;font-size:2.1rem;letter-spacing:2px;z-index:1}",
         ".oto-gp .crew span{display:inline-block;animation:oto-gp-dig .7s ease-in-out infinite}",
@@ -894,6 +897,11 @@
     crew.appendChild(el("span", "", "🧒")); crew.appendChild(el("span", "", "👨"));
     for (ci = 0; ci < pc; ci++) { var ps = el("span", "", "👸"); ps.style.animationDelay = (ci * 0.12) + "s"; crew.appendChild(ps); }
     crew.appendChild(el("span", "", "⛏️"));
+    var digImg = document.createElement("img"); digImg.className = "digimg"; digImg.alt = "グラウンドの木の下で、みんなで穴を掘っている"; digImg.draggable = false;
+    digImg.onload = function () { root.classList.add("hasimg"); };
+    digImg.onerror = function () { if (digImg.parentNode) digImg.parentNode.removeChild(digImg); root.classList.remove("hasimg"); };
+    digImg.src = imgSrc("genpu-dig-v26.webp");
+    root.appendChild(digImg);
     root.appendChild(tree); root.appendChild(ground); root.appendChild(crew); root.appendChild(rays); root.appendChild(stage);
     root.appendChild(flash); root.appendChild(cap); root.appendChild(skip);
     overlay.appendChild(root);
@@ -942,7 +950,11 @@
       stage.innerHTML = "";
       var sc = el("div", "scroll");
       sc.appendChild(el("div", "ttl", "📜 みんなの うた"));
-      var paper = el("div", "paper"); paper.innerHTML = staffSvg(); sc.appendChild(paper);
+      var paper = el("div", "paper");
+      var scoreImg = document.createElement("img"); scoreImg.alt = "「みんなの うた」の原譜。最後の1行だけが白紙になっている"; scoreImg.draggable = false;
+      scoreImg.onerror = function () { paper.innerHTML = staffSvg(); };
+      scoreImg.src = imgSrc("genpu-score-v26.webp");
+      paper.appendChild(scoreImg); sc.appendChild(paper);
       stage.appendChild(sc); sparkles(14);
       [60, 64, 67].forEach(function (m) { playNote(m, 0, 3); });
       T(function () { [72, 76, 79].forEach(function (m, k) { playNote(m, k * 0.2, 2.4); }); }, 1200);
@@ -1880,7 +1892,7 @@
   ];
   function rescuedPrincesses(st) {
     var rescued = st.rescued || [];
-    /* ベータテストなかは全プリンセスのナビをかくにんできる */
+    /* テストモードのあいだは全プリンセスのナビをかくにんできる */
     if (st.settings && st.settings.beta && st.flags && st.flags.betaUnlockAll) return PRINCESS_NAVI.slice();
     return PRINCESS_NAVI.filter(function (pr) { return rescued.indexOf(pr.id) !== -1; });
   }
@@ -2125,7 +2137,7 @@
        マップへもどった直後にベンチを自動では開かない。うたまもりの
        さいしゅうけいたいは、ベンチに来たときに見られる。 */
   }
-  /* ベータテストのぜんがめんジャンプからちょくせつあけるようにこうかい */
+  /* テストモードのぜんがめんジャンプからちょくせつあけるようにこうかい */
   window.__otoBenchOverlay = {
     open: openOverlay,
     openRooftop: openRooftop,

@@ -1,5 +1,5 @@
-/* ベータテスト用「ぜんがめんジャンプ」パネル
-   ベータモードなかだけひだりしたにボタンがでて、全ボス戦・全きょうしつ/しせつの両ゲーム・
+/* テストモード用「ぜんがめんジャンプ」パネル
+   テストモードのあいだだけひだりしたにボタンがでて、全ボス戦・全きょうしつ/しせつの両ゲーム・
    おくじょう・ベンチ・エンディングなどへちょくせつ飛べる。
    ジャンプ時はぜんかいほう（betaUnlockAll）とぜんいんかにゅう・スーツをじどうでONにする。
    「ぜんぶ入り」適用まえのじょうたいはこのタブうちだけに控えて、元に戻せる。 */
@@ -234,9 +234,9 @@
 
   function buildPanel() {
     panel = el("div"); panel.id = "oto-test-panel";
-    panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "ベータテスト ぜんがめんジャンプ");
+    panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "テストモード ぜんがめんジャンプ");
     var box = el("div"); box.className = "box";
-    box.appendChild(el("h2", "🧪 ベータテスト：ぜんがめんジャンプ"));
+    box.appendChild(el("h2", "🧪 テストモード：ぜんがめんジャンプ"));
     box.appendChild(el("p", "どのがめんへもちょくせつ飛べるよ。ジャンプ時にぜんかいほう・ぜんいんかにゅう・ぜんいんスーツがじどうでONになる（適用まえのじょうたいはしたの「元にもどす」で戻せる）。"));
     msgEl = el("p"); msgEl.className = "msg"; box.appendChild(msgEl);
 
@@ -337,7 +337,7 @@
     if (isBeta() && !fab) {
       fab = el("button", "🧪"); fab.title = "テストモードON";
       fab.id = "oto-test-fab"; fab.type = "button";
-      fab.setAttribute("aria-label", "ベータテスト ぜんがめんジャンプをひらく");
+      fab.setAttribute("aria-label", "テストモード ぜんがめんジャンプをひらく");
       fab.addEventListener("click", function () { if (!panel) buildPanel(); });
       document.body.appendChild(fab);
     } else if (!isBeta() && fab) {
