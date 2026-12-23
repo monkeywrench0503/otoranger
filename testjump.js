@@ -80,10 +80,12 @@
         flags: Object.assign({}, s.flags || {}, { betaUnlockAll: true, betaInfinite: true })
       });
     });
-    flash("ぜんぶ入り＋無限ONにしたよ（元にもどすボタンで復元できる）");
+    setTestMeta(uraOverride(10, true, true));
+    flash("ぜんぶ入り＋無限ON＋二周目記録（うらランク10・原譜発見ずみ）にしたよ（元にもどすボタンで復元できる）");
   }
   function restore() {
-    if (!snapshot) { flash("もどす元のじょうたいがこのタブにないよ"); return; }
+    clearTestMeta();
+    if (!snapshot) { flash("うらテスト状態は解除したよ（もどす元のじょうたいがこのタブにないよ）"); return; }
     var snap = snapshot; snapshot = null;
     update(function () { return JSON.parse(JSON.stringify(snap)); });
     flash("適用まえのじょうたいに戻したよ");
@@ -172,6 +174,62 @@
     var b = bench();
     setTimeout(function () {
       if (b && b.go) b.go({ name: "result", title: title, ok: true, lines: lines, events: events, hidePartyId: hidePartyId, returnTo: returnTo });
+    }, 30);
+  }
+
+  /* ---------- 二周目（うらモード・穴掘り・クリアご）テスト用 ----------
+     記録（クリアした主人公・うらランク・原譜フラグ・きんいろメダル）は
+     extras.js のメモリ内上書きでだけ立て、localStorage の本物の記録は変えない。
+     「適用まえのじょうたいにもどす」か下の解除ボタン、テストモードOFFで解除される。 */
+  function setTestMeta(override) {
+    var m = window.__otoExtra && window.__otoExtra.meta;
+    if (m && m.setTestOverride) m.setTestOverride(override);
+  }
+  function clearTestMeta() { setTestMeta(null); }
+  function uraOverride(cleared, genpuReady, genpu) {
+    var hero = (state() || {}).hero || "uta";
+    var heroes = {}; heroes[hero] = { n: 1 };
+    return {
+      cleared: cleared, heroes: heroes,
+      gold: 1 + cleared + (cleared >= 10 ? 10 : 0),
+      flags: { genpuReady: !!genpuReady, genpu: !!genpu }, rec: {}
+    };
+  }
+  function clearedState(s) {
+    return Object.assign({}, unlockAll(s), {
+      coins: Math.max(s.coins || 0, 9999),
+      bossCleared: [1, 2, 3, 4, 5, 6],
+      rescued: PRINCESSES.slice(), finalStage: 2,
+      bench: Object.assign({}, s.bench || {}, { met: true, finalFormSeen: true })
+    });
+  }
+  function goUraRank(rank) {
+    takeSnapshot();
+    setTestMeta(uraOverride(rank - 1, false, false));
+    update(clearedState);
+    go({ name: "challenge", grade: 1, song: 1, training: true, trainingCategory: "ura", trainingLevel: 3 + rank });
+  }
+  function goCleared(screen, override) {
+    takeSnapshot();
+    setTestMeta(override);
+    update(clearedState);
+    go(screen);
+  }
+  function openBenchTest(mode, arg, override) {
+    takeSnapshot();
+    setTestMeta(override);
+    update(clearedState);
+    closePanel();
+    setTimeout(function () {
+      var ov = window.__otoBenchOverlay;
+      if (!ov) return;
+      if (mode === "dig" && ov.dig) ov.dig();
+      else if (mode === "benchMenu" && ov.benchMenu) ov.benchMenu();
+      else if (mode === "episodes" && ov.episodes) ov.episodes();
+      else if (mode === "episode" && ov.episode) ov.episode(arg);
+      else if (mode === "teaTalk" && ov.teaTalk) ov.teaTalk();
+      else if (mode === "roofGame" && ov.roofGame) ov.roofGame(arg);
+      else ov.open(mode === "rooftop" ? "rooftop" : undefined);
     }, 30);
   }
 
@@ -305,6 +363,30 @@
     });
     btn(g4, "🔔 りおんのベルあそび（ほけんしつ）", function () { go({ name: "bells" }); });
 
+    var gUra = section(box, "🌙 二周目（うらモード）・穴掘り・クリアごの機能");
+    box.insertBefore(el("p", "クリアごに開くもの全部へ直接飛べるよ。記録（うらランク・原譜・きんいろメダル）はテスト用の仮状態で、本物のセーブ・記録は書き換えない。戻すときは上の「適用まえのじょうたいにもどす」か、下の解除ボタンを押してね。"), gUra);
+    btn(gUra, "🌙 うらモード入口（たいいくかん→「うらモード」をタップでランク一覧・きんいろメダル）", function () { goCleared({ name: "facility", id: "gym" }, uraOverride(10, true, false)); }, "main");
+    for (var ur = 1; ur <= 10; ur++) (function (rank) {
+      btn(gUra, "🌙 うらモード ランク" + rank + " ちょくせつ戦闘" + (rank === 10 ? "（クリアで穴掘りが開く演出）" : ""), function () { goUraRank(rank); });
+    })(ur);
+    btn(gUra, "🌳 穴掘り（木の下で掘るシーン→原譜→うらばなし4話目）", function () { openBenchTest("dig", null, uraOverride(10, true, false)); }, "main");
+    btn(gUra, "🌳 ベンチメニュー（「木のしたをほる」ボタン表示状態）", function () { openBenchTest("benchMenu", null, uraOverride(10, true, false)); }, "main");
+    btn(gUra, "📖 むかしばなし一覧（うらばなし4話ぜんぶ開いた状態）", function () { openBenchTest("episodes", null, uraOverride(10, true, true)); }, "main");
+    btn(gUra, "📖 うらばなし1「ひとりぼっちのバッハくん」", function () { openBenchTest("episode", "ura-1", uraOverride(10, true, true)); });
+    btn(gUra, "📖 うらばなし2「ひとりじめしたいこえ」", function () { openBenchTest("episode", "ura-2", uraOverride(10, true, true)); });
+    btn(gUra, "📖 うらばなし3「とおるくんのひみつのがくふ」", function () { openBenchTest("episode", "ura-3", uraOverride(10, true, true)); });
+    btn(gUra, "📖 うらばなし4「木のしたのはこ」（原譜発見あと）", function () { openBenchTest("episode", "ura-4", uraOverride(10, true, true)); });
+    btn(gUra, "🫖 おちゃかいのうらばなし（おくじょう）", function () { openBenchTest("teaTalk", null, uraOverride(10, true, true)); }, "main");
+    btn(gUra, "♛ おくじょうメニュー（プリンセス6人・おちゃかい表示）", function () { openBenchTest("rooftop", null, uraOverride(10, true, true)); }, "main");
+    btn(gUra, "🎯 屋上ゲーム：おんぷオブジェくずし", function () { openBenchTest("roofGame", "block", uraOverride(10, true, true)); });
+    btn(gUra, "🧩 屋上ゲーム：おんぷだっしゅつ", function () { openBenchTest("roofGame", "escape", uraOverride(10, true, true)); });
+    btn(gUra, "✨ 屋上ゲーム：おんぷあつめてけす", function () { openBenchTest("roofGame", "match", uraOverride(10, true, true)); });
+    btn(gUra, "👾 屋上ゲーム：モンスターシューティング", function () { openBenchTest("roofGame", "monster", uraOverride(10, true, true)); });
+    btn(gUra, "🏅 メダルずかん（きんいろメダル・うら記録・原譜の記録）", function () { goCleared({ name: "medals" }, uraOverride(10, true, true)); }, "main");
+    btn(gUra, "🎉 エンディング（2しゅうめ案内まで）", function () { goCleared({ name: "ending" }, uraOverride(0, false, false)); }, "main");
+    btn(gUra, "🏠 タイトル（主人公「★クリアずみ」表示）", function () { goCleared({ name: "title" }, uraOverride(10, true, true)); });
+    btn(gUra, "↩ うらテスト状態だけ解除（記録をもどす）", function () { clearTestMeta(); flash("うらテスト状態を解除したよ（本物の記録に戻った）"); }, "dark");
+
     var g5 = section(box, "ばしょ・イベント・その他がめん");
     btn(g5, "♛ おくじょう（おくじょう）", function () { openOverlayMode("rooftop"); }, "main");
     btn(g5, "🌸 こうていのベンチ（ばばとじじ）", function () { openOverlayMode("bench"); }, "main");
@@ -341,7 +423,7 @@
       fab.addEventListener("click", function () { if (!panel) buildPanel(); });
       document.body.appendChild(fab);
     } else if (!isBeta() && fab) {
-      fab.remove(); fab = null; closePanel();
+      fab.remove(); fab = null; closePanel(); clearTestMeta();
     }
   }
   setInterval(syncFab, 800);

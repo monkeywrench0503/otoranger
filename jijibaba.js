@@ -2160,6 +2160,48 @@
       openOverlay();
       finalFormManual = false;
       playFinalForm(getState());
+    },
+    /* テストモードのぜんがめんジャンプ専用：二周目（穴掘り・うらばなし・おちゃかい・屋上ゲーム）へ直接 */
+    dig: function () {
+      closeOverlay();
+      patchBench({ met: true, finalFormSeen: true });
+      openOverlay();
+      digGenpu();
+    },
+    benchMenu: function () {
+      closeOverlay();
+      patchBench({ met: true, finalFormSeen: true });
+      openOverlay();
+      showMenu();
+    },
+    episodes: function () {
+      closeOverlay();
+      patchBench({ met: true, finalFormSeen: true });
+      openOverlay();
+      showEpisodes();
+    },
+    episode: function (id) {
+      closeOverlay();
+      patchBench({ met: true, finalFormSeen: true });
+      openOverlay();
+      var eps = episodes(getState()), ep = null;
+      for (var i = 0; i < eps.length; i++) if (eps[i].id === id) ep = eps[i];
+      if (ep) playDialogue(ep.lines.slice(), "story", function () { showMenu(); });
+      else showEpisodes();
+    },
+    teaTalk: function () {
+      closeOverlay();
+      openOverlay("rooftop");
+      showTeaTalk();
+    },
+    roofGame: function (kind) {
+      closeOverlay();
+      openOverlay("rooftop");
+      if (kind === "block") roofBlockGame(1);
+      else if (kind === "escape") roofEscapeGame(1);
+      else if (kind === "match") roofMatchGame(1);
+      else if (kind === "monster") roofMonsterGame();
+      else showRooftop();
     }
   };
   var observer = new MutationObserver(function () {

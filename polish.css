@@ -136,3 +136,26 @@ header.sticky .wood-sign{border-width:3px!important;padding:.12rem .25rem!import
 .active\:bg-black\/50:active{background-color:rgba(0,0,0,0.5)}
 .active\:bg-black\/55:active{background-color:rgba(0,0,0,0.55)}
 }
+
+/* v30: よみやすさ（教室名・上部ボタン等の木製看板）
+   両サイドの明るい光るポッチを暗い鋲にし、白文字に濃い黒影を付けて
+   背景・光と重なっても読めるコントラストにする。雰囲気は木製看板のまま。 */
+.wood-sign{
+  color:#ffffff;
+  text-shadow:0 1px 0 #000,0 2px 3px rgba(0,0,0,.92),1px 0 2px rgba(0,0,0,.8),-1px 0 2px rgba(0,0,0,.8),0 0 6px rgba(0,0,0,.55);
+  background:
+    radial-gradient(circle at 11px 11px,#1f0d02 0 3px,#5b2c06 4px 5px,transparent 6px),
+    radial-gradient(circle at calc(100% - 11px) 11px,#1f0d02 0 3px,#5b2c06 4px 5px,transparent 6px),
+    radial-gradient(circle at 11px calc(100% - 11px),#1f0d02 0 3px,#5b2c06 4px 5px,transparent 6px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px),#1f0d02 0 3px,#5b2c06 4px 5px,transparent 6px),
+    repeating-linear-gradient(93deg,rgba(0,0,0,.08) 0 2px,transparent 2px 26px),
+    linear-gradient(#9a4a08,#7c3a06 55%,#5f2c04);
+}
+.oto-room-badge{
+  text-shadow:0 1px 0 #000,0 2px 3px rgba(0,0,0,.9),1px 0 2px rgba(0,0,0,.75),-1px 0 2px rgba(0,0,0,.75);
+  box-shadow:0 3px 8px rgba(0,0,0,.45);
+}
+.challenge-room-sign{
+  text-shadow:0 1px 0 #000,0 2px 3px rgba(0,0,0,.9),1px 0 2px rgba(0,0,0,.75),-1px 0 2px rgba(0,0,0,.75);
+}
+.challenge-room-sign-sub{color:#fef3c7}
