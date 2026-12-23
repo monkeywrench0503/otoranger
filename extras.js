@@ -206,21 +206,32 @@
   var M = load(KEY_M, { heroes: {}, rec: {} });
   if (!M.heroes) M.heroes = {};
   if (!M.rec) M.rec = {};
+  /* テストモード専用の上書き（メモリ内だけ。localStorage には一切書かない）。
+     testjump が二周目（うらモード・穴掘り）の確認用に立て、解除で元の記録に戻る。 */
+  var testOverride = null;
   var meta = {
+    setTestOverride: function (v) { testOverride = v || null; },
+    testOverride: function () { return testOverride; },
     heroClear: function (id) {
+      if (testOverride) return;
       if (!id || M.heroes[id]) return;
       M.heroes[id] = { n: 1, at: Date.now() };
       save(KEY_M, M);
     },
-    heroes: function () { return M.heroes; },
+    heroes: function () {
+      if (testOverride) return Object.assign({}, M.heroes, testOverride.heroes || {});
+      return M.heroes;
+    },
     /* ミニゲームの ベスト（0〜100てん）。あたらしい きろくなら true */
     facility: function (fid, gid, tier, score) {
+      if (testOverride) return false;
       var k = "f:" + fid + ":" + gid, o = M.rec[k], isNew = !o || score > o.best;
       if (isNew) { M.rec[k] = { best: score, tier: tier }; save(KEY_M, M); }
       return isNew && !!o;
     },
     /* ふよみチャレンジ：がくねんごとの ベストの せいかいりつと パーフェクトの かいすう */
     challenge: function (grade, R) {
+      if (testOverride) return false;
       if (!R || !R.total || R.total < 5) return false;
       var k = "c:" + grade, o = M.rec[k] || { pct: 0, perfect: 0, plays: 0 };
       var pct = Math.round(R.correct / R.total * 100), isNew = pct > o.pct;
@@ -232,24 +243,46 @@
     },
     /* おくじょうゲーム：mode は "max"（おおきいほど よい）。あたらしい きろくなら true */
     roof: function (key, value, extra) {
+      if (testOverride) return false;
       var k = "r:" + key, o = M.rec[k], isNew = !o || value > o.best;
       if (isNew) { M.rec[k] = { best: value, extra: extra || null }; save(KEY_M, M); }
       return isNew && !!o;
     },
     count: function (key) {
+      if (testOverride) return 0;
       var k = "n:" + key; M.rec[k] = (M.rec[k] || 0) + 1; save(KEY_M, M); return M.rec[k];
     },
-    get: function (k) { return M.rec[k]; },
+    get: function (k) {
+      if (testOverride) {
+        if (testOverride.rec && Object.prototype.hasOwnProperty.call(testOverride.rec, k)) return testOverride.rec[k];
+        var um = /^u:(\d+)$/.exec(k);
+        if (um) {
+          var rk = Number(um[1]);
+          return rk <= (testOverride.cleared || 0) ? { best: 10, cleared: true, perfect: true, plays: 1 } : null;
+        }
+      }
+      return M.rec[k];
+    },
     /* ひみつの はっけんなど（1かい みつけたら ずっと のこる） */
-    flag: function (k) { return !!M.rec["x:" + k]; },
-    setFlag: function (k) { if (!M.rec["x:" + k]) { M.rec["x:" + k] = 1; save(KEY_M, M); } },
+    flag: function (k) {
+      if (testOverride && testOverride.flags && Object.prototype.hasOwnProperty.call(testOverride.flags, k)) return !!testOverride.flags[k];
+      return !!M.rec["x:" + k];
+    },
+    setFlag: function (k) {
+      if (testOverride) { if (!testOverride.flags) testOverride.flags = {}; testOverride.flags[k] = 1; return; }
+      if (!M.rec["x:" + k]) { M.rec["x:" + k] = 1; save(KEY_M, M); }
+    },
     /* うらモード（ランク1〜5）：10もん中 8もん いじょうで クリア。10もん ぜんぶで パーフェクト */
     ura: function (rank, correct, total) {
-      var k = "u:" + rank, o = M.rec[k] || { best: 0, cleared: false, perfect: false, plays: 0 };
+      var k = "u:" + rank;
+      var o = testOverride
+        ? { best: rank <= (testOverride.cleared || 0) ? 10 : 0, cleared: rank <= (testOverride.cleared || 0), perfect: false, plays: 0 }
+        : (M.rec[k] || { best: 0, cleared: false, perfect: false, plays: 0 });
       var passed = correct >= 8, perf = correct >= total && total >= 10, firstClear = passed && !o.cleared, firstPerfect = perf && !o.perfect;
       o.plays += 1; if (correct > o.best) o.best = correct;
       if (passed) o.cleared = true; if (perf) o.perfect = true;
-      M.rec[k] = o; save(KEY_M, M);
+      if (testOverride) { if (passed) testOverride.cleared = Math.max(testOverride.cleared || 0, rank); }
+      else { M.rec[k] = o; save(KEY_M, M); }
       var lines = [];
       if (!passed) lines.push("ランク" + rank + "は 8もん いじょう せいかいで クリア！ もういちど ちょうせんしよう");
       if (firstClear) lines.push("🌙 ランク" + rank + " はじめての クリア！ きんいろメダル +1");
@@ -264,18 +297,26 @@
         lines.push(hint);
       }
       if (firstClear && rank === 10) {
-        M.rec["x:genpuReady"] = 1; save(KEY_M, M);
+        if (testOverride) { if (!testOverride.flags) testOverride.flags = {}; testOverride.flags.genpuReady = 1; }
+        else { M.rec["x:genpuReady"] = 1; save(KEY_M, M); }
         lines.push("🌟 ランク10 クリア！ みんなの こえが ぜんぶ そろった！");
         lines.push("グラウンドの 木の したが、まぶしく ひかっている…！ ベンチの じじばばに はなしかけて、ほってみよう！");
       }
       return { passed: passed, lines: lines, firstClear: firstClear, firstPerfect: firstPerfect };
     },
     /* うらモードに はいれるか／どこまで クリアしたか（0〜5） */
-    uraOpen: function () { return Object.keys(M.heroes).length > 0; },
-    uraRank: function (r) { return M.rec["u:" + r] || null; },
-    uraCleared: function () { var n = 0; for (var i = 1; i <= 10; i++) { var o = M.rec["u:" + i]; if (o && o.cleared) n = i; else break; } return n; },
+    uraOpen: function () { return !!testOverride || Object.keys(M.heroes).length > 0; },
+    uraRank: function (r) {
+      if (testOverride) return r <= (testOverride.cleared || 0) ? { best: 10, cleared: true, perfect: true, plays: 1 } : null;
+      return M.rec["u:" + r] || null;
+    },
+    uraCleared: function () {
+      if (testOverride) return testOverride.cleared || 0;
+      var n = 0; for (var i = 1; i <= 10; i++) { var o = M.rec["u:" + i]; if (o && o.cleared) n = i; else break; } return n;
+    },
     /* きんいろメダルの ごうけい：クリアした しゅじんこう ＋ ミニゲーム 100てん ＋ うらモード（クリア・パーフェクト） */
     gold: function () {
+      if (testOverride && testOverride.gold != null) return testOverride.gold;
       var g = Object.keys(M.heroes).length, k, o;
       for (k in M.rec) {
         o = M.rec[k];
