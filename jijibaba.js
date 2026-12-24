@@ -649,7 +649,7 @@
     menu.appendChild(menuButton("🍙 おやつをもらう", "みんなのHPが +15 かいふくするよ", "#ea580c", giveSnack));
     menu.appendChild(menuButton("🌸 むかしばなしをきく", unread ? "あたらしいはなしが " + unread + "つ あるよ！" : "バッハこうちょうと おかあさんのはなし", "#7c3aed", showEpisodes));
     if (uraOpen(s) && !ura4Found() && genpuReady()) {
-      menu.appendChild(menuButton(hasGenpuKey() ? "🗝 ほりだした はこを あける" : genpuLocked() ? "🧰 ほりだした はこ" : "🌳 グラウンドの 木の したを ほる", hasGenpuKey() ? "ひみつの かぎを つかおう！" : genpuLocked() ? "カギが かかっている…ばいてんを のぞいてみよう" : "とおるくんが うめた はこが ありそう…", "#15803d", digGenpu));
+      menu.appendChild(menuButton(hasGenpuKey() ? "🗝 ほりだした はこを あける" : genpuLocked() ? "🧰 ほりだした はこ" : genpuMissing().length ? "🔍 うめた 場しょを かんがえる" : "🌳 グラウンドの 木の したを ほる", hasGenpuKey() ? "ひみつの かぎを つかおう！" : genpuLocked() ? "カギが かかっている…ばいてんを のぞいてみよう" : genpuMissing().length ? "たからばこ " + (s.chests || []).length + "/" + CHESTS.length + "・こうちょうの たから " + giftCount() + "/3" : "とおるくんが うめた はこが ありそう…", "#15803d", digGenpu));
     }
     menu.appendChild(menuButton("🗺 たからさがしのヒント", "たからもの " + chestCount + "/" + CHESTS.length + "・おもいでヒント", "#0284c7", giveHint));
     actionEl.appendChild(menu);
@@ -841,9 +841,32 @@
   function genpuLocked() {
     try { return !!window.__otoExtra.meta.flag("genpuLocked"); } catch (e) { return false; }
   }
+  function giftCount() {
+    var n = 0;
+    try { ["gift1", "gift2", "gift3"].forEach(function (k) { if (window.__otoExtra.meta.flag(k)) n++; }); } catch (e) {}
+    return n;
+  }
+  function genpuMissing() {
+    var st = getState(), chests = (st.chests || []).length, out = [];
+    if (chests < CHESTS.length) out.push(["ばば", "1年生からの たからばこが、まだ " + (CHESTS.length - chests) + "こ 見つかって いないわ。「たからさがしの ヒント」を きいてみて。"]);
+    var where = { gift1: "ランク2を クリアして、おんがくじゅんびしつ", gift2: "ランク6を クリアして、ちかそうこ", gift3: "ランク8を クリアして、としょしつ" };
+    ["gift1", "gift2", "gift3"].forEach(function (k, i) {
+      var has = false; try { has = !!window.__otoExtra.meta.flag(k); } catch (e) {}
+      if (!has) out.push(["じじ", "こうちょうの たから" + "①②③".charAt(i) + "が まだじゃ。" + where[k] + "を しらべて みるんじゃ。"]);
+    });
+    return out;
+  }
   function digGenpu() {
     if (!hasGenpuKey()) {
       var found = genpuLocked();
+      if (!found) {
+        var miss = genpuMissing();
+        if (miss.length) {
+          actionEl.innerHTML = "";
+          playDialogue([["じじ", "グラウンドの どこかに、とおるくんが なにか うめた らしいんじゃが…まだ 場しょが わからん。"]].concat(miss), "story", function () { showMenu(); });
+          return;
+        }
+      }
       try { window.__otoExtra.meta.setFlag("genpuLocked"); } catch (e) {}
       actionEl.innerHTML = "";
       var talk = function () {
@@ -852,7 +875,13 @@
           ["じじ", "ばいてんの ゆうすけおじさんなら、めずらしい カギを あつかっているかもしれん。のぞいてみな。"]
         ], "story", function () { showMenu(); });
       };
-      if (found) talk(); else genpuCinema("find", talk);
+      actionEl.innerHTML = "";
+      if (found) talk();
+      else storySlides([
+        { img: "assets/ending0-treasures.webp", text: "10この たからものと、こうちょうの たからを ならべて みた。これは ぜんぶ、どこかを さしている…。" },
+        { img: "assets/ending0-oldphoto.webp", text: "タイムカプセルの むかしの しゃしん。わかい バッハ先生と 子どもたちが、大きな 木の 下で わらって いる。" },
+        { img: "assets/ending0-jijibaba.webp", text: "ばば「この 木…グラウンドの 木だわ！ とおるくんは、ここに うめたのね！」" }
+      ], function () { genpuCinema("find", talk); });
       return;
     }
     var eps = episodes(getState()), ep = null;
@@ -870,44 +899,137 @@
     });
   }
   /* ---------- エピソード0「はじまりの がくふ」の エンディング ---------- */
-  function epilogue(done) {
+  /* スライド（え＋ぶん）。s.build が あれば そのばめんで そうさして から つぎへ */
+  function storySlides(slides, done) {
     ensureAudio();
-    var slides = [
-      ["genpu-score-v26.webp", "まっしろだった さいごの 1ぎょうが、みんなの こえで うまった。"],
-      ["jijibaba-final-5f83ea93.webp", "じじと ばば「この うたは、もう だれか ひとりの ものじゃ ないね。」"],
-      ["rooftop-tea6-v22.webp", "おくじょうの プリンセスたちも、いっしょに うたいだした。"],
-      ["ending-finale2-v17.webp", "じゆうに うたって、わらって。とおるくんが ねがった がくえんが かえってきた。"],
-      ["ending-finale4-v30.webp", "はじまりの がくふの つづきは、これからも みんなで かいていく。"]
-    ];
     var root = el("div", "oto-epi"), i = 0, alive = true;
-    root.style.cssText = "position:absolute;inset:0;z-index:99995;background:#14091f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;color:#fff;overflow-y:auto";
+    root.style.cssText = "position:absolute;inset:0;z-index:99995;background:#14091f;overflow-y:auto;text-align:center;color:#fff";
     overlay.appendChild(root);
+    var wrap = el("div"); wrap.style.cssText = "min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;box-sizing:border-box";
+    root.appendChild(wrap);
     function finish() { if (!alive) return; alive = false; if (root.parentNode) root.parentNode.removeChild(root); done(); }
-    function boxStyle(n) { n.style.cssText = "background:#fff;color:#1f2937;border:3px solid #fbbf24;border-radius:18px;padding:12px 14px;font-weight:900;line-height:1.7;max-width:420px;width:100%"; }
-    function chord(k) { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [57, 60, 64], [65, 69, 72], [60, 64, 67, 72]][k % 6].forEach(function (m, n) { playNote(m, n * 0.16, 1.6); }); }
+    function boxStyle(n) { n.style.cssText = "background:#fff;color:#1f2937;border:3px solid #fbbf24;border-radius:18px;padding:12px 14px;font-weight:900;line-height:1.7;max-width:420px;width:100%;box-sizing:border-box"; }
     function show() {
-      root.innerHTML = "";
-      var img = el("img"); img.src = imgSrc(slides[i][0]); img.alt = "";
-      img.style.cssText = "max-width:100%;max-height:62%;object-fit:contain;border-radius:14px";
-      var cap = el("div"); boxStyle(cap); cap.appendChild(document.createTextNode(slides[i][1]));
-      var next = gameButton("つぎへ ▶", "#7c3aed", function () { i++; if (i < slides.length) show(); else endCard(); });
-      root.appendChild(img); root.appendChild(cap); root.appendChild(next);
-      chord(i);
-    }
-    function endCard() {
-      root.innerHTML = "";
-      try { window.__otoExtra.meta.setFlag("epilogue"); } catch (e) {}
-      var gold = 0; try { gold = window.__otoExtra.meta.gold(); } catch (e) {}
-      var t = el("p", "", "おしまい"); t.style.cssText = "font-size:2.6rem;font-weight:900;color:#fde047;margin:0;text-shadow:0 0 20px #f59e0b";
-      var sub = el("p", "", "エピソード0「はじまりの がくふ」"); sub.style.cssText = "font-weight:900;margin:0";
-      var card = el("div"); boxStyle(card);
-      ["🏅 しょうごう「はじまりの うたまもり」", "きんいろメダル " + gold + "まい", "ここまで あそんでくれて、ありがとう！", "きょうしつ・たいいくかん・ちかそうこ・おくじょうは、これからも なんかいでも あそべるよ。"].forEach(function (x) { card.appendChild(el("div", "", x)); });
-      root.appendChild(t); root.appendChild(sub); root.appendChild(card);
-      root.appendChild(gameButton("がくえんに もどる", "#059669", finish));
-      [60, 64, 67, 72, 76, 79, 84].forEach(function (m, k) { playNote(m, k * 0.14, 1.8); });
+      var s = slides[i];
+      wrap.innerHTML = ""; root.scrollTop = 0;
+      var img = null;
+      if (s.img) {
+        img = document.createElement("img"); img.alt = ""; img.src = s.img;
+        img.style.cssText = "width:auto;max-width:100%;max-height:" + (s.build && !s.big ? "34vh" : "56vh") + ";border-radius:16px;object-fit:contain";
+        img.onerror = function () { if (s.optional) { slides.splice(i, 1); show(); } else if (img.parentNode) img.parentNode.removeChild(img); };
+        wrap.appendChild(img);
+      }
+      var text = el("div", "", s.text || ""); boxStyle(text); wrap.appendChild(text);
+      var next = menuButton(i < slides.length - 1 ? "つぎへ ▶" : (s.last || "つぎへ ▶"), "", "#7c3aed", function () {
+        i++; if (i >= slides.length) finish(); else show();
+      });
+      next.className = "wide-btn";
+      if (s.build) { next.style.display = "none"; s.build(wrap, text, function () { next.style.display = ""; wrap.appendChild(next); }); }
+      wrap.appendChild(next);
     }
     show();
   }
+  function saveButton(url, name) {
+    var b = menuButton("📷 この しゃしんを ほぞんする", "", "#16a34a", function () {
+      var im = new Image();
+      im.onload = function () {
+        var c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        c.getContext("2d").drawImage(im, 0, 0);
+        c.toBlob(function (blob) {
+          if (!blob) return;
+          try {
+            var file = new File([blob], name, { type: "image/jpeg" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () {}); return; }
+          } catch (e) {}
+          var u = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = u; a.download = name; document.body.appendChild(a); a.click();
+          setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 2000);
+        }, "image/jpeg", 0.92);
+      };
+      im.src = url;
+    });
+    b.className = "wide-btn";
+    return b;
+  }
+  /* こうちょうに たからを わたす */
+  function buildGifts(wrap, text, ok) {
+    var gifts = [
+      ["🎼 ハミングの オルゴールを わたす", "こうちょう「この うたは…子どもの ころ、ひとりで うたって いた…。」", [64, 67, 69, 67, 64]],
+      ["💮 はなまるの がくふを わたす", "こうちょう「いい うただね、と…はじめて ほめて もらった 日の がくふだ。」", [60, 64, 67, 72]],
+      ["💌 そつぎょうせいの 手がみを わたす", "こうちょう「みんな、いまも うたって くれて いるのか。…こえは、きえて いなかったんだな。」", [65, 69, 72, 76]]
+    ], n = 0;
+    var b = menuButton(gifts[0][0], "", "#d97706", function () {
+      var g = gifts[n];
+      text.textContent = g[1];
+      g[2].forEach(function (m, k) { playNote(m, k * 0.28, 0.7); });
+      n++;
+      if (n >= gifts.length) { b.style.display = "none"; ok(); return; }
+      b.innerHTML = ""; b.appendChild(document.createTextNode(gifts[n][0]));
+    });
+    b.className = "wide-btn";
+    wrap.appendChild(b);
+  }
+  /* さいごの 1ぎょう：じぶんで 読んで ひく。まちがえたら はじめから（てきとうに おしても とおらない） */
+  function buildLastLine(wrap, text, ok) {
+    var df = (getState().settings || {}).difficulty;
+    var seq = df === "easy" ? [2, 4, 1, 0] : df === "hard" ? [2, 4, 5, 4, 3, 2, 1, 0] : [2, 4, 3, 2, 1, 0];
+    var names = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"], midi = [60, 62, 64, 65, 67, 69, 71];
+    var view = el("div"), msg = el("div", "", "左から じゅんに、おんぷを 読んで おしてね。"), pad = el("div"), pos = 0, miss = 0, over = false;
+    view.style.cssText = "width:100%;max-width:420px";
+    msg.style.cssText = "font-weight:900;color:#fde68a;line-height:1.6";
+    pad.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;width:100%;max-width:420px";
+    function draw() { view.innerHTML = maneStaff(seq, false, false, pos); }
+    names.forEach(function (nm, d) {
+      var b = menuButton(nm, "", "#7c3aed", function () {
+        if (over) return;
+        playNote(midi[d], 0, 0.5);
+        if (d === seq[pos]) {
+          pos++; draw();
+          if (pos >= seq.length) {
+            over = true; pad.style.display = "none"; msg.textContent = "ひけた！ さいごの 1ぎょうが うまった！";
+            seq.forEach(function (x, k) { playNote(midi[x], 0.6 + k * 0.4, 0.8); });
+            ok();
+          } else msg.textContent = "いいね！ つぎの おとは？";
+          return;
+        }
+        pos = 0; miss++; draw();
+        msg.textContent = "ちがったよ。はじめから もう いちど！" + (miss >= 3 ? " ヒント：五せんの 下に はみ出た せんの おんぷが「ド」だよ。" : "");
+      });
+      b.setAttribute("data-note", String(d));
+      pad.appendChild(b);
+    });
+    draw();
+    [view, msg, pad].forEach(function (n) { wrap.appendChild(n); });
+  }
+  function epilogue(done) {
+    var gold = 0;
+    try { gold = window.__otoExtra.meta.gold(); } catch (e) {}
+    var A = "assets/ending0-";
+    storySlides([
+      { img: A + "sounds.webp", big: true, text: "10この たからものが、ひとつずつ 音に なって、がくふの まわりを まわりだした。",
+        build: function (w, t, ok) { [60, 62, 64, 65, 67, 69, 71, 72, 74, 76].forEach(function (m, k) { playNote(m, k * 0.3, 0.9); }); ok(); } },
+      { img: A + "gifts.webp", text: "でも、ひくい こえが ひとつ 足りない。こうちょうに、3つの たからを とどけよう。", build: buildGifts },
+      { img: A + "bachsing.webp", text: "こうちょうが 目を とじて、うたいだした。ずっと 出なかった こえが、もどって きた。" },
+      { text: "さいごの 1ぎょうは、きみが ひいて うめよう。", build: buildLastLine },
+      { img: A + "rooftop.webp", text: "おくじょうの プリンセスたちの うたも、かさなった。" },
+      { img: A + "jijibaba.webp", text: "じじ「ひとりの うたじゃ ない。みんなの うたに なったんじゃな。」" },
+      { img: A + "everyone.webp", big: true, text: "むかしの しゃしんと おなじ ように、大きな 木の 下で、みんなで もう一ど！",
+        build: function (w, t, ok) { w.appendChild(saveButton(A + "everyone.webp", "otoranger-minna.jpg")); ok(); } },
+      { img: A + "group3.webp", big: true, optional: true, text: "はい、チーズ！",
+        build: function (w, t, ok) { w.appendChild(saveButton(A + "group3.webp", "otoranger-minna2.jpg")); ok(); } },
+      { text: "", last: "がくえんに もどる", build: function (w, t, ok) {
+        t.style.display = "none";
+        var h = el("div", "", "おしまい"); h.style.cssText = "font-size:2rem;font-weight:900;color:#fde047;text-shadow:0 0 18px #f59e0b";
+        var sub = el("div", "", "エピソード0「はじまりの がくふ」"); sub.style.cssText = "font-weight:900";
+        var box = el("div"); box.style.cssText = "background:#fff;color:#1f2937;border:3px solid #fbbf24;border-radius:18px;padding:12px 14px;font-weight:900;line-height:1.8;max-width:420px;width:100%;box-sizing:border-box";
+        ["🏅 しょうごう「はじまりの うたまもり」", "きんいろメダル " + gold + "まい", "ここまで あそんで くれて、ありがとう！", "きょうしつ・たいいくかん・ちかそうこ・おくじょうは、これからも なんかいでも あそべるよ。"].forEach(function (x) { box.appendChild(el("div", "", x)); });
+        [h, sub, box].forEach(function (n) { w.appendChild(n); });
+        try { window.__otoExtra.meta.setFlag("epilogue"); } catch (e) {}
+        ok();
+      } }
+    ], done);
+  }
+
   /* ---------- 木の下の げんぷ：この ものがたりの しゅうたいせい（だいえんしゅつ） ---------- */
   function genpuCinema(mode, done) {
     ensureAudio();
@@ -1029,7 +1151,10 @@
     function boxScene() {
       crew.style.display = "none"; hush(); doFlash(); shake(); rays.classList.add("on");
       [55, 59, 62, 67, 71, 74, 79].forEach(function (m, k) { playNote(m, k * 0.11, 1.4); });
-      stage.innerHTML = ""; stage.appendChild(el("div", "box", "📦")); sparkles(10);
+      stage.innerHTML = "";
+      if (mode === "open") { var bo = document.createElement("img"); bo.src = "assets/ending0-boxopen.webp"; bo.alt = "あいた はこから ひかりが あふれている"; bo.style.cssText = "max-width:92%;max-height:68%;border-radius:16px;box-shadow:0 0 30px #fde047"; bo.onerror = function () { stage.innerHTML = ""; stage.appendChild(el("div", "box", "📦")); }; stage.appendChild(bo); }
+      else stage.appendChild(el("div", "box", "📦"));
+      sparkles(10);
       T(function () {
         if (mode === "find") { say("ふるい はこが でてきた！ …でも、しっかり カギが かかっている。", finish); return; }
         say("ひみつの かぎを さしこむと… カチャッ！ はこから まぶしい ひかりが あふれだした…！", function () {
@@ -1104,11 +1229,8 @@
           ["じじ", "ピアノの ほしじるしは、この あきの ばしょを わすれない ための しるしだったんだな。"],
           ["キタプリンセス", "わたし、ずっと『わすれた』と おもっていたの。でも ちがったのね。もともと、だれも かいていない ところだったんだわ。"],
           ["キタプリンセス", "あのとき みんなで うたって うまれた『らーらーらー』は、おもいだしたんじゃなくて、わたしたちが はじめて つくった うただったのよ。"],
-          ["じじ", "そのとおり。だから がくふの うえは、まだ まっしろのままなんだ。"],          ["ばば", "この あいている 1ぎょうを うめられるのは、せんせいじゃなくて、みんなの こえだけ。"],
-          ["じじ", "さあ、みんなで あつめた こえを、ここに かさねよう。"],
-          ["ばば", "…あっ、さいごの 1ぎょうが、ひかって うまっていく…！"],
-          ["バッハこうちょう", "…ありがとう。わたしは、みんなの こえを ひとりじめ しなくても よかったんだな。"],
-          ["ばば", "あの日 うまれた うたが、ようやく がくふに かきこまれたのね。"]
+          ["じじ", "この 1ぎょうを うめられるのは、みんなの こえだけじゃ。…だが、こえが ひとつ 足りん。"],
+          ["ばば", "バッハ先生は、あれから うたえなくなって しまったの。こうちょうの たからを、とどけに いきましょう。"]
         ] }
     ];
   }

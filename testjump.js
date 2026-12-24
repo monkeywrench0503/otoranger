@@ -237,7 +237,7 @@
   /* エピソード0：じゅんばんに かくにん。記録は仮（本物は書き換えない） */
   function epOverride(cleared, f) {
     var o = uraOverride(cleared, false, false);
-    ["genpuReady", "genpuLocked", "genpuKey", "genpu", "epilogue"].forEach(function (k) { o.flags[k] = !!(f && f[k]); });
+    ["genpuReady", "genpuLocked", "genpuKey", "genpu", "epilogue", "gift1", "gift2", "gift3"].forEach(function (k) { o.flags[k] = !!(f && f[k]); });
     return o;
   }
   function epState(extra) {
@@ -245,7 +245,8 @@
       var n = clearedState(s), x = extra || {};
       return Object.assign({}, n, {
         coins: x.coins != null ? x.coins : n.coins,
-        flags: Object.assign({}, n.flags || {}, { betaInfinite: false, genpuKeyPrice: x.price || 0 })
+        chests: x.noChests ? [] : ["chest-1", "chest-2", "chest-3", "chest-4", "chest-5", "chest-6", "chest-7", "chest-8", "chest-9", "chest-10"],
+        flags: Object.assign({}, n.flags || {}, { betaInfinite: false })
       });
     };
   }
@@ -297,7 +298,8 @@
     btn(sw, "☀ うらモード OFF でテスト（クリアまえ・ぜんかいほう）", function () { switchUra(false); }, "main");
     btn(sw, "🌙 うらモード ON でテスト（クリアご・ちかそうこ あき）", function () { switchUra(true); }, "main");
     var g = section(box, "🌙 エピソード0（クリアごの おはなし）：うえから じゅんに かくにん");
-    var ready = { genpuReady: 1 }, locked = { genpuReady: 1, genpuLocked: 1 }, key = { genpuReady: 1, genpuLocked: 1, genpuKey: 1 };
+    var G = function (o) { o.gift1 = o.gift2 = o.gift3 = 1; return o; };
+    var ready = G({ genpuReady: 1 }), locked = G({ genpuReady: 1, genpuLocked: 1 }), key = G({ genpuReady: 1, genpuLocked: 1, genpuKey: 1 });
     var price = 1200;
     btn(g, "⓪ 1しゅうめの マップ（ちかそうこ なし・かぎ なし）", firstPlayMap);
     btn(g, "① クリア ちょくごの エンディング", function () { epGo(0, {}, null, { name: "ending" }); });
@@ -306,13 +308,17 @@
     btn(g, "④ ちかそうこ（ランク5クリアごに ひらく）", function () { epGo(5, {}, null, { name: "facility", id: "cellar" }); }, "main");
     btn(g, "④ ぬけた がくふ", function () { epGo(5, {}, null, { name: "minigame", id: "cellar", tier: "bronze", variant: "a" }); });
     btn(g, "④ ききくらべ がくふ", function () { epGo(5, {}, null, { name: "minigame", id: "cellar", tier: "bronze", variant: "b" }); });
+    btn(g, "④ たから①（ランク2ご・じゅんびしつ）", function () { epGo(2, {}, null, { name: "facility", id: "prep" }); }, "main");
+    btn(g, "④ たから②（ランク6ご・ちかそうこ）", function () { epGo(6, {}, null, { name: "facility", id: "cellar" }); }, "main");
+    btn(g, "④ たから③（ランク8ご・としょしつ）", function () { epGo(8, {}, null, { name: "facility", id: "library" }); }, "main");
+    btn(g, "⑤ そろって いない ときの ベンチ", function () { epGo(10, { genpuReady: 1 }, { noChests: 1 }, "benchMenu"); });
     btn(g, "⑤ ランク10 せんとう（クリアで はこが ひかる）", function () { goUraRank(10); });
-    btn(g, "⑥ 木の下を ほる（かぎ なし → はこに カギ）", function () { epGo(10, ready, { coins: 1050 }, "dig"); }, "main");
+    btn(g, "⑥ 思い出し → 木の下を ほる（かぎ なし）", function () { epGo(10, ready, { coins: 1050 }, "dig"); }, "main");
     btn(g, "⑦ ばいてん：コインが すこし たりない", function () { epGo(10, locked, { coins: price - 150, price: price }, { name: "shop" }); }, "main");
     btn(g, "⑦ たいいくかんで かせぐ（コインが たりない じょうたい）", function () { epGo(10, locked, { coins: price - 150, price: price }, { name: "facility", id: "gym" }); });
     btn(g, "⑧ ばいてん：かぎが かえる", function () { epGo(10, locked, { coins: price + 20, price: price }, { name: "shop" }); }, "main");
     btn(g, "⑨ かぎで はこを あける → エンディング", function () { epGo(10, key, { coins: 20 }, "dig"); }, "main");
-    btn(g, "⑩ エンディング「はじまりの がくふ」だけ みる", function () { epGo(10, { genpuReady: 1, genpu: 1 }, null, "epilogue"); }, "main");
+    btn(g, "⑩ エンディング「はじまりの がくふ」だけ みる", function () { epGo(10, G({ genpuReady: 1, genpu: 1 }), null, "epilogue"); }, "main");
     btn(g, "⑪ おくじょう ものまね（ランク3から）", function () { openBenchTest("roofGame", "mane", uraOverride(3, false, false)); });
     btn(g, "↩ テスト状態を やめて もとに もどす", function () { restore(); }, "dark");
   }
