@@ -229,6 +229,7 @@
       if (isNew) { M.rec[k] = { best: score, tier: tier }; save(KEY_M, M); }
       return isNew && !!o;
     },
+    facilityBest: function (fid, gid) { return M.rec["f:" + fid + ":" + gid] || null; },
     /* ふよみチャレンジ：がくねんごとの ベストの せいかいりつと パーフェクトの かいすう */
     challenge: function (grade, R) {
       if (testOverride) return false;
@@ -273,18 +274,18 @@
       if (!M.rec["x:" + k]) { M.rec["x:" + k] = 1; save(KEY_M, M); }
     },
     /* うらモード（ランク1〜5）：10もん中 8もん いじょうで クリア。10もん ぜんぶで パーフェクト */
-    ura: function (rank, correct, total) {
+    ura: function (rank, correct, total, cleared, reached) {
       var k = "u:" + rank;
       var o = testOverride
         ? { best: rank <= (testOverride.cleared || 0) ? 10 : 0, cleared: rank <= (testOverride.cleared || 0), perfect: false, plays: 0 }
         : (M.rec[k] || { best: 0, cleared: false, perfect: false, plays: 0 });
-      var passed = correct >= 8, perf = correct >= total && total >= 10, firstClear = passed && !o.cleared, firstPerfect = perf && !o.perfect;
-      o.plays += 1; if (correct > o.best) o.best = correct;
+      var passed = (cleared === undefined || cleared === null) ? correct >= 8 : !!cleared, perf = passed && correct >= total && total >= 10, firstClear = passed && !o.cleared, firstPerfect = perf && !o.perfect;
+      o.plays += 1; if (correct > o.best) o.best = correct; var rc = passed ? total : (reached || correct); if (rc > (o.reach || 0)) o.reach = rc;
       if (passed) o.cleared = true; if (perf) o.perfect = true;
       if (testOverride) { if (passed) testOverride.cleared = Math.max(testOverride.cleared || 0, rank); }
       else { M.rec[k] = o; save(KEY_M, M); }
       var lines = [];
-      if (!passed) lines.push("ランク" + rank + "は 8もん いじょう せいかいで クリア！ もういちど ちょうせんしよう");
+      if (!passed) lines.push("ハートが なくなる まえに さいごまで いこう！ ベストは " + (o.reach || 0) + "もんめ。もういちど ちょうせんしよう");
       if (firstClear) lines.push("🌙 ランク" + rank + " はじめての クリア！ きんいろメダル +1");
       else if (passed) lines.push("🌙 ランク" + rank + " クリア！（ベスト " + o.best + "もん）");
       if (firstPerfect) lines.push("✨ パーフェクト！ きんいろメダル +1");
