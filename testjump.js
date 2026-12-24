@@ -192,7 +192,7 @@
     return {
       cleared: cleared, heroes: heroes,
       gold: 1 + cleared + (cleared >= 10 ? 10 : 0),
-      flags: { genpuReady: !!genpuReady, genpu: !!genpu }, rec: {}
+      flags: { genpuReady: !!genpuReady, genpu: !!genpu, genpuLocked: !!genpu, genpuKey: !!genpu, epilogue: !!genpu }, rec: {}
     };
   }
   function clearedState(s) {
@@ -231,6 +231,69 @@
       else if (mode === "roofGame" && ov.roofGame) ov.roofGame(arg);
       else ov.open(mode === "rooftop" ? "rooftop" : undefined);
     }, 30);
+  }
+
+  /* エピソード0：じゅんばんに かくにん。記録は仮（本物は書き換えない） */
+  function epOverride(cleared, f) {
+    var o = uraOverride(cleared, false, false);
+    ["genpuReady", "genpuLocked", "genpuKey", "genpu", "epilogue"].forEach(function (k) { o.flags[k] = !!(f && f[k]); });
+    return o;
+  }
+  function epState(extra) {
+    return function (s) {
+      var n = clearedState(s), x = extra || {};
+      return Object.assign({}, n, {
+        coins: x.coins != null ? x.coins : n.coins,
+        flags: Object.assign({}, n.flags || {}, { betaInfinite: false, genpuKeyPrice: x.price || 0 })
+      });
+    };
+  }
+  function epGo(cleared, f, extra, action) {
+    takeSnapshot();
+    setTestMeta(epOverride(cleared, f));
+    update(epState(extra));
+    closePanel();
+    if (window.__otoBenchOverlay) window.__otoBenchOverlay.close();
+    setTimeout(function () {
+      var b = bench(), ov = window.__otoBenchOverlay;
+      if (typeof action === "string") { if (ov && ov[action]) ov[action](); }
+      else if (b && b.go) b.go(action);
+    }, 40);
+  }
+  function firstPlayMap() {
+    takeSnapshot();
+    var o = epOverride(0, {}); o.first = true;
+    setTestMeta(o);
+    update(function (s) {
+      return Object.assign({}, s, {
+        grade: 1, tutorialStep: 99, finalStage: 0, bossCleared: [], rescued: [], facilitiesUnlocked: [],
+        flags: Object.assign({}, s.flags || {}, { betaUnlockAll: false, betaInfinite: false })
+      });
+    });
+    closePanel();
+    if (window.__otoBenchOverlay) window.__otoBenchOverlay.close();
+    setTimeout(function () { var b = bench(); if (b && b.go) b.go({ name: "map" }); }, 40);
+  }
+  function episodeSection(box) {
+    var g = section(box, "🌙 エピソード0（クリアごの おはなし）：うえから じゅんに かくにん");
+    var ready = { genpuReady: 1 }, locked = { genpuReady: 1, genpuLocked: 1 }, key = { genpuReady: 1, genpuLocked: 1, genpuKey: 1 };
+    var price = 1000;
+    btn(g, "⓪ 1しゅうめの マップ（ちかそうこ なし・かぎ なし）", firstPlayMap);
+    btn(g, "① クリア ちょくごの エンディング", function () { epGo(0, {}, null, { name: "ending" }); });
+    btn(g, "② うらモード入口（ランク1から・たいいくかん）", function () { epGo(0, {}, null, { name: "facility", id: "gym" }); });
+    btn(g, "③ マップ：ちかそうこ かぎつき（ランク0）→「そと」", function () { epGo(0, {}, null, { name: "map" }); });
+    btn(g, "④ ちかそうこ（ランク5クリアごに ひらく）", function () { epGo(5, {}, null, { name: "facility", id: "cellar" }); }, "main");
+    btn(g, "④ ぬけた がくふ", function () { epGo(5, {}, null, { name: "minigame", id: "cellar", tier: "bronze", variant: "a" }); });
+    btn(g, "④ ききくらべ がくふ", function () { epGo(5, {}, null, { name: "minigame", id: "cellar", tier: "bronze", variant: "b" }); });
+    btn(g, "⑤ ランク10 せんとう（クリアで はこが ひかる）", function () { goUraRank(10); });
+    btn(g, "⑥ 木の下を ほる（かぎ なし → はこに カギ）", function () { epGo(10, ready, { coins: 850 }, "dig"); }, "main");
+    btn(g, "⑦ ばいてん：コインが すこし たりない", function () { epGo(10, locked, { coins: price - 150, price: price }, { name: "shop" }); }, "main");
+    btn(g, "⑦ たいいくかんで かせぐ（コインが たりない じょうたい）", function () { epGo(10, locked, { coins: price - 150, price: price }, { name: "facility", id: "gym" }); });
+    btn(g, "⑧ ばいてん：かぎが かえる", function () { epGo(10, locked, { coins: price + 20, price: price }, { name: "shop" }); }, "main");
+    btn(g, "⑨ かぎで はこを あける → エンディング", function () { epGo(10, key, { coins: 20 }, "dig"); }, "main");
+    btn(g, "⑩ エンディング「はじまりの がくふ」だけ みる", function () { epGo(10, { genpuReady: 1, genpu: 1 }, null, "epilogue"); }, "main");
+    btn(g, "⑪ おくじょう ものまね（ランク3から）", function () { openBenchTest("roofGame", "mane", uraOverride(3, false, false)); });
+    btn(g, "↩ テスト状態を やめて もとに もどす", function () { restore(); }, "dark");
   }
 
   function openOverlayMode(mode) {
@@ -297,6 +360,7 @@
     box.appendChild(el("h2", "🧪 テストモード：ぜんがめんジャンプ"));
     box.appendChild(el("p", "どのがめんへもちょくせつ飛べるよ。ジャンプ時にぜんかいほう・ぜんいんかにゅう・ぜんいんスーツがじどうでONになる（適用まえのじょうたいはしたの「元にもどす」で戻せる）。"));
     msgEl = el("p"); msgEl.className = "msg"; box.appendChild(msgEl);
+    episodeSection(box);
 
     var g0 = section(box, "じょうたいをかえる");
     btn(g0, "🎁 ぜんぶ入り（アイテム・食べ物・メダル・たからばこ・きゅうしゅつ・クリアぜんぶ＋無限）", applyEverything, "main");
@@ -345,6 +409,7 @@
     btn(g2, "🏃 たいいくかんトレーニング戦闘", function () { go({ name: "challenge", grade: 1, song: 1, training: true, trainingCategory: "mix", trainingLevel: 1 }); });
 
     var g3 = section(box, "きょうしつ・しせつ（いりぐちがめん）");
+    btn(g3, "ちかそうこ", function () { epGo(5, {}, null, { name: "facility", id: "cellar" }); });
     FACILITIES.forEach(function (f) {
       btn(g3, f[1], function () {
         if (f[0] === "classroom") go({ name: "classroom", grade: 6 });
@@ -363,7 +428,7 @@
     });
     btn(g4, "🔔 りおんのベルあそび（ほけんしつ）", function () { go({ name: "bells" }); });
 
-    var gUra = section(box, "🌙 二周目（うらモード）・穴掘り・クリアごの機能");
+    var gUra = section(box, "🌙 うらモード・穴掘りの こまかい かくにん");
     box.insertBefore(el("p", "クリアごに開くもの全部へ直接飛べるよ。記録（うらランク・原譜・きんいろメダル）はテスト用の仮状態で、本物のセーブ・記録は書き換えない。戻すときは上の「適用まえのじょうたいにもどす」か、下の解除ボタンを押してね。"), gUra);
     btn(gUra, "🌙 うらモード入口（たいいくかん→「うらモード」をタップでランク一覧・きんいろメダル）", function () { goCleared({ name: "facility", id: "gym" }, uraOverride(10, true, false)); }, "main");
     for (var ur = 1; ur <= 10; ur++) (function (rank) {

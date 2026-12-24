@@ -306,7 +306,7 @@
       return { passed: passed, lines: lines, firstClear: firstClear, firstPerfect: firstPerfect };
     },
     /* うらモードに はいれるか／どこまで クリアしたか（0〜5） */
-    uraOpen: function () { return !!testOverride || Object.keys(M.heroes).length > 0; },
+    uraOpen: function () { return testOverride ? !testOverride.first : Object.keys(M.heroes).length > 0; },
     uraRank: function (r) {
       if (testOverride) return r <= (testOverride.cleared || 0) ? { best: 10, cleared: true, perfect: true, plays: 1 } : null;
       return M.rec["u:" + r] || null;

@@ -811,6 +811,11 @@
       list.appendChild(b);
     });
     actionEl.appendChild(list);
+    if (ura4Found()) {
+      var again = menuButton("🎬 エンディング「はじまりの がくふ」を みる", "もういちど みられるよ", "#b45309", function () { actionEl.innerHTML = ""; epilogue(function () { showMenu(); }); });
+      again.className = "wide-btn";
+      actionEl.appendChild(again);
+    }
     var back = menuButton("← ベンチに もどる", "", "#57534e", function () { showMenu(); });
     back.className = "wide-btn";
     actionEl.appendChild(back);
@@ -839,6 +844,12 @@
   function digGenpu() {
     if (!hasGenpuKey()) {
       try { window.__otoExtra.meta.setFlag("genpuLocked"); } catch (e) {}
+      try {
+        window.__otoBench.update(function (st) {
+          if (st.flags && st.flags.genpuKeyPrice) return st;
+          return Object.assign({}, st, { flags: Object.assign({}, st.flags || {}, { genpuKeyPrice: Math.max(600, (st.coins || 0) + 150) }) });
+        });
+      } catch (e) {}
       actionEl.innerHTML = "";
       playDialogue([
         ["じじ", "グラウンドの 木の したを ほってみたら…ふるい はこが でてきたぞ！"],
@@ -857,9 +868,49 @@
     genpuCinema(function () {
       playDialogue(ep.lines.slice(), "story", function () {
         try { window.__otoExtra.meta.setFlag("genpu"); } catch (e) {}
-        showMenu();
+        epilogue(function () { showMenu(); });
       });
     });
+  }
+  /* ---------- エピソード0「はじまりの がくふ」の エンディング ---------- */
+  function epilogue(done) {
+    ensureAudio();
+    var slides = [
+      ["genpu-score-v26.webp", "まっしろだった さいごの 1ぎょうが、みんなの こえで うまった。"],
+      ["ending-piano-aj03whaj.webp", "「みんなの うた」が、はじめて がくえんに ひびきわたる。"],
+      ["jijibaba-final-5f83ea93.webp", "じじと ばば「この うたは、もう だれか ひとりの ものじゃ ないね。」"],
+      ["rooftop-tea6-v22.webp", "おくじょうの プリンセスたちも、いっしょに うたいだした。"],
+      ["ending-finale2-v17.webp", "じゆうに うたって、わらって。とおるくんが ねがった がくえんが かえってきた。"],
+      ["ending-finale4-v30.webp", "はじまりの がくふの つづきは、これからも みんなで かいていく。"]
+    ];
+    var root = el("div", "oto-epi"), i = 0, alive = true;
+    root.style.cssText = "position:absolute;inset:0;z-index:99995;background:#14091f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;color:#fff;overflow-y:auto";
+    overlay.appendChild(root);
+    function finish() { if (!alive) return; alive = false; if (root.parentNode) root.parentNode.removeChild(root); done(); }
+    function boxStyle(n) { n.style.cssText = "background:#fff;color:#1f2937;border:3px solid #fbbf24;border-radius:18px;padding:12px 14px;font-weight:900;line-height:1.7;max-width:420px;width:100%"; }
+    function chord(k) { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [57, 60, 64], [65, 69, 72], [60, 64, 67, 72]][k % 6].forEach(function (m, n) { playNote(m, n * 0.16, 1.6); }); }
+    function show() {
+      root.innerHTML = "";
+      var img = el("img"); img.src = imgSrc(slides[i][0]); img.alt = "";
+      img.style.cssText = "max-width:100%;max-height:62%;object-fit:contain;border-radius:14px";
+      var cap = el("div"); boxStyle(cap); cap.appendChild(document.createTextNode(slides[i][1]));
+      var next = gameButton("つぎへ ▶", "#7c3aed", function () { i++; if (i < slides.length) show(); else endCard(); });
+      root.appendChild(img); root.appendChild(cap); root.appendChild(next);
+      chord(i);
+    }
+    function endCard() {
+      root.innerHTML = "";
+      try { window.__otoExtra.meta.setFlag("epilogue"); } catch (e) {}
+      var gold = 0; try { gold = window.__otoExtra.meta.gold(); } catch (e) {}
+      var t = el("p", "", "おしまい"); t.style.cssText = "font-size:2.6rem;font-weight:900;color:#fde047;margin:0;text-shadow:0 0 20px #f59e0b";
+      var sub = el("p", "", "エピソード0「はじまりの がくふ」"); sub.style.cssText = "font-weight:900;margin:0";
+      var card = el("div"); boxStyle(card);
+      ["🏅 しょうごう「はじまりの うたまもり」", "きんいろメダル " + gold + "まい", "ここまで あそんでくれて、ありがとう！", "きょうしつ・たいいくかん・ちかそうこ・おくじょうは、これからも なんかいでも あそべるよ。"].forEach(function (x) { card.appendChild(el("div", "", x)); });
+      root.appendChild(t); root.appendChild(sub); root.appendChild(card);
+      root.appendChild(gameButton("がくえんに もどる", "#059669", finish));
+      [60, 64, 67, 72, 76, 79, 84].forEach(function (m, k) { playNote(m, k * 0.14, 1.8); });
+    }
+    show();
   }
   /* ---------- 木の下の げんぷ：この ものがたりの しゅうたいせい（だいえんしゅつ） ---------- */
   function genpuCinema(done) {
@@ -909,9 +960,8 @@
         stage = el("div", "stage"), flash = el("div", "flash"), cap = el("div", "cap");
     cap.style.display = "none";
     var skip = el("button", "skip", "スキップ ≫");
-    var crew = el("div", "crew"), pc = rescuedPrincessCount(getState()), ci;
+    var crew = el("div", "crew"), pc;
     crew.appendChild(el("span", "", "🧒")); crew.appendChild(el("span", "", "👨"));
-    for (ci = 0; ci < pc; ci++) { var ps = el("span", "", "👸"); ps.style.animationDelay = (ci * 0.12) + "s"; crew.appendChild(ps); }
     crew.appendChild(el("span", "", "⛏️"));
     var digImg = document.createElement("img"); digImg.className = "digimg"; digImg.alt = "グラウンドの木の下で、みんなで穴を掘っている"; digImg.draggable = false;
     digImg.onload = function () { root.classList.add("hasimg"); };
@@ -1001,11 +1051,11 @@
         }, 500);
         return;
       }
-      cap.style.display = "block"; cap.innerHTML = ""; cap.appendChild(document.createTextNode(["みんなで ざく…", "ざく… ざく…", "プリンセスも いっしょに ざくっ！！"][k]));
+      cap.style.display = "block"; cap.innerHTML = ""; cap.appendChild(document.createTextNode(["みんなで ざく…", "ざく… ざく…", "オトレンジャー、力を あわせて ざくっ！！"][k]));
       shake(); thud(notesLow[k]);
       T(function () { dig(k + 1); }, 950);
     }
-    say("グラウンドの 木の した。とおるくんが うめた ばしょを、プリンセスたちと いっしょに、みんなで ほってみよう！", function () { hush(); T(function () { dig(0); }, 300); });
+    say("グラウンドの 木の した。とおるくんが うめた ばしょを、オトレンジャーの みんなで ほってみよう！", function () { hush(); T(function () { dig(0); }, 300); });
   }
   function uraEpisodes(s, bench) {
     var open = uraOpen(s), read = (bench && bench.readEpisodes) || [];
@@ -2280,6 +2330,13 @@
       for (var i = 0; i < eps.length; i++) if (eps[i].id === id) ep = eps[i];
       if (ep) playDialogue(ep.lines.slice(), "story", function () { showMenu(); });
       else showEpisodes();
+    },
+    epilogue: function () {
+      closeOverlay();
+      patchBench({ met: true, finalFormSeen: true });
+      openOverlay();
+      actionEl.innerHTML = "";
+      epilogue(function () { showMenu(); });
     },
     teaTalk: function () {
       closeOverlay();
