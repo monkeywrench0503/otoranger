@@ -874,7 +874,6 @@
     ensureAudio();
     var slides = [
       ["genpu-score-v26.webp", "まっしろだった さいごの 1ぎょうが、みんなの こえで うまった。"],
-      ["ending-piano-aj03whaj.webp", "「みんなの うた」が、はじめて がくえんに ひびきわたる。"],
       ["jijibaba-final-5f83ea93.webp", "じじと ばば「この うたは、もう だれか ひとりの ものじゃ ないね。」"],
       ["rooftop-tea6-v22.webp", "おくじょうの プリンセスたちも、いっしょに うたいだした。"],
       ["ending-finale2-v17.webp", "じゆうに うたって、わらって。とおるくんが ねがった がくえんが かえってきた。"],
