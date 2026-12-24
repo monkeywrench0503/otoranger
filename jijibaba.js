@@ -844,12 +844,6 @@
   function digGenpu() {
     if (!hasGenpuKey()) {
       try { window.__otoExtra.meta.setFlag("genpuLocked"); } catch (e) {}
-      try {
-        window.__otoBench.update(function (st) {
-          if (st.flags && st.flags.genpuKeyPrice) return st;
-          return Object.assign({}, st, { flags: Object.assign({}, st.flags || {}, { genpuKeyPrice: Math.max(600, (st.coins || 0) + 150) }) });
-        });
-      } catch (e) {}
       actionEl.innerHTML = "";
       playDialogue([
         ["じじ", "グラウンドの 木の したを ほってみたら…ふるい はこが でてきたぞ！"],
@@ -2187,7 +2181,7 @@
     playDialogue([
       ["ばば", "おくじょうへの かいだんはね、まだ かぎが かかっているのよ。"],
       ["じじ", "プリンセスを たすけたら、のぼれるように なるぞ。まずは きょうしつで がんばるんだ。"]
-    ], "rooftop", function () { showMenu(); });
+    ], "rooftop", function () { closeOverlay(); });
   }
   function closeOverlay() {
     clearGame();
