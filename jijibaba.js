@@ -649,7 +649,7 @@
     menu.appendChild(menuButton("🍙 おやつをもらう", "みんなのHPが +15 かいふくするよ", "#ea580c", giveSnack));
     menu.appendChild(menuButton("🌸 むかしばなしをきく", unread ? "あたらしいはなしが " + unread + "つ あるよ！" : "バッハこうちょうと おかあさんのはなし", "#7c3aed", showEpisodes));
     if (uraOpen(s) && !ura4Found() && genpuReady()) {
-      menu.appendChild(menuButton("🌳 グラウンドの 木の したを ほる", hasGenpuKey() ? "かぎを つかって はこを あけよう！" : genpuLocked() ? "はこに カギが かかっていた…ばいてんを のぞいてみよう" : "とおるくんが うめた はこが ありそう…", "#15803d", digGenpu));
+      menu.appendChild(menuButton(hasGenpuKey() ? "🗝 ほりだした はこを あける" : genpuLocked() ? "🧰 ほりだした はこ" : "🌳 グラウンドの 木の したを ほる", hasGenpuKey() ? "ひみつの かぎを つかおう！" : genpuLocked() ? "カギが かかっている…ばいてんを のぞいてみよう" : "とおるくんが うめた はこが ありそう…", "#15803d", digGenpu));
     }
     menu.appendChild(menuButton("🗺 たからさがしのヒント", "たからもの " + chestCount + "/" + CHESTS.length + "・おもいでヒント", "#0284c7", giveHint));
     actionEl.appendChild(menu);
@@ -843,13 +843,16 @@
   }
   function digGenpu() {
     if (!hasGenpuKey()) {
+      var found = genpuLocked();
       try { window.__otoExtra.meta.setFlag("genpuLocked"); } catch (e) {}
       actionEl.innerHTML = "";
-      playDialogue([
-        ["じじ", "グラウンドの 木の したを ほってみたら…ふるい はこが でてきたぞ！"],
-        ["ばば", "でも、しっかり カギが かかっているわ。ふつうの カギじゃ あかないみたい。"],
-        ["じじ", "ばいてんの ゆうすけおじさんなら、めずらしい カギを あつかっているかもしれん。のぞいてみな。"]
-      ], "story", function () { showMenu(); });
+      var talk = function () {
+        playDialogue([
+          ["ばば", "ほりだした はこには、カギが かかっているわ。ふつうの カギじゃ あかないみたい。"],
+          ["じじ", "ばいてんの ゆうすけおじさんなら、めずらしい カギを あつかっているかもしれん。のぞいてみな。"]
+        ], "story", function () { showMenu(); });
+      };
+      if (found) talk(); else genpuCinema("find", talk);
       return;
     }
     var eps = episodes(getState()), ep = null;
@@ -859,7 +862,7 @@
     if (readNow.indexOf("ura-4") === -1) readNow.push("ura-4");
     patchBench({ readEpisodes: readNow });
     actionEl.innerHTML = "";
-    genpuCinema(function () {
+    genpuCinema("open", function () {
       playDialogue(ep.lines.slice(), "story", function () {
         try { window.__otoExtra.meta.setFlag("genpu"); } catch (e) {}
         epilogue(function () { showMenu(); });
@@ -907,7 +910,7 @@
     show();
   }
   /* ---------- 木の下の げんぷ：この ものがたりの しゅうたいせい（だいえんしゅつ） ---------- */
-  function genpuCinema(done) {
+  function genpuCinema(mode, done) {
     ensureAudio();
     if (!document.getElementById("oto-gp-style")) {
       var st = document.createElement("style"); st.id = "oto-gp-style";
@@ -1029,7 +1032,8 @@
       [55, 59, 62, 67, 71, 74, 79].forEach(function (m, k) { playNote(m, k * 0.11, 1.4); });
       stage.innerHTML = ""; stage.appendChild(el("div", "box", "📦")); sparkles(10);
       T(function () {
-        say("ふるい はこが でてきた。すきまから、まぶしい ひかりが あふれている…！", function () {
+        if (mode === "find") { say("ふるい はこが でてきた！ …でも、しっかり カギが かかっている。", finish); return; }
+        say("ひみつの かぎを さしこむと… カチャッ！ はこから まぶしい ひかりが あふれだした…！", function () {
           hush(); doFlash(); shake();
           [48, 52, 55, 60].forEach(function (m) { playNote(m, 0, 2.4); });
           stage.innerHTML = ""; T(scrollScene, 500);
@@ -1049,6 +1053,7 @@
       shake(); thud(notesLow[k]);
       T(function () { dig(k + 1); }, 950);
     }
+    if (mode === "open") { digImg.onload = null; if (digImg.parentNode) digImg.parentNode.removeChild(digImg); root.classList.remove("hasimg"); tree.style.display = "none"; ground.style.display = "none"; boxScene(); return; }
     say("グラウンドの 木の した。とおるくんが うめた ばしょを、オトレンジャーの みんなで ほってみよう！", function () { hush(); T(function () { dig(0); }, 300); });
   }
   function uraEpisodes(s, bench) {
