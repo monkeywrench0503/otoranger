@@ -2204,6 +2204,41 @@
     }
     ctx.restore();
   }
+  var REST_NAME = ["32ぶきゅうふ", "16ぶきゅうふ", "8ぶきゅうふ", "4ぶきゅうふ", "2ぶきゅうふ", "ぜんきゅうふ", "ばいぜんきゅうふ"];
+  /* 大きい おんぷほど 少し ながまる（たて よこの ひ） */
+  var SUIKA_OVAL = [1, 1, 1, 1.14, 1.2, 1.26, 1.2];
+  function suikaRestMark(ctx, level, u) {
+    ctx.save(); ctx.strokeStyle = "#1c1917"; ctx.fillStyle = "#1c1917"; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.lineWidth = 1.6 * u;
+    function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1 * u, y1 * u); ctx.lineTo(x2 * u, y2 * u); ctx.stroke(); }
+    if (level === 5) { line(-9, -5, 9, -5); ctx.fillRect(-6 * u, -5 * u, 12 * u, 6 * u); }
+    else if (level === 4) { line(-9, 1, 9, 1); ctx.fillRect(-6 * u, -5 * u, 12 * u, 6 * u); }
+    else if (level === 6) { line(-9, -7, 9, -7); line(-9, 2, 9, 2); ctx.fillRect(-5 * u, -7 * u, 10 * u, 9 * u); }
+    else if (level === 3) {
+      ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.moveTo(-2 * u, -12 * u); ctx.lineTo(3 * u, -6 * u); ctx.lineTo(-1 * u, -2 * u);
+      ctx.lineTo(3 * u, 3 * u); ctx.quadraticCurveTo(-5 * u, 0, -1 * u, 8 * u); ctx.stroke();
+    } else {
+      var n = level === 2 ? 1 : level === 1 ? 2 : 3, top = -4 - n * 2.6;
+      line(5, top, -1, top + 7 + n * 4.6);
+      for (var i = 0; i < n; i++) {
+        var y = top + i * 4.6, x = 5 - i * 1.9;
+        ctx.beginPath(); ctx.arc((x - 7.5) * u, (y + 1.4) * u, 1.9 * u, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.moveTo((x - 7) * u, (y + 3) * u); ctx.quadraticCurveTo((x - 3) * u, (y + 4) * u, x * u, y * u); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function suikaRestDraw(ctx, level, x, y, r) {
+    ctx.save(); ctx.translate(x, y);
+    var u = r / 20;
+    ctx.fillStyle = "#e7e5e4"; ctx.strokeStyle = "#57534e"; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(0, -4 * u); suikaRestMark(ctx, level, u); ctx.restore();
+    ctx.strokeStyle = "#44403c"; ctx.lineWidth = 1 * u; ctx.lineCap = "round";
+    [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.arc(d * 4 * u, 10 * u, 1.8 * u, 0.2, Math.PI - 0.2); ctx.stroke(); });
+    ctx.beginPath(); ctx.arc(0, 13.5 * u, 1.1 * u, 0, 7); ctx.stroke();
+    ctx.restore();
+  }
   function roofSuikaGame() {
     var ui = gamePanel("🎵 おんぷ がったい",
       "おなじ おんぷを くっつけると、ながさが 2ばいの おんぷに なるのよ。",
@@ -2211,6 +2246,8 @@
        "おなじ おんぷ どうしが くっつくと、1つの 大きな おんぷに なるよ。",
        "32ぶ → 16ぶ → 8ぶ → 4ぶ → 2ぶ → ぜん → ばいぜん の じゅんだよ。",
        "ばいぜんおんぷ どうしが くっつくと、きえて 大ボーナス！",
+       "きゅうふを おなじ ながさの おんぷに あてると、りょうほう きえるよ。",
+       "下の きゅうふを おしてから おとすと つかえるよ。8かい がったいすると 1つ もらえるよ（3つまで）。",
        "あかい せんの 上に おんぷが のこると おしまい。たかい てんを めざそう！"],
       "suika");
     var W = 360, H = 480, LINE = 76;
@@ -2218,12 +2255,63 @@
     canvas.width = W; canvas.height = H; canvas.className = "oto-game-canvas";
     canvas.setAttribute("aria-label", "おんぷを おとして くっつける ゲーム");
     var msg = el("p", "oto-game-note", "おとす ばしょを えらんでね"), after = el("div");
-    ui.body.appendChild(canvas); ui.body.appendChild(msg); ui.body.appendChild(after);
+    var tray = el("div");
+    tray.style.cssText = "display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0;min-height:66px";
+    ui.body.appendChild(canvas); ui.body.appendChild(tray); ui.body.appendChild(msg); ui.body.appendChild(after);
     var ctx = canvas.getContext("2d");
     var balls = [], score = 0, best = 0, aimX = W / 2, cool = 0, over = false, danger = 0, aiming = false, last = 0, acc = 0, pops = [];
     try { var rec = window.__otoExtra.meta.get("r:suika"); if (rec) best = rec.best; } catch (e) {}
     function pick() { var q = Math.random(); return q < 0.45 ? 0 : q < 0.8 ? 1 : 2; }
     var now = pick(), next = pick();
+    var stock = [3], sel = -1, charge = 0, NEED = 8;
+    function renderTray() {
+      tray.textContent = "";
+      var label = el("span", "", "きゅうふ");
+      label.style.cssText = "font-weight:900;font-size:13px;color:#44403c";
+      tray.appendChild(label);
+      stock.forEach(function (lv, i) {
+        var bt = el("button"), c = document.createElement("canvas"), t = el("span", "", REST_NAME[lv]);
+        bt.type = "button"; bt.setAttribute("data-rest", lv); bt.setAttribute("aria-pressed", sel === i ? "true" : "false");
+        bt.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;border-radius:12px;border:3px solid " + (sel === i ? "#db2777" : "#a8a29e") + ";background:" + (sel === i ? "#fce7f3" : "#fff");
+        c.width = 88; c.height = 88; c.style.width = "40px"; c.style.height = "40px";
+        suikaRestDraw(c.getContext("2d"), lv, 44, 44, 42);
+        t.style.cssText = "font-size:10px;font-weight:900;color:#44403c";
+        bt.appendChild(c); bt.appendChild(t);
+        bt.addEventListener("click", function () {
+          if (over) return;
+          sel = sel === i ? -1 : i; renderTray();
+          msg.textContent = sel < 0 ? "おとす ばしょを えらんでね" : SUIKA[lv].name + "に あてると きえるよ";
+        });
+        tray.appendChild(bt);
+      });
+      var g = el("span", "", stock.length >= 3 ? "いっぱい" : "つぎまで " + (NEED - charge));
+      g.style.cssText = "font-size:12px;font-weight:900;color:#0f766e";
+      tray.appendChild(g);
+    }
+    function earn() {
+      if (stock.length >= 3) return;
+      if (++charge < NEED) { renderTray(); return; }
+      charge = 0;
+      var here = balls.filter(function (q) { return !q.rest && q.l < 6; }).map(function (q) { return q.l; });
+      var lv = here.length ? here[Math.floor(Math.random() * here.length)] : 2;
+      stock.push(lv); renderTray();
+      pops.push({ x: W / 2, y: H / 2, r: 30, t: 0.5, text: REST_NAME[lv] + " ゲット！" });
+    }
+    function body(x, y, l, rest, vy, ang) {
+      var r = SUIKA[l].r, k = rest ? 1 : SUIKA_OVAL[l], a = r * Math.sqrt(k), rad = r / Math.sqrt(k), half = a - rad;
+      var o = { l: l, rest: !!rest, rad: rad, a: a, half: half, age: 0, pts: [] };
+      (half > 0.5 ? [-1, 1] : [0]).forEach(function (d) {
+        var qx = x + d * half * Math.cos(ang), qy = y + d * half * Math.sin(ang);
+        o.pts.push({ x: qx, y: qy, px: qx + (Math.random() - 0.5) * 0.2, py: qy - vy });
+      });
+      return o;
+    }
+    function cx(o) { return o.pts.length > 1 ? (o.pts[0].x + o.pts[1].x) / 2 : o.pts[0].x; }
+    function cy(o) { return o.pts.length > 1 ? (o.pts[0].y + o.pts[1].y) / 2 : o.pts[0].y; }
+    function angle(o) { return o.pts.length > 1 ? Math.atan2(o.pts[1].y - o.pts[0].y, o.pts[1].x - o.pts[0].x) : 0; }
+    function touching(a, b) {
+      return a.pts.some(function (p) { return b.pts.some(function (q) { return Math.hypot(p.x - q.x, p.y - q.y) <= a.rad + b.rad + 0.8; }); });
+    }
     function status() { ui.status.textContent = score + "てん（ベスト " + Math.max(best, score) + "）"; }
     function clampX(x, l) { var r = SUIKA[l].r; return Math.max(r, Math.min(W - r, x)); }
     function px(ev) { var b = canvas.getBoundingClientRect(); return (ev.clientX - b.left) * W / b.width; }
@@ -2234,29 +2322,42 @@
       ev.preventDefault();
       if (!aiming) return; aiming = false;
       if (over || cool > 0) return;
-      var x = clampX(px(ev), now);
-      balls.push({ x: x, y: 40, px: x + (Math.random() - 0.5) * 0.2, py: 40, l: now, age: 0 });
-      playNote(SUIKA[now].midi, 0, 0.18);
-      now = next; next = pick(); cool = 0.5;
+      if (sel >= 0) {
+        var lv = stock[sel];
+        balls.push(body(clampX(px(ev), lv), 40, lv, true, 0, 0));
+        stock.splice(sel, 1); sel = -1; renderTray();
+        msg.textContent = REST_NAME[lv] + "を おとしたよ";
+      } else {
+        balls.push(body(clampX(px(ev), now), 40, now, false, 0, (Math.random() - 0.5) * 0.8));
+        playNote(SUIKA[now].midi, 0, 0.18);
+        now = next; next = pick();
+      }
+      cool = 0.5;
     });
     function merge() {
       for (var i = 0; i < balls.length; i++) for (var j = i + 1; j < balls.length; j++) {
         var a = balls[i], b = balls[j];
-        if (a.l !== b.l) continue;
-        if (Math.hypot(a.x - b.x, a.y - b.y) > SUIKA[a.l].r * 2 + 0.8) continue;
-        var l = a.l, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+        if (a.l !== b.l || (a.rest && b.rest) || !touching(a, b)) continue;
+        var l = a.l, x = (cx(a) + cx(b)) / 2, y = (cy(a) + cy(b)) / 2;
         balls.splice(j, 1); balls.splice(i, 1);
-        if (l === SUIKA.length - 1) {
+        if (a.rest || b.rest) {
+          var bonus = SUIKA[l].pt + 5; score += bonus;
+          msg.textContent = SUIKA[l].name + " と " + REST_NAME[l] + " は おなじ ながさ。きえた！";
+          playNote(84, 0, 0.12); playNote(72, 0.1, 0.3);
+          pops.push({ x: x, y: y, r: SUIKA[l].r, t: 0.5, text: "しーん… +" + bonus });
+        } else if (l === SUIKA.length - 1) {
           score += 100; msg.textContent = "ばいぜんおんぷ どうしが きえた！ +100てん！";
           [72, 76, 79, 84].forEach(function (m, k) { playNote(m, k * 0.1, 0.8); });
           pops.push({ x: x, y: y, r: 90, t: 0.5, text: "+100" });
+          earn();
         } else {
-          var n = l + 1, nx = clampX(x, n), ny = Math.min(H - SUIKA[n].r, y);
-          balls.push({ x: nx, y: ny, px: nx, py: ny + 0.6, l: n, age: 1 });
+          var n = l + 1, nr = SUIKA[n].r * Math.sqrt(SUIKA_OVAL[n]), nx = Math.max(nr, Math.min(W - nr, x)), ny = Math.min(H - SUIKA[n].r, y);
+          var made = body(nx, ny, n, false, -0.6, (angle(a) + angle(b)) / 2 * 0.5); made.age = 1; balls.push(made);
           score += SUIKA[n].pt;
           msg.textContent = SUIKA[l].name + " ＋ " + SUIKA[l].name + " ＝ " + SUIKA[n].name + "！";
           playNote(SUIKA[n].midi, 0, 0.45);
           pops.push({ x: nx, y: ny, r: SUIKA[n].r, t: 0.4, text: "+" + SUIKA[n].pt });
+          earn();
         }
         status();
         return true;
@@ -2264,31 +2365,39 @@
       return false;
     }
     function step(h) {
-      var i, j, b;
-      for (i = 0; i < balls.length; i++) {
-        b = balls[i];
-        var vx = (b.x - b.px) * 0.992, vy = (b.y - b.py) * 0.996;
-        var sp = Math.hypot(vx, vy); if (sp > 6) { vx *= 6 / sp; vy *= 6 / sp; }
-        b.px = b.x; b.py = b.y; b.x += vx; b.y += vy + 1400 * h * h; b.age += h;
-      }
-      for (var it = 0; it < 4; it++) {
-        for (i = 0; i < balls.length; i++) for (j = i + 1; j < balls.length; j++) {
-          var a = balls[i]; b = balls[j];
-          var dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, min = SUIKA[a.l].r + SUIKA[b.l].r;
-          if (d >= min) continue;
-          var ma = SUIKA[a.l].r * SUIKA[a.l].r, mb = SUIKA[b.l].r * SUIKA[b.l].r, k = (min - d) / d * 0.8;
-          a.x -= dx * k * mb / (ma + mb); a.y -= dy * k * mb / (ma + mb);
-          b.x += dx * k * ma / (ma + mb); b.y += dy * k * ma / (ma + mb);
+      balls.forEach(function (o) {
+        o.pts.forEach(function (p) {
+          var vx = (p.x - p.px) * 0.992, vy = (p.y - p.py) * 0.996;
+          var sp = Math.hypot(vx, vy); if (sp > 6) { vx *= 6 / sp; vy *= 6 / sp; }
+          p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + 1400 * h * h;
+        });
+        o.age += h;
+      });
+      for (var it = 0; it < 5; it++) {
+        for (var i = 0; i < balls.length; i++) for (var j = i + 1; j < balls.length; j++) {
+          var A = balls[i], B = balls[j], ma = A.rad * A.a / A.pts.length, mb = B.rad * B.a / B.pts.length, min = A.rad + B.rad;
+          for (var u = 0; u < A.pts.length; u++) for (var v = 0; v < B.pts.length; v++) {
+            var p = A.pts[u], q = B.pts[v], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 0.01;
+            if (d >= min) continue;
+            var k = (min - d) / d * 0.8;
+            p.x -= dx * k * mb / (ma + mb); p.y -= dy * k * mb / (ma + mb);
+            q.x += dx * k * ma / (ma + mb); q.y += dy * k * ma / (ma + mb);
+          }
         }
-        for (i = 0; i < balls.length; i++) {
-          b = balls[i]; var r = SUIKA[b.l].r;
-          if (b.x < r) b.x = r;
-          if (b.x > W - r) b.x = W - r;
-          if (b.y > H - r) { b.y = H - r; b.px += (b.x - b.px) * 0.08; }
-        }
+        balls.forEach(function (o) {
+          if (o.pts.length > 1) {
+            var p = o.pts[0], q = o.pts[1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 0.01, k = (d - o.half * 2) / d / 2;
+            p.x += dx * k; p.y += dy * k; q.x -= dx * k; q.y -= dy * k;
+          }
+          o.pts.forEach(function (p) {
+            if (p.x < o.rad) p.x = o.rad;
+            if (p.x > W - o.rad) p.x = W - o.rad;
+            if (p.y > H - o.rad) { p.y = H - o.rad; p.px += (p.x - p.px) * 0.05; }
+          });
+        });
       }
       for (var m = 0; m < 3 && merge(); m++) {}
-      var high = balls.some(function (q) { return q.age > 1.2 && q.y - SUIKA[q.l].r < LINE; });
+      var high = balls.some(function (o) { return o.age > 1.2 && o.pts.some(function (p) { return p.y - o.rad < LINE; }); });
       danger = high ? danger + h : 0;
       if (cool > 0) cool -= h;
       if (danger > 2) end();
@@ -2303,12 +2412,17 @@
       ctx.fillStyle = "#312e81"; ctx.fillRect(0, 0, W, H);
       ctx.setLineDash([8, 6]); ctx.strokeStyle = danger > 0 && Math.floor(danger * 6) % 2 ? "#fecaca" : "#ef4444"; ctx.lineWidth = danger > 0 ? 4 : 2;
       ctx.beginPath(); ctx.moveTo(0, LINE); ctx.lineTo(W, LINE); ctx.stroke(); ctx.setLineDash([]);
-      balls.forEach(function (b) { suikaDraw(ctx, b.l, b.x, b.y, SUIKA[b.l].r); });
+      balls.forEach(function (o) {
+        if (o.rest) { suikaRestDraw(ctx, o.l, cx(o), cy(o), o.rad); return; }
+        var k = SUIKA_OVAL[o.l];
+        ctx.save(); ctx.translate(cx(o), cy(o)); ctx.rotate(angle(o)); ctx.scale(Math.sqrt(k), 1 / Math.sqrt(k));
+        suikaDraw(ctx, o.l, 0, 0, SUIKA[o.l].r); ctx.restore();
+      });
       if (!over) {
-        var x = clampX(aimX, now);
+        var held = sel >= 0 ? stock[sel] : now, x = clampX(aimX, held);
         ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x, H); ctx.stroke();
-        ctx.globalAlpha = cool > 0 ? 0.35 : 1; suikaDraw(ctx, now, x, 40, SUIKA[now].r); ctx.globalAlpha = 1;
+        ctx.globalAlpha = cool > 0 ? 0.35 : 1; (sel >= 0 ? suikaRestDraw : suikaDraw)(ctx, held, x, 40, SUIKA[held].r); ctx.globalAlpha = 1;
         ctx.fillStyle = "#e0e7ff"; ctx.font = "900 13px sans-serif"; ctx.textAlign = "right"; ctx.fillText("つぎ", W - 50, 30);
         suikaDraw(ctx, next, W - 26, 26, 19);
       }
@@ -2327,7 +2441,8 @@
       draw();
       gameRaf = requestAnimationFrame(loop);
     }
-    status(); draw();
+    canvas.suikaState = { balls: balls, make: body };
+    status(); renderTray(); draw();
     ui.whenReady(function () { gameRaf = requestAnimationFrame(loop); });
   }
 
