@@ -229,6 +229,7 @@
       if (isNew) { M.rec[k] = { best: score, tier: tier }; save(KEY_M, M); }
       return isNew && !!o;
     },
+    facilityBest: function (fid, gid) { return M.rec["f:" + fid + ":" + gid] || null; },
     /* ふよみチャレンジ：がくねんごとの ベストの せいかいりつと パーフェクトの かいすう */
     challenge: function (grade, R) {
       if (testOverride) return false;
