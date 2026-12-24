@@ -320,6 +320,7 @@
     btn(g, "⑨ かぎで はこを あける → エンディング", function () { epGo(10, key, { coins: 20 }, "dig"); }, "main");
     btn(g, "⑩ エンディング「はじまりの がくふ」だけ みる", function () { epGo(10, G({ genpuReady: 1, genpu: 1 }), null, "epilogue"); }, "main");
     btn(g, "⑪ おくじょう ものまね（ランク3から）", function () { openBenchTest("roofGame", "mane", uraOverride(3, false, false)); });
+    btn(g, "⑫ おくじょう おんぷ がったい（ランク1から）", function () { openBenchTest("roofGame", "suika", uraOverride(1, false, false)); }, "main");
     btn(g, "↩ テスト状態を やめて もとに もどす", function () { restore(); }, "dark");
   }
 
