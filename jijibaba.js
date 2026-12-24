@@ -649,7 +649,7 @@
     menu.appendChild(menuButton("🍙 おやつをもらう", "みんなのHPが +15 かいふくするよ", "#ea580c", giveSnack));
     menu.appendChild(menuButton("🌸 むかしばなしをきく", unread ? "あたらしいはなしが " + unread + "つ あるよ！" : "バッハこうちょうと おかあさんのはなし", "#7c3aed", showEpisodes));
     if (uraOpen(s) && !ura4Found() && genpuReady()) {
-      menu.appendChild(menuButton("🌳 グラウンドの 木の したを ほる", "とおるくんが うめた はこが ありそう…", "#15803d", digGenpu));
+      menu.appendChild(menuButton("🌳 グラウンドの 木の したを ほる", hasGenpuKey() ? "かぎを つかって はこを あけよう！" : genpuLocked() ? "はこに カギが かかっていた…ばいてんを のぞいてみよう" : "とおるくんが うめた はこが ありそう…", "#15803d", digGenpu));
     }
     menu.appendChild(menuButton("🗺 たからさがしのヒント", "たからもの " + chestCount + "/" + CHESTS.length + "・おもいでヒント", "#0284c7", giveHint));
     actionEl.appendChild(menu);
@@ -830,7 +830,23 @@
   function ura4Found() {
     try { var m = window.__otoExtra.meta; return !!(m && m.flag && m.flag("genpu")); } catch (e) { return false; }
   }
+  function hasGenpuKey() {
+    try { return !!window.__otoExtra.meta.flag("genpuKey"); } catch (e) { return false; }
+  }
+  function genpuLocked() {
+    try { return !!window.__otoExtra.meta.flag("genpuLocked"); } catch (e) { return false; }
+  }
   function digGenpu() {
+    if (!hasGenpuKey()) {
+      try { window.__otoExtra.meta.setFlag("genpuLocked"); } catch (e) {}
+      actionEl.innerHTML = "";
+      playDialogue([
+        ["じじ", "グラウンドの 木の したを ほってみたら…ふるい はこが でてきたぞ！"],
+        ["ばば", "でも、しっかり カギが かかっているわ。ふつうの カギじゃ あかないみたい。"],
+        ["じじ", "ばいてんの ゆうすけおじさんなら、めずらしい カギを あつかっているかもしれん。のぞいてみな。"]
+      ], "story", function () { showMenu(); });
+      return;
+    }
     var eps = episodes(getState()), ep = null;
     for (var i = 0; i < eps.length; i++) if (eps[i].id === "ura-4") ep = eps[i];
     if (!ep) return;
