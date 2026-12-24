@@ -1010,6 +1010,10 @@
   function uraEpisodes(s, bench) {
     var open = uraOpen(s), read = (bench && bench.readEpisodes) || [];
     var hint = "クリアごに きかせてあげるね";
+    var rank = 0;
+    try { rank = window.__otoExtra.meta.uraCleared(); } catch (e) {}
+    var step = function (id, need) { return open && (rank >= need || read.indexOf(id) !== -1); };
+    var more = function (need) { return open ? "つづきは うらモード ランク" + need + "を クリアしたら きかせてあげるね" : hint; };
     return [
       { id: "ura-1", title: "ひとりぼっちの バッハくん", unlock: open, unlockText: hint,
         lines: [
@@ -1020,7 +1024,7 @@
           ["ばば", "だから わかい バッハせんせいは、おんがくも、いっしょに うたってくれる みんなの こえも、ほんとうに 大すきだったのよ。"],
           ["じじ", "おんがくに すくわれたから、こんどは じぶんが だれかを すくう せんせいに なろう。そう きめたんだ。"]
         ] },
-      { id: "ura-2", title: "ひとりじめしたい こえ", unlock: open, unlockText: hint,
+      { id: "ura-2", title: "ひとりじめしたい こえ", unlock: step("ura-2", 4), unlockText: more(4),
         lines: [
           ["ばば", "そんな せんせいに とって、いちばん つらかったのが「そつぎょうしき」だったの。"],
           ["じじ", "いっしょに うたってきた 子たちが、まいとし がくえんから いなくなる。あの 大すきな こえが、もう きこえなくなるんだ。"],
@@ -1032,7 +1036,7 @@
           ["じじ", "さいごの 1ぎょうだけは、せんせいも かけなかった。じぶんの こえで うめても、どうしても うたに ならなかったんだ。"],
           ["ばば", "あの 1ぎょうは、みんなの こえで うめるための あきだったから。"]
         ] },
-      { id: "ura-3", title: "とおるくんの ひみつの がくふ", unlock: open, unlockText: hint,
+      { id: "ura-3", title: "とおるくんの ひみつの がくふ", unlock: step("ura-3", 7), unlockText: more(7),
         lines: [
           ["じじ", "とおるくんはね、うたが とくいな子じゃ なかった。でも、バッハせんせいの うたう こえが だれよりも 大すきだったんだ。"],
           ["ばば", "みんなの こえを 大じに して、じゆうに うたわせてくれる せんせいが、ほこらしかったのよ。"],
@@ -1912,6 +1916,75 @@
     if (st.settings && st.settings.beta && st.flags && st.flags.betaUnlockAll) return PRINCESS_NAVI.slice();
     return PRINCESS_NAVI.filter(function (pr) { return rescued.indexOf(pr.id) !== -1; });
   }
+  /* 5) メロディー ものまね：がくふを おぼえて おなじ じゅんに おす（うらランク3で ひらく） */
+  function maneOpen() { try { return window.__otoExtra.meta.uraCleared() >= 3; } catch (e) { return false; } }
+  function maneStaff(seq, bass, hidden, done) {
+    var W = Math.max(320, 60 + seq.length * 30), s = '<svg viewBox="0 0 ' + W + ' 110" width="100%" style="background:#fff;border-radius:12px" aria-hidden="true">';
+    for (var i = 0; i < 5; i++) s += '<line x1="6" x2="' + (W - 6) + '" y1="' + (30 + i * 10) + '" y2="' + (30 + i * 10) + '" stroke="#475569" stroke-width="1.4"/>';
+    s += '<text x="10" y="' + (bass ? 40 : 60) + '" font-size="40" font-family="OtoClefs, serif" fill="#1e293b">' + (bass ? "\ue062" : "\ue050") + '</text>';
+    seq.forEach(function (d, k) {
+      var p = d + (bass ? 3 : -2), x = 62 + k * 30, y = 70 - p * 5, shown = !hidden || k < done;
+      if (!shown) { s += '<text x="' + x + '" y="57" text-anchor="middle" font-size="18" font-weight="900" fill="#94a3b8">？</text>'; return; }
+      var col = k < done ? "#16a34a" : "#1e293b";
+      for (var q = -2; q >= p; q -= 2) s += '<line x1="' + (x - 10) + '" x2="' + (x + 10) + '" y1="' + (70 - q * 5) + '" y2="' + (70 - q * 5) + '" stroke="#475569" stroke-width="1.4"/>';
+      var up = p < 6, sx = up ? x + 5.8 : x - 5.8;
+      s += '<ellipse cx="' + x + '" cy="' + y + '" rx="6.4" ry="4.8" transform="rotate(-20 ' + x + ' ' + y + ')" fill="' + col + '"/><line x1="' + sx + '" x2="' + sx + '" y1="' + y + '" y2="' + (up ? y - 30 : y + 30) + '" stroke="' + col + '" stroke-width="1.8"/>';
+    });
+    return s + "</svg>";
+  }
+  function roofManeGame() {
+    var ui = gamePanel("🎼 メロディー ものまね",
+      "がくふを おぼえてね。かくれたら、おなじ じゅんばんで おとを おすのよ。",
+      ["がくふに おんぷが でるよ。すこし たつと かくれるよ。",
+       "おぼえた じゅんに ド〜シの ボタンを おしてね。",
+       "ぜんぶ あうと、おんぷが 1つ ふえるよ。",
+       "1かいでも まちがえたら おしまい。なんこまで おぼえられるかな？"],
+      "mane");
+    var bass = Math.random() < 0.4, seq = [], pos = 0, ready = false, best = 0;
+    var names = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"], midi = [60, 62, 64, 65, 67, 69, 71];
+    var view = el("div"), msg = el("p", "oto-game-note", ""), pad = el("div"), after = el("div");
+    pad.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem";
+    names.forEach(function (nm, d) {
+      var b = gameButton(nm, "#7c3aed", function () { press(d); });
+      pad.appendChild(b);
+    });
+    [view, msg, pad, after].forEach(function (n) { ui.body.appendChild(n); });
+    function lock(v) { ready = !v; Array.prototype.forEach.call(pad.children, function (b) { b.disabled = v; b.style.opacity = v ? ".45" : "1"; }); }
+    function add() {
+      var prev = seq.length ? seq[seq.length - 1] : null, d;
+      do { d = Math.floor(Math.random() * 7); } while (d === prev);
+      seq.push(d);
+    }
+    function round() {
+      pos = 0; lock(true);
+      ui.status.textContent = seq.length + "こ";
+      msg.textContent = "よく みて おぼえてね…";
+      view.innerHTML = maneStaff(seq, bass, false, 0);
+      gameLater(function () {
+        view.innerHTML = maneStaff(seq, bass, true, 0);
+        msg.textContent = "さあ、じゅんばんに おしてね！";
+        lock(false);
+      }, 1500 + seq.length * 700);
+    }
+    function press(d) {
+      if (!ready) return;
+      playNote(midi[d] - (bass ? 12 : 0), 0, 0.4);
+      if (d === seq[pos]) {
+        pos++;
+        view.innerHTML = maneStaff(seq, bass, true, pos);
+        if (pos >= seq.length) { best = seq.length; lock(true); msg.textContent = "せいかい！ 1つ ふえるよ"; gameLater(function () { add(); round(); }, 900); }
+        return;
+      }
+      lock(true);
+      view.innerHTML = maneStaff(seq, bass, false, pos);
+      countRoof("mane");
+      msg.textContent = "ざんねん… " + (pos + 1) + "こめは「" + names[seq[pos]] + "」だったよ。きろく：" + best + "こ" + (best ? recRoof("mane", best) : "");
+      after.appendChild(gameButton("もういちど あそぶ", "#db2777", roofManeGame));
+    }
+    lock(true);
+    ui.whenReady(function () { add(); add(); round(); });
+  }
+
   function rooftopOpen(s) {
     return (s.rescued || []).indexOf("yuki") !== -1 ||
       !!(s.settings && s.settings.beta && s.flags && s.flags.betaUnlockAll);
@@ -1960,6 +2033,9 @@
     games.appendChild(menuButton("🧩 おんぷ だっしゅつ", "いろの むきで でぐちへ にがす", "#0891b2", function () { roofEscapeGame(1); }));
     games.appendChild(menuButton("✨ おんぷ あつめて けす", "3つ そろえると おとが なって きえる", "#d946ef", roofMatchGame));
     games.appendChild(menuButton("👾 モンスター シューティング", "たまアイテムを うって たまを ふやす", "#7c3aed", roofMonsterGame));
+    if (uraOpen(st)) games.appendChild(maneOpen()
+      ? menuButton("🎼 メロディー ものまね", "がくふを おぼえて、なんこまで いけるかな", "#b45309", roofManeGame)
+      : menuButton("🔒 メロディー ものまね", "うらモード ランク3を クリアすると あそべるよ", "#78716c", function () {}));
     actionEl.appendChild(games);
     var back = menuButton("← がくえんに もどる", "", "#57534e", closeOverlay);
     back.className = "wide-btn";
@@ -2217,6 +2293,7 @@
       else if (kind === "escape") roofEscapeGame(1);
       else if (kind === "match") roofMatchGame(1);
       else if (kind === "monster") roofMonsterGame();
+      else if (kind === "mane") roofManeGame();
       else showRooftop();
     }
   };
