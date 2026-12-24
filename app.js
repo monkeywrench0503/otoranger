@@ -1345,7 +1345,7 @@ function OtoClNuke(e){
   var next=function(){H.pageTurn();setFb(null);if(bi+1<rd.blanks.length){setBi(bi+1);return;}if(ri+1<R.length){setRi(ri+1);setBi(0);setSt({});return;}e.onFinish(Math.round(ok/total*100));};
   var last=ri+1>=R.length&&bi+1>=rd.blanks.length;
   return d("div",{className:"mx-auto flex w-full max-w-xl flex-col gap-3",children:[
-    r(OtoClHead,{title:"ぬけた がくふ "+(ri+1)+"/"+R.length,right:"せいかい "+ok,onQuit:e.onQuit}),
+    r(OtoClHead,{title:"ぬけた がくふ "+(ri+1)+"/"+R.length,right:"○ "+ok,onQuit:e.onQuit}),
     d("div",{className:"rounded-3xl paper-note p-4 shadow",children:[
       r("p",{className:"text-lg font-black text-slate-800",children:"「"+rd.song.name+"」の ぬけて いる おとを みつけよう！"}),
       r("div",{className:"mt-2",children:r(otoClStaff,{clef:rd.clef,notes:rd.notes,blanks:rd.blanks,cur:cur,states:st})}),
@@ -1368,7 +1368,7 @@ function OtoClKiki(e){
   var msg=pn!==null?(pn===rd.ci?"ぴったり！ ぜんぶ せいかい！":"しょうせつは あっていたよ！ ちがう おとは "+(rd.ci-rd.orig.findIndex(function(o){return o.m===cm;})+1)+"つめ だったよ"):(pm!==null&&pm!==cm?"ざんねん… ちがう おとは "+(cm+1)+"ばんめの しょうせつ だったよ":"");
   /* 小節だけ正解のとき 50点、小節ちがいは 0点（chooseMで点は足さず、chooseNで足す） */
   return d("div",{className:"mx-auto flex w-full max-w-xl flex-col gap-3",children:[
-    r(OtoClHead,{title:"ききくらべ がくふ "+(ri+1)+"/"+R.length,right:"のこり "+left+"かい",onQuit:e.onQuit}),
+    r(OtoClHead,{title:"ききくらべ "+(ri+1)+"/"+R.length,right:"あと"+left+"かい",onQuit:e.onQuit}),
     d("div",{className:"rounded-3xl paper-note p-4 shadow",children:[
       r("p",{className:"text-lg font-black text-slate-800",children:"「"+rd.song.name+"」を きいてみよう。がくふの おとが 1つだけ ちがうよ！"}),
       r("div",{className:"mt-2",children:r(otoClStaff,{clef:rd.clef,notes:rd.mod,hiMeasure:pm!==null&&pn===null&&pm===cm?pm:null,pickIdx:done?rd.ci:null})}),
