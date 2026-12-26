@@ -26,7 +26,7 @@
          app.js の __otoBetaVersion を同じ値に上げる）。 -->
     <script>
       (function () {
-        var version = "2026.12.26.2";
+        var version = "2026.12.27.1";
         var v = new URLSearchParams(window.location.search).get("v") || version;
         window.__otoAssetVersion = v;
         window.__otoStaticVersion = version;
@@ -92,38 +92,38 @@
         files.forEach(function (name) {
           var s = document.createElement("script");
           s.async = false;
-          s.src = name + "?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.26.2");
+          s.src = name + "?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.27.1");
           document.body.appendChild(s);
         });
         var smp = document.createElement("script");
         smp.async = false;
-        smp.src = "samples.js?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.26.2");
+        smp.src = "samples.js?v=" + encodeURIComponent(window.__otoStaticVersion || "2026.12.27.1");
         document.body.appendChild(smp);
         var extras = document.createElement("script");
         extras.async = false;
-        extras.src = "extras.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.26.2");
+        extras.src = "extras.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.27.1");
         document.body.appendChild(extras);
         var app = document.createElement("script");
         app.async = false;
-        app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.26.2");
+        app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.27.1");
         document.body.appendChild(app);
         // こうていのベンチ「ばばとじじ」（本体のあとに読み込む）
         var bench = document.createElement("script");
         bench.async = false;
-        bench.src = "jijibaba.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.26.2");
+        bench.src = "jijibaba.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.27.1");
         document.body.appendChild(bench);
         var testjump = document.createElement("script");
         testjump.async = false;
-        testjump.src = "testjump.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.26.2");
+        testjump.src = "testjump.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.27.1");
         document.body.appendChild(testjump);
         // 画像ポリッシュ（ロゴ・ポーズ違い・ボス背景・エフェクト）
         var polishCss = document.createElement("link");
         polishCss.rel = "stylesheet";
-        polishCss.href = "polish.css?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.26.2");
+        polishCss.href = "polish.css?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.27.1");
         document.head.appendChild(polishCss);
         var polish = document.createElement("script");
         polish.async = false;
-        polish.src = "polish.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.26.2");
+        polish.src = "polish.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.27.1");
         document.body.appendChild(polish);
       })();
     </script>
