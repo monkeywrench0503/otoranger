@@ -103,6 +103,11 @@
         extras.async = false;
         extras.src = "extras.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.27.4");
         document.body.appendChild(extras);
+        // 演出エンジン（きらきら・カットイン・背景の動き）
+        var fx = document.createElement("script");
+        fx.async = false;
+        fx.src = "fx.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.27.4");
+        document.body.appendChild(fx);
         var app = document.createElement("script");
         app.async = false;
         app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.27.4");
