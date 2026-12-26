@@ -382,8 +382,8 @@
    (1) あそんでいる あいだは 上の かざりを かくす (2) それでも はみ出すぶんは 全体を すこし ちぢめる */
 (function () {
   "use strict";
-  var PLAY = { minigame: 1, challenge: 1, flash: 1, bells: 1 };
-  var MIN_ZOOM = 0.6;
+  var PLAY = { minigame: 1, challenge: 1, flash: 1, bells: 1, result: 1 };
+  var MIN_ZOOM = 0.57;
   var css = document.createElement("style");
   css.textContent = [
     "body.oto-play main{padding-bottom:4px;padding-top:2px}",
