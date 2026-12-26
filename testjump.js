@@ -342,7 +342,7 @@
     if (window.__otoBenchOverlay) window.__otoBenchOverlay.close();
     setTimeout(function () {
       var b = bench(); if (!b || !b.go || !window.__otoUraLines) return;
-      b.go({ name: "result", title: "うらモード ランク" + rank + " クリア（テスト）", ok: true, lines: window.__otoUraLines(rank, true), events: [], returnTo: { name: "map" } });
+      b.go({ name: "result", title: "うらモード ランク" + rank + " クリア（テスト）", ok: true, lines: window.__otoUraLines(rank, true), events: [], returnTo: { name: "map" }, ura: window.__otoUraInfo(rank) });
     }, 40);
   }
   function sceneSection(box) {
