@@ -121,7 +121,7 @@
   };
   /* canvas や 箱の 中の 座標から 画面の 座標へ */
   FX.inside = function (node, u, v) { var r = rect(node); return r ? [r.x + r.w * u, r.y + r.h * v] : [0, 0]; };
-  FX.word = function (x, y, txt, color, sz) { add({ k: "text", txt: txt, x: x, y: y, vy: -46, s: sz || 26, c: color || "#fde047", line: "#7c2d12", pop: true, life: 0.95 }); };
+  FX.word = function (x, y, txt, color, sz) { var hw = (sz || 26) * txt.length * 0.55 + 6; x = Math.max(hw, Math.min(W.innerWidth - hw, x)); add({ k: "text", txt: txt, x: x, y: y, vy: -46, s: sz || 26, c: color || "#fde047", line: "#7c2d12", pop: true, life: 0.95 }); };
   function shake(n, px) { if (n && !FX.isLite()) anim(n, [0, -1, 1, -0.7, 0.6, -0.3, 0].map(function (k) { return { translate: k * (px || 6) + "px 0" }; }), { duration: 320 }); }
 
   /* ---------- 1) ボタン ---------- */
