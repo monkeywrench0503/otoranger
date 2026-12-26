@@ -550,6 +550,16 @@
     }
   }
   function playDialogue(lines, scene, done) {
+    var old = overlay && overlay.querySelector("[data-oto-talkskip]");
+    if (old) old.remove();
+    if (overlay && isTestMode()) {
+      var skipTalk = testButton("テスト：会話をとばす ▶▶", function () { dialogueQueue = []; advanceDialogue(); });
+      skipTalk.setAttribute("data-oto-talkskip", "");
+      skipTalk.style.cssText += ";position:absolute;right:8px;top:56px;z-index:99990";
+      overlay.appendChild(skipTalk);
+      var after = done;
+      done = function () { if (skipTalk.parentNode) skipTalk.parentNode.removeChild(skipTalk); if (after) after(); };
+    }
     dialoguePortrait = true;
     setScene(scene || "bench");
     dialogueQueue = lines.slice();
@@ -856,6 +866,13 @@
     });
     return out;
   }
+  function recallSlides() {
+    return [
+        { img: "assets/ending0-treasures.webp", text: "10この たからものと、こうちょうの たからを ならべて みた。これは ぜんぶ、どこかを さしている…。" },
+        { img: "assets/ending0-oldphoto.webp", text: "タイムカプセルの むかしの しゃしん。わかい バッハ先生と 子どもたちが、大きな 木の 下で わらって いる。" },
+        { img: "assets/ending0-jijibaba.webp", text: "ばば「この 木…グラウンドの 木だわ！ とおるくんは、ここに うめたのね！」" }
+    ];
+  }
   function digGenpu() {
     if (!hasGenpuKey()) {
       var found = genpuLocked();
@@ -877,11 +894,7 @@
       };
       actionEl.innerHTML = "";
       if (found) talk();
-      else storySlides([
-        { img: "assets/ending0-treasures.webp", text: "10この たからものと、こうちょうの たからを ならべて みた。これは ぜんぶ、どこかを さしている…。" },
-        { img: "assets/ending0-oldphoto.webp", text: "タイムカプセルの むかしの しゃしん。わかい バッハ先生と 子どもたちが、大きな 木の 下で わらって いる。" },
-        { img: "assets/ending0-jijibaba.webp", text: "ばば「この 木…グラウンドの 木だわ！ とおるくんは、ここに うめたのね！」" }
-      ], function () { genpuCinema("find", talk); });
+      else storySlides(recallSlides(), function () { genpuCinema("find", talk); });
       return;
     }
     var eps = episodes(getState()), ep = null;
@@ -900,9 +913,16 @@
   }
   /* ---------- エピソード0「はじまりの がくふ」の エンディング ---------- */
   /* スライド（え＋ぶん）。s.build が あれば そのばめんで そうさして から つぎへ */
-  function storySlides(slides, done) {
+  function isTestMode() { try { return !!(getState().settings || {}).beta; } catch (e) { return false; } }
+  function testButton(label, onClick) {
+    var b = el("button", "", label); b.type = "button";
+    b.style.cssText = "background:#db2777;color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 12px;font-weight:900;font-size:.8rem;font-family:inherit";
+    b.addEventListener("click", function (ev) { ev.stopPropagation(); onClick(); });
+    return b;
+  }
+  function storySlides(slides, done, start) {
     ensureAudio();
-    var root = el("div", "oto-epi"), i = 0, alive = true;
+    var root = el("div", "oto-epi"), i = Math.max(0, Math.min(start || 0, slides.length - 1)), alive = true;
     root.style.cssText = "position:absolute;inset:0;z-index:99995;background:#14091f;overflow-y:auto;text-align:center;color:#fff";
     overlay.appendChild(root);
     var wrap = el("div"); wrap.style.cssText = "min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;box-sizing:border-box";
@@ -926,6 +946,16 @@
       next.className = "wide-btn";
       if (s.build) { next.style.display = "none"; s.build(wrap, text, function () { next.style.display = ""; wrap.appendChild(next); }); }
       wrap.appendChild(next);
+      if (isTestMode()) {
+        var bar = el("div"); bar.setAttribute("data-oto-testbar", "");
+        bar.style.cssText = "position:sticky;top:0;order:-1;z-index:2;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap";
+        var no = el("span", "", "テスト " + (i + 1) + "/" + slides.length); no.style.cssText = "font-weight:900;font-size:.8rem;background:#000a;border-radius:999px;padding:4px 10px";
+        bar.appendChild(no);
+        if (i > 0) bar.appendChild(testButton("◀ まえの場面", function () { i--; show(); }));
+        bar.appendChild(testButton("つぎの場面 ▶▶", function () { i++; if (i >= slides.length) finish(); else show(); }));
+        bar.appendChild(testButton("✕ ぬける", finish));
+        wrap.appendChild(bar);
+      }
     }
     show();
   }
@@ -1001,7 +1031,7 @@
     draw();
     [view, msg, pad].forEach(function (n) { wrap.appendChild(n); });
   }
-  function epilogue(done) {
+  function epilogue(done, start) {
     var gold = 0;
     try { gold = window.__otoExtra.meta.gold(); } catch (e) {}
     var A = "assets/ending0-";
@@ -1027,7 +1057,7 @@
         try { window.__otoExtra.meta.setFlag("epilogue"); } catch (e) {}
         ok();
       } }
-    ], done);
+    ], done, start);
   }
 
   /* ---------- 木の下の げんぷ：この ものがたりの しゅうたいせい（だいえんしゅつ） ---------- */
@@ -2745,12 +2775,27 @@
       if (ep) playDialogue(ep.lines.slice(), "story", function () { showMenu(); });
       else showEpisodes();
     },
-    epilogue: function () {
+    epilogue: function (start) {
       closeOverlay();
       patchBench({ met: true, finalFormSeen: true });
       openOverlay();
       actionEl.innerHTML = "";
-      epilogue(function () { showMenu(); });
+      epilogue(function () { showMenu(); }, start || 0);
+    },
+    /* テストモード：場面を 1つずつ ひらく */
+    recall: function (start) {
+      closeOverlay();
+      patchBench({ met: true, finalFormSeen: true });
+      openOverlay();
+      actionEl.innerHTML = "";
+      storySlides(recallSlides(), function () { showMenu(); }, start || 0);
+    },
+    cinema: function (mode) {
+      closeOverlay();
+      patchBench({ met: true, finalFormSeen: true });
+      openOverlay();
+      actionEl.innerHTML = "";
+      genpuCinema(mode, function () { showMenu(); });
     },
     teaTalk: function () {
       closeOverlay();
