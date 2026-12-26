@@ -469,6 +469,14 @@
     ".oto-game-status{font-weight:900;color:#7c2d12;background:#ffedd5;border-radius:999px;padding:.15rem .7rem;font-size:.85rem}",
     ".oto-game-body{display:flex;flex-direction:column;gap:.55rem}",
     ".oto-game-canvas{width:100%;height:auto;border-radius:1rem;border:3px solid #451a03;touch-action:none;background:#312e81}",
+    /* おんぷ がったい：1画面に ぜんぶ 入れる */
+    "#oto-bench-overlay.oto-compact .dialogue{display:none}",
+    "#oto-bench-overlay.oto-compact .panel{top:0;justify-content:flex-start;padding-top:calc(.4rem + env(safe-area-inset-top,0px))}",
+    "#oto-bench-overlay.oto-compact .oto-game{max-height:100%;padding:.5rem;gap:.3rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-body{gap:.3rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-canvas{width:min(100%,calc((100vh - 265px) * .75));width:min(100%,calc((100dvh - 265px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .75));align-self:center}",
+    "#oto-bench-overlay.oto-compact .wide-btn{padding:.35rem;font-size:.85rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-note{margin:0;font-size:.8rem}",
     ".oto-game-row{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}",
     ".oto-game-chip{border:3px solid #451a03;border-radius:999px;background:#fff7ed;color:#7c2d12;font-weight:900;padding:.3rem .8rem;cursor:pointer;font-family:inherit}",
     ".oto-game-chip.on{background:#7c3aed;color:#fff}",
@@ -1114,7 +1122,8 @@
     var digImg = document.createElement("img"); digImg.className = "digimg"; digImg.alt = "グラウンドの木の下で、みんなで穴を掘っている"; digImg.draggable = false;
     digImg.onload = function () { root.classList.add("hasimg"); };
     digImg.onerror = function () { if (digImg.parentNode) digImg.parentNode.removeChild(digImg); root.classList.remove("hasimg"); };
-    digImg.src = imgSrc("genpu-dig-v26.webp");
+    digImg.onerror = function () { digImg.onerror = function () { if (digImg.parentNode) digImg.parentNode.removeChild(digImg); root.classList.remove("hasimg"); }; digImg.src = "assets/genpu-dig-temp.webp"; };
+    digImg.src = "assets/genpu2-dig.webp";
     root.appendChild(digImg);
     root.appendChild(tree); root.appendChild(ground); root.appendChild(crew); root.appendChild(rays); root.appendChild(stage);
     root.appendChild(flash); root.appendChild(cap); root.appendChild(skip);
@@ -1178,28 +1187,78 @@
         });
       }, 2200);
     }
-    function boxScene() {
-      crew.style.display = "none"; hush(); doFlash(); shake(); rays.classList.add("on");
-      [55, 59, 62, 67, 71, 74, 79].forEach(function (m, k) { playNote(m, k * 0.11, 1.4); });
+    /* かぎの かかった はこ（あたらしい 絵が とどくまでの 絵。ひからない） */
+    function lockedChestSvg() {
+      return '<svg viewBox="0 0 240 190" width="100%" role="img" aria-label="かぎの かかった ふるい はこ">' +
+        '<ellipse cx="120" cy="172" rx="112" ry="14" fill="#000" opacity=".45"/>' +
+        '<path d="M28 80 Q28 30 120 30 Q212 30 212 80 Z" fill="#6b3f1d" stroke="#2a1606" stroke-width="4"/>' +
+        '<rect x="28" y="80" width="184" height="88" rx="6" fill="#7c4a22" stroke="#2a1606" stroke-width="4"/>' +
+        '<path d="M28 108H212M28 138H212" stroke="#5a3214" stroke-width="3"/>' +
+        '<g fill="#57534e" stroke="#292524" stroke-width="3"><rect x="50" y="36" width="18" height="132"/><rect x="172" y="36" width="18" height="132"/><rect x="28" y="76" width="184" height="12"/></g>' +
+        '<g fill="#a8a29e"><circle cx="59" cy="96" r="3"/><circle cx="181" cy="96" r="3"/><circle cx="59" cy="156" r="3"/><circle cx="181" cy="156" r="3"/></g>' +
+        '<path d="M104 104 V92 a16 16 0 0 1 32 0 V104" fill="none" stroke="#d6d3d1" stroke-width="7"/>' +
+        '<rect x="96" y="102" width="48" height="42" rx="7" fill="#b7791f" stroke="#451a03" stroke-width="3"/>' +
+        '<circle cx="120" cy="118" r="6" fill="#1c1917"/><path d="M117 120h6l3 14h-12z" fill="#1c1917"/>' +
+        '<path d="M36 46q10-8 22-6M196 160q8-2 12-8" stroke="#8b5e34" stroke-width="5" fill="none"/>' +
+        '</svg>';
+    }
+    function showChest(src, alt, width) {
       stage.innerHTML = "";
-      if (mode === "open") { var bo = document.createElement("img"); bo.src = "assets/ending0-boxopen.webp"; bo.alt = "あいた はこから ひかりが あふれている"; bo.style.cssText = "max-width:92%;max-height:68%;border-radius:16px;box-shadow:0 0 30px #fde047"; bo.onerror = function () { stage.innerHTML = ""; stage.appendChild(el("div", "box", "📦")); }; stage.appendChild(bo); }
-      else stage.appendChild(el("div", "box", "📦"));
-      sparkles(10);
+      var holder = el("div");
+      holder.style.cssText = "width:" + width + ";max-width:420px;margin-bottom:18vh;animation:oto-gp-rise 1s ease-out both";
+      var im = document.createElement("img"); im.alt = alt;
+      im.style.cssText = "display:block;width:100%;max-height:66vh;object-fit:contain;border-radius:16px";
+      im.onerror = function () { holder.innerHTML = lockedChestSvg(); };
+      im.src = src; holder.appendChild(im); stage.appendChild(holder);
+    }
+    function dim() { if (digImg.parentNode) digImg.style.filter = "brightness(.35)"; crew.style.display = "none"; }
+    /* はこを 見つける：ここでは まだ ひからせない */
+    function findScene() {
+      hush(); shake(); thud(24);
+      var found = new Image();
+      found.onload = function () {
+        if (!alive) return;
+        if (digImg.parentNode) { digImg.onload = null; digImg.onerror = null; digImg.src = found.src; }
+        say("土の 中から、ふるい はこが あらわれた！", lockedScene);
+      };
+      found.onerror = function () { if (!alive) return; dim(); showChest("assets/genpu2-locked.webp", "土の 中から でてきた はこ", "72%"); say("土の 中から、ふるい はこが あらわれた！", lockedScene); };
+      found.src = "assets/genpu2-found.webp";
+    }
+    function lockedScene() {
+      hush(); dim();
+      showChest("assets/genpu2-locked.webp", "じょうまえの かかった ふるい はこ", "90%");
+      shake(); thud(38); playNote(33, 0.25, 0.3);
+      T(function () { say("ガチャ… ガチャ…。しっかり カギが かかっていて、あかない！", finish); }, 700);
+    }
+    /* かぎで あける：ひかるのは ここから */
+    function openScene() {
+      crew.style.display = "none"; hush();
+      showChest("assets/genpu2-locked.webp", "じょうまえの かかった ふるい はこ", "90%");
       T(function () {
-        if (mode === "find") { say("ふるい はこが でてきた！ …でも、しっかり カギが かかっている。", finish); return; }
-        say("ひみつの かぎを さしこむと… カチャッ！ はこから まぶしい ひかりが あふれだした…！", function () {
-          hush(); doFlash(); shake();
-          [48, 52, 55, 60].forEach(function (m) { playNote(m, 0, 2.4); });
-          stage.innerHTML = ""; T(scrollScene, 500);
+        say("ひみつの かぎを、かぎあなに さしこむと…", function () {
+          hush(); shake(); thud(50); playNote(62, 0.15, 0.2);
+          T(function () {
+            doFlash(); shake(); rays.classList.add("on"); sparkles(16);
+            [55, 59, 62, 67, 71, 74, 79].forEach(function (m, k) { playNote(m, k * 0.11, 1.4); });
+            stage.innerHTML = "";
+            var bo = document.createElement("img"); bo.src = "assets/ending0-boxopen.webp"; bo.alt = "あいた はこから ひかりが あふれている";
+            bo.style.cssText = "max-width:92%;max-height:68%;border-radius:16px;box-shadow:0 0 30px #fde047;animation:oto-gp-rise 1.2s ease-out both";
+            stage.appendChild(bo);
+            T(function () {
+              say("カチャッ！ はこから まぶしい ひかりが あふれだした…！", function () {
+                hush(); doFlash(); stage.innerHTML = ""; T(scrollScene, 500);
+              });
+            }, 900);
+          }, 700);
         });
-      }, 1700);
+      }, 800);
     }
     function dig(k) {
       var notesLow = [36, 34, 31];
       if (k >= 3) {
         shake(); thud(26); doFlash();
         T(function () {
-          say("コツン…！ なにか かたい ものに あたった。", boxScene);
+          say("コツン…！ なにか かたい ものに あたった。", findScene);
         }, 500);
         return;
       }
@@ -1207,7 +1266,7 @@
       shake(); thud(notesLow[k]);
       T(function () { dig(k + 1); }, 950);
     }
-    if (mode === "open") { digImg.onload = null; if (digImg.parentNode) digImg.parentNode.removeChild(digImg); root.classList.remove("hasimg"); tree.style.display = "none"; ground.style.display = "none"; boxScene(); return; }
+    if (mode === "open") { digImg.onload = null; if (digImg.parentNode) digImg.parentNode.removeChild(digImg); root.classList.remove("hasimg"); tree.style.display = "none"; ground.style.display = "none"; openScene(); return; }
     say("グラウンドの 木の した。とおるくんが うめた ばしょを、オトレンジャーの みんなで ほってみよう！", function () { hush(); T(function () { dig(0); }, 300); });
   }
   function uraEpisodes(s, bench) {
@@ -1353,6 +1412,7 @@
   function gamePanel(title, instruction, help, key, noReopen) {
     dialoguePortrait = false;
     clearGame();
+    if (overlay) overlay.classList.remove("oto-compact");
     setScene("rooftop");
     showLine("ユキプリンセス", instruction);
     nextEl.style.display = "none";
@@ -1389,7 +1449,7 @@
       else card.style.display = "none";
     }
     wrap.appendChild(body);
-    var back = menuButton("← おくじょうメニューへ", "", "#57534e", function () { clearGame(); showRooftop(); });
+    var back = menuButton("← おくじょうメニューへ", "", "#57534e", function () { clearGame(); if (overlay) overlay.classList.remove("oto-compact"); showRooftop(); });
     back.className = "wide-btn";
     wrap.appendChild(back);
     actionEl.appendChild(wrap);
@@ -2280,13 +2340,14 @@
        "下の きゅうふを おしてから おとすと つかえるよ。8かい がったいすると 1つ もらえるよ（3つまで）。",
        "あかい せんの 上に おんぷが のこると おしまい。たかい てんを めざそう！"],
       "suika");
+    overlay.classList.add("oto-compact");
     var W = 360, H = 480, LINE = 76;
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H; canvas.className = "oto-game-canvas";
     canvas.setAttribute("aria-label", "おんぷを おとして くっつける ゲーム");
     var msg = el("p", "oto-game-note", "おとす ばしょを えらんでね"), after = el("div");
     var tray = el("div");
-    tray.style.cssText = "display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0;min-height:66px";
+    tray.style.cssText = "display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0;min-height:58px";
     ui.body.appendChild(canvas); ui.body.appendChild(tray); ui.body.appendChild(msg); ui.body.appendChild(after);
     var ctx = canvas.getContext("2d");
     var balls = [], score = 0, best = 0, aimX = W / 2, cool = 0, over = false, danger = 0, aiming = false, last = 0, acc = 0, pops = [];
@@ -2302,8 +2363,8 @@
       stock.forEach(function (lv, i) {
         var bt = el("button"), c = document.createElement("canvas"), t = el("span", "", REST_NAME[lv]);
         bt.type = "button"; bt.setAttribute("data-rest", lv); bt.setAttribute("aria-pressed", sel === i ? "true" : "false");
-        bt.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;border-radius:12px;border:3px solid " + (sel === i ? "#db2777" : "#a8a29e") + ";background:" + (sel === i ? "#fce7f3" : "#fff");
-        c.width = 88; c.height = 88; c.style.width = "40px"; c.style.height = "40px";
+        bt.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:0;padding:2px 6px;border-radius:12px;border:3px solid " + (sel === i ? "#db2777" : "#a8a29e") + ";background:" + (sel === i ? "#fce7f3" : "#fff");
+        c.width = 88; c.height = 88; c.style.width = "34px"; c.style.height = "34px";
         suikaRestDraw(c.getContext("2d"), lv, 44, 44, 42);
         t.style.cssText = "font-size:10px;font-weight:900;color:#44403c";
         bt.appendChild(c); bt.appendChild(t);
