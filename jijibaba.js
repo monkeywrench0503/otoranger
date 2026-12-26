@@ -470,13 +470,25 @@
     ".oto-game-body{display:flex;flex-direction:column;gap:.55rem}",
     ".oto-game-canvas{width:100%;height:auto;border-radius:1rem;border:3px solid #451a03;touch-action:none;background:#312e81}",
     /* おんぷ がったい：1画面に ぜんぶ 入れる */
-    "#oto-bench-overlay.oto-compact .dialogue{display:none}",
-    "#oto-bench-overlay.oto-compact .panel{top:0;justify-content:flex-start;padding-top:calc(.4rem + env(safe-area-inset-top,0px))}",
-    "#oto-bench-overlay.oto-compact .oto-game{max-height:100%;padding:.5rem;gap:.3rem}",
+    "#oto-bench-overlay.oto-compact .panel{top:0;justify-content:flex-start;gap:.35rem;padding-top:calc(1rem + env(safe-area-inset-top,0px));padding-bottom:calc(.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}",
+    "#oto-bench-overlay.oto-compact .dialogue{min-height:0;padding:.55rem .7rem .35rem;border-width:3px;flex:none}",
+    "#oto-bench-overlay.oto-compact .speaker{font-size:.75rem;top:-.85rem;padding:.05rem .7rem;border-width:2px}",
+    "#oto-bench-overlay.oto-compact .line{font-size:.76rem;line-height:1.4;margin:0}",
+    "#oto-bench-overlay.oto-compact .next,#oto-bench-overlay.oto-compact .speaker-img{display:none}",
+    "#oto-bench-overlay.oto-compact .panel>div:last-child{flex:1 1 0;min-height:0;gap:.35rem!important}",
+    "#oto-bench-overlay.oto-compact .oto-game{flex:1 1 0;min-height:0;max-height:none;padding:.45rem;gap:.25rem}",
+    "#oto-bench-overlay.oto-compact .oto-game>*,#oto-bench-overlay.oto-compact .oto-game-body>*{flex-shrink:0;margin-top:0;margin-bottom:0}",
     "#oto-bench-overlay.oto-compact .oto-game-body{gap:.3rem}",
-    "#oto-bench-overlay.oto-compact .oto-game-canvas{width:min(100%,calc((100vh - 265px) * .75));width:min(100%,calc((100dvh - 265px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .75));align-self:center}",
-    "#oto-bench-overlay.oto-compact .wide-btn{padding:.35rem;font-size:.85rem}",
-    "#oto-bench-overlay.oto-compact .oto-game-note{margin:0;font-size:.8rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-head{gap:.3rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-title{font-size:.85rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-status{font-size:.75rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-help-btn{font-size:.72rem;padding:0 .5rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-legend{font-size:.7rem;padding:.05rem .45rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-chip{font-size:.75rem;padding:.1rem .55rem;border-width:2px}",
+    "#oto-bench-overlay.oto-compact .wide-btn{padding:.35rem;font-size:.85rem;flex:none}",
+    "#oto-bench-overlay.oto-compact .oto-game-note{margin:0;font-size:.74rem;line-height:1.35}",
+    "#oto-bench-overlay.oto-compact .oto-game-row{gap:.25rem}",
+    "#oto-bench-overlay.oto-compact .oto-game-row .oto-game-chip{min-height:2.1rem;padding:.1rem .4rem;font-size:.72rem;box-shadow:none}",
     ".oto-game-row{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}",
     ".oto-game-chip{border:3px solid #451a03;border-radius:999px;background:#fff7ed;color:#7c2d12;font-weight:900;padding:.3rem .8rem;cursor:pointer;font-family:inherit}",
     ".oto-game-chip.on{background:#7c3aed;color:#fff}",
@@ -488,12 +500,12 @@
     ".oto-game-help-btn{border:3px solid #451a03;border-radius:999px;background:#fef3c7;color:#7c2d12;font-weight:900;padding:.1rem .7rem;cursor:pointer;font-family:inherit;font-size:.85rem}",
     ".oto-game-note{font-weight:800;color:#57534e;font-size:.85rem;text-align:center;line-height:1.5}",
     ".oto-escape-board{display:grid;gap:4px;background:linear-gradient(180deg,#1e1b4b,#581c87);border:4px solid #facc15;border-radius:1rem;padding:8px}",
-    ".oto-escape-cell{aspect-ratio:1;background:rgba(255,255,255,.14);border-radius:.6rem;display:flex;align-items:center;justify-content:center}",
-    ".oto-escape-note{width:92%;height:92%;border:3px solid #fff;border-radius:50%;color:#fff;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 10px rgba(0,0,0,.4)}",
+    ".oto-escape-cell{min-width:0;min-height:0;aspect-ratio:1;background:rgba(255,255,255,.14);border-radius:.6rem;display:flex;align-items:center;justify-content:center}",
+    ".oto-escape-note{min-width:0;min-height:0;padding:0;width:92%;height:92%;border:3px solid #fff;border-radius:50%;color:#fff;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 10px rgba(0,0,0,.4)}",
     ".oto-escape-note.shake{animation:oto-shake .4s ease-in-out}",
     "@keyframes oto-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}",
-    ".oto-match-board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:linear-gradient(180deg,#fdf4ff,#fae8ff);border:4px solid #d946ef;border-radius:1rem;padding:8px}",
-    ".oto-match-note{aspect-ratio:1;border:3px solid rgba(255,255,255,.9);border-radius:.8rem;color:#fff;font-weight:900;font-size:1.35rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 8px rgba(0,0,0,.25)}",
+    ".oto-match-board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:linear-gradient(180deg,#fdf4ff,#fae8ff);border:4px solid #d946ef;border-radius:1rem;padding:8px}",
+    ".oto-match-note{min-width:0;min-height:0;padding:0;aspect-ratio:1;border:3px solid rgba(255,255,255,.9);border-radius:.8rem;color:#fff;font-weight:900;font-size:1.35rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 8px rgba(0,0,0,.25)}",
     ".oto-match-note.sel{outline:4px solid #451a03;transform:scale(1.08)}",
     ".oto-match-note.clear{filter:brightness(1.7);transform:scale(1.18)}",
     ".oto-monster-stage{position:relative;height:340px;overflow:hidden;border-radius:1rem;border:4px solid #451a03;background:radial-gradient(ellipse at 50% 38%,#fde68a 0,#7c3aed 42%,#1e1b4b 78%);touch-action:manipulation}",
@@ -958,18 +970,12 @@
       next.className = "wide-btn";
       if (s.build) { next.style.display = "none"; s.build(wrap, text, function () { next.style.display = ""; wrap.appendChild(next); }); }
       wrap.appendChild(next);
-      /* しゃしんの 場面：画面いっぱい。タップで 文字と ボタンを かくせる */
+      /* しゃしんの 場面：上に 大きく、下に 文字と ボタン */
       if (s.photo && img && img.parentNode) {
         root.classList.add("oto-photo");
-        wrap.style.cssText = "position:relative;height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box";
-        img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain";
-        Array.prototype.forEach.call(wrap.children, function (n) { if (n !== img) { n.style.position = "relative"; n.style.alignSelf = "center"; n.style.maxWidth = "420px"; n.style.width = "100%"; } });
-        text.style.padding = "4px 10px"; text.style.fontSize = ".9rem"; text.style.background = "rgba(255,255,255,.9)";
-        var hidden = false;
-        img.addEventListener("click", function () {
-          hidden = !hidden;
-          Array.prototype.forEach.call(wrap.children, function (n) { if (n !== img) n.style.visibility = hidden ? "hidden" : ""; });
-        });
+        wrap.style.cssText = "height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box";
+        img.style.cssText = "flex:1 1 0;min-height:0;width:100%;object-fit:contain";
+        Array.prototype.forEach.call(wrap.children, function (n) { if (n !== img) n.style.flexShrink = "0"; });
       }
       if (isTestMode()) {
         var bar = el("div"); bar.setAttribute("data-oto-testbar", "");
@@ -1070,7 +1076,7 @@
       { img: A + "jijibaba.webp", text: "じじ「ひとりの うたじゃ ない。みんなの うたに なったんじゃな。」" },
       { img: A + "everyone.webp", big: true, photo: true, text: "むかしの しゃしんと おなじ ように、大きな 木の 下で、みんなで もう一ど！",
         build: function (w, t, ok) { w.appendChild(saveButton(A + "everyone.webp", "otoranger-minna.jpg")); ok(); } },
-      { img: A + "group3.webp", big: true, photo: true, optional: true, text: "はい、チーズ！（しゃしんを タップすると 文字が かくれるよ）",
+      { img: A + "group3.webp", big: true, photo: true, optional: true, text: "はい、チーズ！",
         build: function (w, t, ok) { w.appendChild(saveButton(A + "group3.webp", "otoranger-minna2.jpg")); ok(); } },
       { text: "", last: "がくえんに もどる", build: function (w, t, ok) {
         t.style.display = "none";
@@ -1432,7 +1438,7 @@
   function gamePanel(title, instruction, help, key, noReopen) {
     dialoguePortrait = false;
     clearGame();
-    if (overlay) overlay.classList.remove("oto-compact");
+    if (overlay) overlay.classList.add("oto-compact");
     setScene("rooftop");
     showLine("ユキプリンセス", instruction);
     nextEl.style.display = "none";
@@ -1471,9 +1477,39 @@
     wrap.appendChild(body);
     var back = menuButton("← おくじょうメニューへ", "", "#57534e", function () { clearGame(); if (overlay) overlay.classList.remove("oto-compact"); showRooftop(); });
     back.className = "wide-btn";
-    wrap.appendChild(back);
     actionEl.appendChild(wrap);
+    actionEl.appendChild(back);
+    watchFit(wrap, body);
     return api;
+  }
+  /* ばんめんを ちぢめて、スクロールしないで ぜんぶ 見えるように する */
+  function fitGame(wrap, body) {
+    if (!wrap.isConnected || body.style.display === "none") return;
+    var t = body.querySelector(".oto-game-canvas,.oto-escape-board,.oto-match-board,.oto-monster-stage");
+    if (!t) return;
+    var stage = t.classList.contains("oto-monster-stage");
+    if (stage) t.style.height = ""; else t.style.width = "";
+    for (var i = 0; i < 3; i++) {
+      var over = wrap.scrollHeight - wrap.clientHeight;
+      if (over <= 0) return;
+      var r = t.getBoundingClientRect();
+      if (stage) t.style.height = Math.max(170, r.height - over - 1) + "px";
+      else {
+        t.style.alignSelf = "center";
+        t.style.width = Math.max(180, Math.floor(r.width * (r.height - over - 1) / r.height)) + "px";
+      }
+    }
+  }
+  function watchFit(wrap, body) {
+    if (!window.ResizeObserver) return;
+    var waiting = false;
+    var ro = new ResizeObserver(function () {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(function () { waiting = false; fitGame(wrap, body); });
+    });
+    ro.observe(wrap);
+    ro.observe(body);
   }
   function gameButton(label, color, onClick) {
     var b = menuButton(label, "", color, onClick);
@@ -1798,7 +1834,7 @@
     var notes = conf.notes.map(function (n, i) { return { id: i, x: n[0], y: n[1], dir: n[2], out: false }; });
     var misses = 0;
     var board = el("div", "oto-escape-board");
-    board.style.gridTemplateColumns = "repeat(" + conf.size + ", 1fr)";
+    board.style.gridTemplateColumns = "repeat(" + conf.size + ", minmax(0,1fr))";
     ui.body.appendChild(board);
     function exitAt(x, y, dir) {
       return conf.exits.some(function (e) { return e.x === x && e.y === y && e.dir === dir; });
@@ -2360,7 +2396,6 @@
        "下の きゅうふを おしてから おとすと つかえるよ。8かい がったいすると 1つ もらえるよ（3つまで）。",
        "あかい せんの 上に おんぷが のこると おしまい。たかい てんを めざそう！"],
       "suika");
-    overlay.classList.add("oto-compact");
     var W = 360, H = 480, LINE = 76;
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H; canvas.className = "oto-game-canvas";
@@ -2564,6 +2599,7 @@
   function showRooftop() {
     dialoguePortrait = false;
     clearGame();
+    if (overlay) overlay.classList.remove("oto-compact");
     var st = getState();
     var princesses = rescuedPrincesses(st);
     setScene("rooftop");
