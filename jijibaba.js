@@ -1108,6 +1108,7 @@
         "@keyframes oto-gp-dig{0%,100%{transform:rotate(0)}50%{transform:translateY(6px) rotate(-14deg)}}",
         ".oto-gp .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}",
         ".oto-gp .cap{position:absolute;left:4%;right:4%;bottom:5%;background:rgba(255,255,255,.96);color:#1f2937;border:3px solid #fbbf24;border-radius:20px;padding:14px 16px;font-weight:900;font-size:1.05rem;line-height:1.7;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}",
+        ".oto-gp .cap.up{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}",
         ".oto-gp .cap small{display:block;margin-top:4px;color:#b45309;font-size:.75rem;animation:oto-gp-blink 1s infinite}",
         ".oto-gp .skip{position:absolute;right:10px;top:10px;z-index:3;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 12px;font-weight:900;font-size:.8rem;font-family:inherit}",
         ".oto-gp.shake{animation:oto-gp-shake .35s}",
@@ -1163,7 +1164,7 @@
       cap.innerHTML = ""; cap.appendChild(document.createTextNode(text)); cap.appendChild(el("small", "", "▼ タップ"));
       cap.style.display = "block"; waitCb = next;
     }
-    function hush() { cap.style.display = "none"; waitCb = null; }
+    function hush() { cap.style.display = "none"; cap.classList.remove("up"); waitCb = null; }
     root.addEventListener("click", function () { if (waitCb) { var f = waitCb; waitCb = null; f(); } });
     function doFlash() { flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on"); }
     function shake() { root.classList.remove("shake"); void root.offsetWidth; root.classList.add("shake"); }
@@ -1246,6 +1247,7 @@
         if (!alive) return;
         if (digImg.parentNode) { digImg.onload = null; digImg.onerror = null; digImg.src = found.src; }
         say("土の 中から、ふるい はこが あらわれた！", lockedScene);
+        cap.classList.add("up"); /* はこが かくれないように 上へ */
       };
       found.onerror = function () { if (!alive) return; dim(); showChest("assets/genpu2-locked.webp", "土の 中から でてきた はこ", "72%"); say("土の 中から、ふるい はこが あらわれた！", lockedScene); };
       found.src = "assets/genpu2-found.webp";
