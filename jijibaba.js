@@ -667,7 +667,9 @@
     menu.appendChild(menuButton("🍙 おやつをもらう", "みんなのHPが +15 かいふくするよ", "#ea580c", giveSnack));
     menu.appendChild(menuButton("🌸 むかしばなしをきく", unread ? "あたらしいはなしが " + unread + "つ あるよ！" : "バッハこうちょうと おかあさんのはなし", "#7c3aed", showEpisodes));
     if (uraOpen(s) && !ura4Found() && genpuReady()) {
-      menu.appendChild(menuButton(hasGenpuKey() ? "🗝 ほりだした はこを あける" : genpuLocked() ? "🧰 ほりだした はこ" : genpuMissing().length ? "🔍 うめた 場しょを かんがえる" : "🌳 グラウンドの 木の したを ほる", hasGenpuKey() ? "ひみつの かぎを つかおう！" : genpuLocked() ? "カギが かかっている…ばいてんを のぞいてみよう" : genpuMissing().length ? "たからばこ " + (s.chests || []).length + "/" + CHESTS.length + "・こうちょうの たから " + giftCount() + "/3" : "とおるくんが うめた はこが ありそう…", "#15803d", digGenpu));
+      var digButton = menuButton(hasGenpuKey() ? "🗝 ほりだした はこを あける" : genpuLocked() ? "🧰 ほりだした はこ" : genpuMissing().length ? "🔍 うめた 場しょを かんがえる" : "🌳 グラウンドの 木の したを ほる", hasGenpuKey() ? "ひみつの かぎを つかおう！" : genpuLocked() ? "カギが かかっている…ばいてんを のぞいてみよう" : genpuMissing().length ? "たからばこ " + (s.chests || []).length + "/" + CHESTS.length + "・こうちょうの たから " + giftCount() + "/3" : "とおるくんが うめた はこが ありそう…", "#15803d", digGenpu);
+      digButton.style.gridColumn = "1 / -1";
+      menu.insertBefore(digButton, menu.firstChild);
     }
     menu.appendChild(menuButton("🗺 たからさがしのヒント", "たからもの " + chestCount + "/" + CHESTS.length + "・おもいでヒント", "#0284c7", giveHint));
     actionEl.appendChild(menu);
@@ -941,9 +943,11 @@
       var s = slides[i];
       wrap.innerHTML = ""; root.scrollTop = 0;
       var img = null;
+      root.classList.remove("oto-photo");
+      wrap.style.cssText = "min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;box-sizing:border-box";
       if (s.img) {
         img = document.createElement("img"); img.alt = ""; img.src = s.img;
-        img.style.cssText = "width:auto;max-width:100%;max-height:" + (s.build && !s.big ? "34vh" : "56vh") + ";border-radius:16px;object-fit:contain";
+        img.style.cssText = "width:auto;max-width:100%;max-height:" + (s.build && !s.big ? "34vh" : s.build ? "min(62vh, calc(100vh - 260px))" : "62vh") + ";border-radius:16px;object-fit:contain";
         img.onerror = function () { if (s.optional) { slides.splice(i, 1); show(); } else if (img.parentNode) img.parentNode.removeChild(img); };
         wrap.appendChild(img);
       }
@@ -954,6 +958,19 @@
       next.className = "wide-btn";
       if (s.build) { next.style.display = "none"; s.build(wrap, text, function () { next.style.display = ""; wrap.appendChild(next); }); }
       wrap.appendChild(next);
+      /* しゃしんの 場面：画面いっぱい。タップで 文字と ボタンを かくせる */
+      if (s.photo && img && img.parentNode) {
+        root.classList.add("oto-photo");
+        wrap.style.cssText = "position:relative;height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box";
+        img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain";
+        Array.prototype.forEach.call(wrap.children, function (n) { if (n !== img) { n.style.position = "relative"; n.style.alignSelf = "center"; n.style.maxWidth = "420px"; n.style.width = "100%"; } });
+        text.style.padding = "4px 10px"; text.style.fontSize = ".9rem"; text.style.background = "rgba(255,255,255,.9)";
+        var hidden = false;
+        img.addEventListener("click", function () {
+          hidden = !hidden;
+          Array.prototype.forEach.call(wrap.children, function (n) { if (n !== img) n.style.visibility = hidden ? "hidden" : ""; });
+        });
+      }
       if (isTestMode()) {
         var bar = el("div"); bar.setAttribute("data-oto-testbar", "");
         bar.style.cssText = "position:sticky;top:0;order:-1;z-index:2;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap";
@@ -1046,14 +1063,14 @@
     storySlides([
       { img: A + "sounds.webp", big: true, text: "10この たからものが、ひとつずつ 音に なって、がくふの まわりを まわりだした。",
         build: function (w, t, ok) { [60, 62, 64, 65, 67, 69, 71, 72, 74, 76].forEach(function (m, k) { playNote(m, k * 0.3, 0.9); }); ok(); } },
-      { img: A + "gifts.webp", text: "でも、ひくい こえが ひとつ 足りない。こうちょうに、3つの たからを とどけよう。", build: buildGifts },
+      { img: A + "gifts.webp", big: true, text: "でも、ひくい こえが ひとつ 足りない。こうちょうに、3つの たからを とどけよう。", build: buildGifts },
       { img: A + "bachsing.webp", text: "こうちょうが 目を とじて、うたいだした。ずっと 出なかった こえが、もどって きた。" },
       { text: "さいごの 1ぎょうは、きみが ひいて うめよう。", build: buildLastLine },
       { img: A + "rooftop.webp", text: "おくじょうの プリンセスたちの うたも、かさなった。" },
       { img: A + "jijibaba.webp", text: "じじ「ひとりの うたじゃ ない。みんなの うたに なったんじゃな。」" },
-      { img: A + "everyone.webp", big: true, text: "むかしの しゃしんと おなじ ように、大きな 木の 下で、みんなで もう一ど！",
+      { img: A + "everyone.webp", big: true, photo: true, text: "むかしの しゃしんと おなじ ように、大きな 木の 下で、みんなで もう一ど！",
         build: function (w, t, ok) { w.appendChild(saveButton(A + "everyone.webp", "otoranger-minna.jpg")); ok(); } },
-      { img: A + "group3.webp", big: true, optional: true, text: "はい、チーズ！",
+      { img: A + "group3.webp", big: true, photo: true, optional: true, text: "はい、チーズ！（しゃしんを タップすると 文字が かくれるよ）",
         build: function (w, t, ok) { w.appendChild(saveButton(A + "group3.webp", "otoranger-minna2.jpg")); ok(); } },
       { text: "", last: "がくえんに もどる", build: function (w, t, ok) {
         t.style.display = "none";
@@ -1093,12 +1110,14 @@
         ".oto-gp .rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,rgba(253,224,71,.55) 0 6deg,rgba(253,224,71,0) 6deg 18deg);animation:oto-gp-spin 9s linear infinite;opacity:0;transition:opacity 1.2s;mask-image:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 55%)}",
         ".oto-gp .rays.on{opacity:1}",
         ".oto-gp .box{font-size:7rem;filter:drop-shadow(0 0 30px #fde047);animation:oto-gp-rise 1.6s ease-out both}",
-        ".oto-gp .scroll{text-align:center;animation:oto-gp-rise 1.8s ease-out both}",
+        ".oto-gp .stage .scroll .paper{box-sizing:border-box}",
+        ".oto-gp .stage .scroll .paper img{width:auto;max-width:100%;max-height:calc(100dvh - 330px);margin:0 auto}",
+        ".oto-gp .scroll{margin-bottom:90px;text-align:center;animation:oto-gp-rise 1.8s ease-out both}",
         ".oto-gp .scroll .ttl{font-size:1.6rem;font-weight:900;color:#fde68a;text-shadow:0 0 18px #f59e0b,0 2px 0 #92400e;margin-bottom:8px}",
         ".oto-gp .paper{background:#fef3c7;border:4px solid #b45309;border-radius:12px;padding:10px 8px;box-shadow:0 0 40px 8px rgba(253,224,71,.65);width:min(92vw,340px)}",
         ".oto-gp .blank{animation:oto-gp-glow 1.4s ease-in-out infinite}",
         ".oto-gp .spark{position:absolute;font-size:1.4rem;animation:oto-gp-float 3.2s linear infinite;opacity:0}",
-        ".oto-gp .banner{position:absolute;left:0;right:0;top:18%;text-align:center;font-size:2rem;font-weight:900;color:#fde047;text-shadow:0 0 20px #f59e0b,0 3px 0 #92400e;animation:oto-gp-pop 1s ease-out both}",
+        ".oto-gp .banner{position:absolute;left:0;right:0;top:calc(2% + env(safe-area-inset-top,0px));text-align:center;font-size:1.45rem;z-index:2;font-weight:900;color:#fde047;text-shadow:0 0 20px #f59e0b,0 3px 0 #92400e;animation:oto-gp-pop 1s ease-out both}",
         "@keyframes oto-gp-blink{50%{opacity:.3}}",
         "@keyframes oto-gp-shake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,5px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}",
         "@keyframes oto-gp-flash{0%{opacity:.95}100%{opacity:0}}",
@@ -1165,6 +1184,7 @@
       hush(); doFlash(); shake();
       [60, 64, 67, 72, 76, 79, 84].forEach(function (m, k) { playNote(m, k * 0.09, 1.6); });
       playNote(48, 0, 2.2); playNote(55, 0, 2.2);
+      skip.style.display = "none";
       var b = el("div", "banner", "📜 ほんとうの がくふを みつけた！");
       root.appendChild(b); sparkles(26);
       T(function () { say("「みんなの うた」の げんぷ。この ものがたりの、いちばん 大きな ひみつを、わたしたちは みつけた。", finish); }, 1800);
