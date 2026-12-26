@@ -59,6 +59,9 @@
     return null;
   };
 
+  /* 組が あると わかっていれば、読みこみを またずに URL を 使う */
+  function artNow(name, lead) { var u = FX.art(name); return u || (found[lead] && found[lead].ok ? DIR + name + ".webp" : null); }
+
   /* ---------- 粒の canvas ---------- */
   var cv = null, cx = null, parts = [], running = false, last = 0, dpr = 1, slow = 0, power = 1;
   function layer() {
@@ -304,14 +307,14 @@
   FX.tada = function (img, label) {
     var n = el("ofx-tada", '<div class="ofx-rays"></div><b>ジャーン！</b><div class="it"></div><p></p>', ""), h = (state().hero || "uta"), it = n.querySelector(".it");
     if (img) { var i = D.createElement("img"); i.src = img; i.alt = ""; it.appendChild(i); } else it.textContent = "⭐";
-    var pose = FX.art(h + "-suit-hold"); if (pose) { var k = D.createElement("img"); k.src = pose; k.className = "kid"; k.alt = ""; n.appendChild(k); }
+    var pose = (W.__otoFxEvo && W.__otoFxEvo(h)) || artNow(h + "-suit-hold", "uta-suit-jump"); if (pose) { var k = D.createElement("img"); k.src = pose; k.className = "kid"; k.alt = ""; n.appendChild(k); }
     n.querySelector("p").textContent = label ? label + " を 手にいれた！" : "";
     setTimeout(function () { burst(W.innerWidth / 2, W.innerHeight * 0.42, { n: 26, c: RAIN, sp: 330, notes: true, ring: 150, life: 1.2 }); }, 180); gone(n, 1500);
   };
   /* 27) もぐもぐ */
   FX.eat = function (o) {
     var id = o.who || state().hero || "uta", n = el("ofx-eat", '<div class="row"><img class="kid" alt=""><div class="food"><img alt=""></div></div><p>もぐもぐ…</p><div class="bar"><i></i></div>', "");
-    n.querySelector(".kid").src = FX.art(id + "-suit-eat") || o.kid || dict(id + "-suit-normal"); n.querySelector(".food img").src = o.img;
+    n.querySelector(".kid").src = (W.__otoFxEvo && W.__otoFxEvo(id)) || artNow(id + "-suit-eat", "uta-suit-jump") || o.kid || dict(id + "-suit-normal"); n.querySelector(".food img").src = o.img;
     var bar = n.querySelector(".bar i"), f = n.querySelector(".food"); bar.style.width = o.from + "%";
     [250, 600, 950].forEach(function (t, k) { setTimeout(function () { f.style.setProperty("--e", (k + 1) * 34 + "%"); var r = rect(f); burst(r.x, r.cy, { n: 6, c: ["#fbbf24", "#d97706", "#fff7ed"], sp: 110, noring: true, g: 480 }); try { sfx().pop(); } catch (e) {} anim(n.querySelector(".kid"), [{ scale: "1" }, { scale: "1.06 .95" }, { scale: "1" }], { duration: 220 }); }, t); });
     setTimeout(function () { bar.style.width = o.to + "%"; n.querySelector("p").textContent = "おいしい！ HP " + o.to; var r = rect(n.querySelector(".kid")); burst(r.cx, r.cy, { n: 16, c: ["#4ade80", "#fff", "#fde047"], sp: 200, g: -80, ring: 80 }); }, 1150);
@@ -425,7 +428,7 @@
   function later() { if (!pending) { pending = true; requestAnimationFrame(look); } }
   D.addEventListener("click", function (ev) { var b = ev.target && ev.target.closest && ev.target.closest("button"); if (!b) return; if (screen() === "minigame" && !started && /スタート|はじめ/.test(b.textContent)) { started = true; FX.ready(); } else if (/はじめる ▶/.test(b.textContent) && b.closest(".oto-game")) FX.ready(); }, true);
   function boot() {
-    FX.setLite(lite); ["chest-closed", "evo-henshin-bg", "cutin-uta", "boss-cutin-schubert", "bg-school-evening"].forEach(FX.art);
+    FX.setLite(lite); ["chest-closed", "evo-henshin-bg", "cutin-uta", "boss-cutin-schubert", "bg-school-evening", "uta-suit-jump"].forEach(FX.art);
     new MutationObserver(later).observe(D.body, { childList: true, subtree: true }); setInterval(ambient, 60000); later();
   }
 
