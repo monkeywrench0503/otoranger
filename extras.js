@@ -394,6 +394,7 @@
     "body.oto-play main>button.fixed{top:calc(10px + env(safe-area-inset-top,0px))!important}",
     "body.oto-play .scene-enter>div.pointer-events-none:first-child{display:none}",
     "body.oto-play .oto-fit{gap:6px}",
+    "body.oto-play .oto-fit.oto-late>p.bg-indigo-950,body.oto-play .oto-fit.oto-late>div[class*='bg-amber-50']{display:none}",
     "body.oto-play .oto-fit>div[class*='bg-amber-50']{padding-top:0;padding-bottom:0}",
     "body.oto-play .oto-fit [aria-label='たたかう なかま'] .sprite-wrap,body.oto-play .oto-fit [aria-label='たたかう なかま'] .sprite-img{height:clamp(56px,11vh,96px)!important}",
     "body.oto-play .oto-fit>div.relative.px-2{padding-top:0;padding-bottom:0}"
@@ -421,7 +422,12 @@
       box = el; screen = s; zoom = 1; seen = 0;
       if (box) { box.classList.add("oto-fit"); window.scrollTo(0, 0); }
     }
-    if (!box || box.offsetHeight === seen) return;
+    if (!box) return;
+    /* たたかい・テスト：2もん目からは 先生の セリフと しかけの 帯を かくして、ボタンを 大きく */
+    var q = s === "challenge" && box.textContent.match(/(\d+)\s*\/\s*\d+もん/);
+    box.classList.add("oto-fit");
+    box.classList.toggle("oto-late", !!q && +q[1] > 1);
+    if (box.offsetHeight === seen) return;
     zoom = 1;
     /* ちぢめた状態の 座標は ブラウザごとに ちがうので、上の位置は 等倍で はかる */
     box.style.zoom = "";
