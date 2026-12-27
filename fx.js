@@ -62,6 +62,40 @@
   /* 組が あると わかっていれば、読みこみを またずに URL を 使う */
   function artNow(name, lead) { var u = FX.art(name); return u || (found[lead] && found[lead].ok ? DIR + name + ".webp" : null); }
 
+  /* ---------- ボス戦：なかまの列を ボスより 左に おさめる ----------
+     iPhone で 画像の幅が 大きく計算されないよう、幅は 絵の たてよこ比から 決める */
+  function fitParty() {
+    var p = document.querySelector("[data-fx-party]");
+    if (!p || !p.parentNode) return;
+    var b = p.parentNode.querySelector("[data-fx-boss]");
+    if (!b) return;
+    var need = 0, kids = [].filter.call(p.children, function (c) { return c.querySelector(".sprite-img"); });
+    kids.forEach(function (c) {
+      var i = c.querySelector(".sprite-img"), h = parseFloat(i.style.height) || i.offsetHeight;
+      if (i.naturalHeight) i.style.width = Math.round(h * i.naturalWidth / i.naturalHeight) + "px";
+      need += i.offsetWidth;
+    });
+    var room = p.parentNode.clientWidth - b.offsetWidth - 14;
+    var k = need > room && room > 0 ? room / need : 1;
+    p.style.transformOrigin = "left bottom";
+    p.style.transform = k < 1 ? "scale(" + k.toFixed(3) + ")" : "";
+  }
+  /* 右へ ふみこむ 動きは ボスに かぶるので、その場で はねる */
+  var partyCss = document.createElement("style");
+  partyCss.textContent = "[data-fx-party] .sprite-motion-punch,[data-fx-party] .sprite-motion-kick{animation:ofx-hop .45s ease-out!important}" +
+    "[data-fx-party] .sprite-ghost{display:none!important}" +
+    "@keyframes ofx-hop{0%,100%{translate:0 0;scale:1}40%{translate:0 -18px;scale:1.08}70%{translate:0 2px;scale:1}}";
+  document.head.appendChild(partyCss);
+  var fitQueued = false;
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(function () { fitQueued = false; fitParty(); });
+  }
+  new MutationObserver(queueFit).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+  document.addEventListener("load", queueFit, true);
+  W.addEventListener("resize", queueFit);
+
   /* ---------- 粒の canvas ---------- */
   var cv = null, cx = null, parts = [], running = false, last = 0, dpr = 1, slow = 0, power = 1;
   function layer() {
