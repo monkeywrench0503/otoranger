@@ -1068,7 +1068,7 @@
     var A = "assets/ending0-";
     storySlides([
       { img: A + "sounds.webp", big: true, text: "10この たからものが、ひとつずつ 音に なって、がくふの まわりを まわりだした。",
-        build: function (w, t, ok) { [60, 62, 64, 65, 67, 69, 71, 72, 74, 76].forEach(function (m, k) { playNote(m, k * 0.3, 0.9); }); ok(); } },
+        build: function (w, t, ok) { [60, 62, 64, 65, 67, 69, 71, 72, 74, 76].forEach(function (m, k) { playNote(m, k * 0.3, 0.9); }); if (fx()) fx().orbit(w.querySelector("img")); ok(); } },
       { img: A + "gifts.webp", big: true, text: "でも、ひくい こえが ひとつ 足りない。こうちょうに、3つの たからを とどけよう。", build: buildGifts },
       { img: A + "bachsing.webp", text: "こうちょうが 目を とじて、うたいだした。ずっと 出なかった こえが、もどって きた。" },
       { text: "さいごの 1ぎょうは、きみが ひいて うめよう。", build: buildLastLine },
@@ -1265,6 +1265,7 @@
       T(function () {
         say("ひみつの かぎを、かぎあなに さしこむと…", function () {
           hush(); shake(); thud(50); playNote(62, 0.15, 0.2);
+          var lk = stage.querySelector("img"); if (lk) lk.style.animation = "ofx-shake .7s ease-in both";
           T(function () {
             doFlash(); shake(); rays.classList.add("on"); sparkles(16);
             [55, 59, 62, 67, 71, 74, 79].forEach(function (m, k) { playNote(m, k * 0.11, 1.4); });
@@ -1272,6 +1273,7 @@
             var bo = document.createElement("img"); bo.src = "assets/ending0-boxopen.webp"; bo.alt = "あいた はこから ひかりが あふれている";
             bo.style.cssText = "max-width:92%;max-height:68%;border-radius:16px;box-shadow:0 0 30px #fde047;animation:oto-gp-rise 1.2s ease-out both";
             stage.appendChild(bo);
+            if (fx()) { fx().burst(window.innerWidth / 2, window.innerHeight * 0.5, { n: 34, sp: 420, notes: true, ring: 200, up: 160, life: 1.5 }); setTimeout(function () { fx().fireworks(5); }, 350); }
             T(function () {
               say("カチャッ！ はこから まぶしい ひかりが あふれだした…！", function () {
                 hush(); doFlash(); stage.innerHTML = ""; T(scrollScene, 500);
@@ -1428,6 +1430,11 @@
     kaori: "kaori-v24.webp", saki: "saki-v24.webp", kita: "kita-v24.webp"
   };
   var gameTimers = [], gameRaf = 0, gameCleanup = null;
+  /* 演出エンジン（fx.js）。ない時は なにも しない */
+  function fx() { return window.__otoFx || null; }
+  function fxShard(node, u, v, color, n) { var f = fx(); if (f && node) { var p = f.inside(node, u, v); f.shards(p[0], p[1], color, n); } }
+  function fxWord(node, u, v, text, color, size) { var f = fx(); if (f && node) { var p = f.inside(node, u, v); f.word(p[0], p[1], text, color, size); } }
+  function fxLow(node, on) { if (!node) return; if (on && !node.classList.contains("ofx-low")) { try { window.__otoSfx.heart(); } catch (e) {} } node.classList.toggle("ofx-low", !!on); }
   function clearGame() {
     gameTimers.forEach(function (id) { clearTimeout(id); clearInterval(id); });
     gameTimers = [];
@@ -1569,6 +1576,7 @@
     var origin = { x: 180, y: 302 };
     function status() {
       ui.status.textContent = "ボール のこり " + ballsLeft + "こ ・ ブロック " + blocks.length + "こ";
+      fxLow(ui.status, !finished && blocks.length > 0 && ballsLeft <= 3);
     }
     function draw() {
       ctx.clearRect(0, 0, 360, 330);
@@ -1669,6 +1677,7 @@
         hitSet.forEach(function (b, k) {
           b.hp -= 1;
           playNote(64 + (stage * 2) + (b.maxHp - b.hp) * 4 + k * 4, k * 0.06, 0.25);
+          fxShard(canvas, (b.x + b.w / 2) / 360, (b.y + b.h / 2) / 330, b.color, b.hp <= 0 ? 11 : 4);
           if (b.hp <= 0) blocks.splice(blocks.indexOf(b), 1);
         });
         if (hitSet.length > 1) {
@@ -1913,7 +1922,7 @@
     do { board = Array.from({ length: SIZE * SIZE }, rnd); } while (hasMatch(board));
     var grid = el("div", "oto-match-board");
     ui.body.appendChild(grid);
-    function status() { ui.status.textContent = "のこり " + moves + "て ・ あつめた " + collected + "/" + CONF.goal + "こ"; }
+    function status() { ui.status.textContent = "のこり " + moves + "て ・ あつめた " + collected + "/" + CONF.goal + "こ"; fxLow(ui.status, !finished && moves <= 3 && collected < CONF.goal); }
     function render(clearSet) {
       grid.innerHTML = "";
       board.forEach(function (v, i) {
@@ -1965,6 +1974,9 @@
       collected += set.size;
       if (set.size >= 4 && !finished) { moves += 1; showLine("ユキプリンセス", set.size + "こ そろった！ ボーナスで 1て ふえたよ♪"); }
       render(set);
+      set.forEach(function (i) { fxShard(grid.children[i], 0.5, 0.5, KINDS[board[i]].color, 5); });
+      if (chain > 0) fxWord(grid, 0.5, 0.42, (chain + 1) + "れんさ！", "#fde047", 30 + Math.min(24, chain * 6));
+      else if (set.size >= 4) fxWord(grid, 0.5, 0.42, set.size + "こ けし！", "#fff", 30);
       gameLater(function () {
         for (var x = 0; x < SIZE; x++) {
           var col = [];
@@ -2030,6 +2042,7 @@
     function level() { return 1 + Math.floor(score / 10); }
     function status() {
       ui.status.textContent = "レベル" + level() + " ・ たま " + ammo + "こ ・ たおした " + score + "ひき";
+      fxLow(ui.status, !finished && ammo <= 3);
     }
     function gameOver(reason) {
       if (finished) return;
@@ -2122,9 +2135,11 @@
           playChime(true);
           showLine("ユキプリンセス", "レベル" + level() + "に あがった！ モンスターが はやく なるよ！");
         }
+        fxShard(m.el, 0.5, 0.5, m.type === "golden" ? "#facc15" : "#a855f7", 14);
         m.el.remove();
         monsters = monsters.filter(function (x) { return x !== m; });
       } else {
+        fxShard(m.el, 0.5, 0.5, "#e9d5ff", 4);
         m.el.style.filter = "brightness(1.6)";
         setTimeout(function () { m.el.style.filter = ""; }, 140);
         monsterFace(m);
@@ -2460,6 +2475,7 @@
           score += 100; msg.textContent = "ばいぜんおんぷ どうしが きえた！ +100てん！";
           [72, 76, 79, 84].forEach(function (m, k) { playNote(m, k * 0.1, 0.8); });
           pops.push({ x: x, y: y, r: 90, t: 0.5, text: "+100" });
+          if (fx()) fx().fireworks(5);
           earn();
         } else {
           var n = l + 1, nr = SUIKA[n].r * Math.sqrt(SUIKA_OVAL[n]), nx = Math.max(nr, Math.min(W - nr, x)), ny = Math.min(H - SUIKA[n].r, y);
@@ -2468,6 +2484,7 @@
           msg.textContent = SUIKA[l].name + " ＋ " + SUIKA[l].name + " ＝ " + SUIKA[n].name + "！";
           playNote(SUIKA[n].midi, 0, 0.45);
           pops.push({ x: nx, y: ny, r: SUIKA[n].r, t: 0.4, text: "+" + SUIKA[n].pt });
+          if (fx()) { var fp = fx().inside(canvas, nx / W, ny / H); fx().burst(fp[0], fp[1], { n: 8 + n * 2, sp: 130 + n * 18, notes: true, ring: 30 + SUIKA[n].r * 0.7 }); if (Date.now() - (roofSuikaGame.at || 0) < 1100) { roofSuikaGame.ch = (roofSuikaGame.ch || 1) + 1; fxWord(canvas, nx / W, Math.max(0.1, ny / H - 0.12), roofSuikaGame.ch + "れんさ！", "#fde047", 26); } else roofSuikaGame.ch = 1; roofSuikaGame.at = Date.now(); }
           earn();
         }
         status();
