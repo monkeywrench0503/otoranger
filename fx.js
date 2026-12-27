@@ -392,10 +392,49 @@
   FX.pose = function (id, plain, evo, motion, src) {
     if (plain) return src;
     var key = id + (evo ? "-evo" + evo : "-suit"), p = POSE[motion] && FX.art(key + "-" + POSE[motion]);
+    if (evo) evoSrc.add(p || src);
     if (p) return p;
     if (motion === "idle" || motion === "ready" || motion === "talk" || motion === "walk" || !motion) { FX.art(key + "-blink"); if (!blinkOf.has(src)) blinkOf.set(src, key + "-blink"); }
     return src;
   };
+  /* 進化スーツは 1まい絵なので、動きと しるしで 表情を だす */
+  var evoSrc = new Set(), evoQueued = false;
+  var evoCss = document.createElement("style");
+  evoCss.textContent = ".ofx-mark{position:fixed;z-index:100003;pointer-events:none;font-size:18px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}" +
+    "[data-fx-party] .ofx-aura{animation:ofx-aura .7s ease-in-out infinite alternate}" +
+    "@keyframes ofx-aura{from{filter:drop-shadow(0 0 3px #fde047)}to{filter:drop-shadow(0 0 8px #fde047) drop-shadow(0 0 14px #fb923c)}}";
+  D.head.appendChild(evoCss);
+  function mark(x, y, ch, dx, dy, size) {
+    var n = el("ofx-mark", ch, "left:" + x + "px;top:" + y + "px;font-size:" + Math.round(size) + "px");
+    anim(n, [{ translate: "0 0", opacity: 0, scale: ".4" }, { translate: (dx / 3) + "px " + (dy / 3) + "px", opacity: 1, scale: "1.15", offset: 0.25 }, { translate: dx + "px " + dy + "px", opacity: 0, scale: "1" }], { duration: 850, easing: "ease-in", fill: "forwards" });
+    gone(n, 900);
+  }
+  function evoAct(img, m) {
+    var r = rect(img); if (!r || !r.h) return;
+    if (m === "cheer" || m === "punch" || m === "kick") {
+      if (m === "cheer") anim(img, [{ translate: "0 0", scale: "1 1" }, { scale: "1.08 .9", offset: 0.12 }, { translate: "0 -16px", scale: ".95 1.08", offset: 0.38 }, { translate: "0 0", scale: "1.06 .93", offset: 0.62 }, { translate: "0 -7px", scale: "1 1", offset: 0.8 }, { translate: "0 0", scale: "1 1" }], { duration: 620, easing: "ease-out" });
+      burst(r.cx, r.y + r.h * 0.12, { n: m === "cheer" ? 6 : 10, sp: 90, up: 60, life: 0.6 });
+    } else if (m === "stagger") {
+      anim(img, [{ scale: "1 1", rotate: "0deg" }, { scale: "1.12 .8", rotate: "-7deg", translate: "0 5px", offset: 0.25 }, { scale: "1.08 .86", rotate: "5deg", translate: "0 4px", offset: 0.65 }, { scale: "1 1", rotate: "0deg" }], { duration: 900, easing: "ease-in-out" });
+      mark(r.cx + r.w * 0.26, r.y - r.h * 0.02, "\ud83d\udca7", 3, r.h * 0.18, Math.max(8, Math.min(20, r.h * 0.13)));
+    }
+  }
+  function evoScan() {
+    evoQueued = false;
+    if (FX.isLite()) return;
+    var badge = D.querySelector('.anim-combo[role="status"]'), hot = !!badge && parseInt(badge.textContent, 10) >= 3;
+    [].forEach.call(D.querySelectorAll(".sprite-img:not(.sprite-ghost)"), function (img) {
+      var mm = /sprite-motion-([a-z]+)/.exec(img.className), m = mm ? mm[1] : "", ev = evoSrc.has(img.getAttribute("src"));
+      var wrap = img.parentNode;
+      if (wrap && wrap.classList) wrap.classList.toggle("ofx-aura", ev && hot);
+      if (img.__evoM === m) return;
+      img.__evoM = m;
+      if (ev) evoAct(img, m);
+    });
+  }
+  new MutationObserver(function () { if (!evoQueued) { evoQueued = true; requestAnimationFrame(evoScan); } })
+    .observe(D.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "src"] });
+
   /* 23) まばたき と ちいさな しぐさ */
   setInterval(function () {
     if (D.hidden || FX.isLite()) return;
