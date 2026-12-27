@@ -45,6 +45,8 @@
     if (!snapshot) { try { snapshot = JSON.parse(JSON.stringify(state())); } catch (e) {} }
   }
   function unlockAll(s) {
+    /* 「じょうきょうを つくる」で えらんだ ときは、なかまと 学年を そのまま にする */
+    if (s.flags && s.flags.betaSetup) return Object.assign({}, s, { tutorialStep: 99, flags: Object.assign({}, s.flags, { betaUnlockAll: true }) });
     return Object.assign({}, s, {
       joined: HEROES.slice(), suits: HEROES.slice(), tutorialStep: 99,
       grade: Math.max(s.grade || 1, 6),
@@ -72,7 +74,7 @@
         met: true,
         readEpisodes: ["bench-song", "princess-childhood", "bach-young", "tooru-tree", "beethoven-metronome", "missing-last-note", "mother-song-returns", "tooru-secret", "bench-concert"]
       });
-      return Object.assign({}, unlockAll(s), {
+      return Object.assign({}, unlockAll(dropSetup(s, true)), {
         coins: 9999, hp: hp, items: items, foods: foods, cleared: cleared,
         bossCleared: [1, 2, 3, 4, 5, 6], rescued: PRINCESSES.slice(),
         finalStage: 2,
@@ -84,11 +86,101 @@
     setTestMeta(uraOverride(10, true, true));
     flash("ぜんぶ入り＋無限ON＋二周目記録（うらランク10・原譜発見ずみ）にしたよ（元にもどすボタンで復元できる）");
   }
+  /* ぜんぶ入り・2しゅうめ などでは、えらんだ 学年の しばりを はずす */
+  function dropSetup(s, stageToo) {
+    var f = Object.assign({}, s.flags || {}); delete f.betaSetup; if (stageToo) delete f.betaStage;
+    return Object.assign({}, s, { flags: f });
+  }
+
+  /* ---------- じょうきょうを つくる（学年＝なかまの人数 ／ スーツの段階） ---------- */
+  var STAGE_NAMES = ["ジャージ", "エンブレム", "アーム", "ブーツ", "マント", "サークレット", "最終形態"];
+  var pickGrade = 0, pickStage = -1, pickUra = null;
+  function currentSetup() {
+    var s = state() || {}, f = s.flags || {};
+    if (pickGrade === 0) pickGrade = f.betaSetup || 1;
+    if (pickStage < 0) pickStage = typeof f.betaStage === "number" ? f.betaStage : 0;
+    if (pickUra === null) {
+      var m = window.__otoExtra && window.__otoExtra.meta;
+      pickUra = !!(m && m.uraOpen && m.uraOpen() && (s.finalStage || 0) >= 2);
+    }
+  }
+  /* 裏モードON＝クリア後なので 仲間は6人。学年は「開く教室・ボス戦」に使う */
+  function applySetup() {
+    var story = window.__otoStory;
+    if (!story) { flash("準備ができていないよ（最新版に更新してね）"); return false; }
+    takeSnapshot();
+    var hero = (state() || {}).hero || "uta", grade = pickGrade, stage = pickStage, ura = pickUra;
+    var party = ura ? HEROES.slice() : story.party(grade, hero);
+    var o = epOverride(ura ? 5 : 0, {}); o.first = !ura;
+    setTestMeta(o);
+    update(function (s) {
+      var hp = {}; party.forEach(function (id) { hp[id] = 100; });
+      return Object.assign({}, s, {
+        joined: party.slice(), suits: party.slice(), tutorialStep: 99,
+        grade: ura ? 6 : grade, finalStage: ura ? 2 : 0,
+        bossCleared: ura ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6].slice(0, grade - 1),
+        rescued: ura ? PRINCESSES.slice() : PRINCESS_BY_GRADE.slice(0, grade - 1),
+        hp: Object.assign({}, s.hp || {}, hp),
+        bench: ura ? Object.assign({}, s.bench || {}, { met: true, finalFormSeen: true }) : s.bench,
+        flags: Object.assign({}, s.flags || {}, { betaUnlockAll: true, betaSetup: grade, betaStage: stage })
+      });
+    });
+    return true;
+  }
+  function setupGo(screen) {
+    if (!applySetup()) return;
+    closePanel();
+    if (window.__otoBenchOverlay) window.__otoBenchOverlay.close();
+    setTimeout(function () {
+      var b = bench();
+      if (screen === "rooftop") { var ov = window.__otoBenchOverlay; if (ov) ov.open("rooftop"); return; }
+      if (!b || !b.go) return;
+      b.go({ name: "title" });
+      setTimeout(function () { b.go(screen); }, 60);
+    }, 40);
+  }
+  function setupSection(box) {
+    currentSetup();
+    box.appendChild(el("h3", "🧩 テストする環境（押すとすぐ反映）"));
+    var now = el("p"); now.className = "setup-now";
+    var rows = [];
+    function refresh() {
+      var story = window.__otoStory, hero = (state() || {}).hero || "uta";
+      var n = pickUra ? HEROES.length : story ? story.party(pickGrade, hero).length : 0;
+      now.textContent = "いまの設定：裏モード" + (pickUra ? "ON" : "OFF") + "・" + pickGrade + "年生・仲間" + n + "人・スーツ「" + STAGE_NAMES[pickStage] + "」" + (pickUra ? "（裏モードはクリア後なので仲間は6人）" : "");
+      rows.forEach(function (r) { var on = r.on(); r.b.className = on ? "main" : ""; r.b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    }
+    function choose(fn) { fn(); applySetup(); refresh(); }
+    var u = section(box, "① 裏モード");
+    rows.push({ b: btn(u, "☀ OFF（クリア前）", function () { choose(function () { pickUra = false; }); }), on: function () { return !pickUra; } });
+    rows.push({ b: btn(u, "🌙 ON（クリア後）", function () { choose(function () { pickUra = true; }); }), on: function () { return pickUra; } });
+    var g = section(box, "② 学年（仲間の人数が変わる）");
+    [1, 2, 3, 4, 5, 6].forEach(function (n) {
+      rows.push({ b: btn(g, n + "年生", function () { choose(function () { pickGrade = n; }); }), on: function () { return pickGrade === n; } });
+    });
+    var st = section(box, "③ スーツの段階（全員）");
+    STAGE_NAMES.forEach(function (name, i) {
+      rows.push({ b: btn(st, i + " " + name, function () { choose(function () { pickStage = i; }); }), on: function () { return pickStage === i; } });
+    });
+    box.appendChild(now);
+    var go3 = section(box, "この環境で開く");
+    btn(go3, "🗺 マップ", function () { setupGo({ name: "map" }); }, "dark");
+    btn(go3, "🎵 普通の曲", function () { setupGo({ name: "challenge", grade: pickGrade, song: 1 }); }, "dark");
+    btn(go3, "⚔ ボス戦", function () { setupGo({ name: "challenge", grade: pickGrade, song: 16 }); }, "dark");
+    btn(go3, "🏫 教室", function () { setupGo({ name: "classroom", grade: pickGrade }); }, "dark");
+    btn(go3, "🏃 体育館", function () { setupGo({ name: "facility", id: "gym" }); }, "dark");
+    btn(go3, "🌇 屋上", function () { setupGo("rooftop"); }, "dark");
+    btn(go3, "🛒 売店（食事）", function () { setupGo({ name: "shop" }); }, "dark");
+    btn(go3, "🦸 スーツ画面", function () { setupGo({ name: "suit" }); }, "dark");
+    refresh();
+  }
+
   function restore() {
     clearTestMeta();
     if (!snapshot) { flash("うらテスト状態は解除したよ（もどす元のじょうたいがこのタブにないよ）"); return; }
     var snap = snapshot; snapshot = null;
     update(function () { return JSON.parse(JSON.stringify(snap)); });
+    pickGrade = 0; pickStage = -1; pickUra = null;
     flash("適用まえのじょうたいに戻したよ");
   }
   function go(screen) {
@@ -110,6 +202,7 @@
     takeSnapshot();
     var hero = (state() || {}).hero || "uta";
     var events, title, lines, returnTo, hidePartyId;
+    update(function (s) { return dropSetup(s); });
     if (kind === "rescueJoin") {
       var party = story.party(grade + 1, hero);
       var memberId = story.label(grade, hero).memberId;
@@ -197,7 +290,7 @@
     };
   }
   function clearedState(s) {
-    return Object.assign({}, unlockAll(s), {
+    return Object.assign({}, unlockAll(dropSetup(s)), {
       coins: Math.max(s.coins || 0, 9999),
       bossCleared: [1, 2, 3, 4, 5, 6],
       rescued: PRINCESSES.slice(), finalStage: 2,
@@ -276,27 +369,7 @@
     if (window.__otoBenchOverlay) window.__otoBenchOverlay.close();
     setTimeout(function () { var b = bench(); if (b && b.go) b.go({ name: "map" }); }, 40);
   }
-  function switchUra(on) {
-    takeSnapshot();
-    var o = epOverride(on ? 5 : 0, {}); o.first = !on;
-    setTestMeta(o);
-    update(function (s) {
-      var n = on ? clearedState(s) : Object.assign({}, unlockAll(s), { finalStage: 0 });
-      return Object.assign({}, n, { flags: Object.assign({}, n.flags || {}, { betaUnlockAll: true }) });
-    });
-    closePanel();
-    if (window.__otoBenchOverlay) window.__otoBenchOverlay.close();
-    setTimeout(function () {
-      var b = bench(); if (!b || !b.go) return;
-      b.go({ name: "title" });
-      setTimeout(function () { b.go({ name: "map" }); }, 60);
-    }, 40);
-  }
   function episodeSection(box) {
-    var now = window.__otoExtra && window.__otoExtra.meta && window.__otoExtra.meta.uraOpen() && ((state() || {}).finalStage || 0) >= 2;
-    var sw = section(box, "うらモードの きりかえ（いま：" + (now ? "ON＝クリアご" : "OFF＝クリアまえ") + "）");
-    btn(sw, "☀ うらモード OFF でテスト（クリアまえ・ぜんかいほう）", function () { switchUra(false); }, "main");
-    btn(sw, "🌙 うらモード ON でテスト（クリアご・ちかそうこ あき）", function () { switchUra(true); }, "main");
     var g = section(box, "🌙 エピソード0（クリアごの おはなし）：うえから じゅんに かくにん");
     var G = function (o) { o.gift1 = o.gift2 = o.gift3 = 1; return o; };
     var ready = G({ genpuReady: 1 }), locked = G({ genpuReady: 1, genpuLocked: 1 }), key = G({ genpuReady: 1, genpuLocked: 1, genpuKey: 1 });
@@ -424,14 +497,15 @@
     panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "テストモード ぜんがめんジャンプ");
     var box = el("div"); box.className = "box";
     box.appendChild(el("h2", "🧪 テストモード：ぜんがめんジャンプ"));
-    box.appendChild(el("p", "どのがめんへもちょくせつ飛べるよ。ジャンプ時にぜんかいほう・ぜんいんかにゅう・ぜんいんスーツがじどうでONになる（適用まえのじょうたいはしたの「元にもどす」で戻せる）。"));
+    box.appendChild(el("p", "上で「テストする環境」を選んでから、開きたい画面を押してね。何も選ばないときは、全員加入・全員スーツで開くよ。下の「元にもどす」で戻せる。"));
     msgEl = el("p"); msgEl.className = "msg"; box.appendChild(msgEl);
+    setupSection(box);
     episodeSection(box);
 
     var g0 = section(box, "じょうたいをかえる");
     btn(g0, "🎁 ぜんぶ入り（アイテム・食べ物・メダル・たからばこ・きゅうしゅつ・クリアぜんぶ＋無限）", applyEverything, "main");
     btn(g0, "↩ 適用まえのじょうたいにもどす", restore, "dark");
-    btn(g0, "🔓 ぜんかいほうだけON（ぜんいん・スーツ）", function () { takeSnapshot(); update(unlockAll); flash("ぜんかいほうONにしたよ"); });
+    btn(g0, "🔓 ぜんかいほうだけON（ぜんいん・スーツ）", function () { takeSnapshot(); update(function (s) { return unlockAll(dropSetup(s, true)); }); flash("ぜんかいほうONにしたよ"); });
     btn(g0, "♾ 無限補充 ON/OFF", function () {
       takeSnapshot();
       update(function (s) { return Object.assign({}, s, { flags: Object.assign({}, s.flags || {}, { betaInfinite: !(s.flags && s.flags.betaInfinite) }) }); });
