@@ -61,3 +61,7 @@
 .plan-stair-down{border-bottom:none}
 .plan-stair-current{background:rgba(30,41,59,.55);color:#fff;cursor:default;writing-mode:vertical-rl;letter-spacing:.1em;text-orientation:upright}
 .plan-stair-label{writing-mode:vertical-rl;letter-spacing:.06em;line-height:1.15;text-orientation:upright}
+
+/* まちがえた おんぷは 2びょう のこして きえる */
+.oto-ng-gone{animation:otoNgGone .25s linear 2s forwards!important}
+@keyframes otoNgGone{to{opacity:0;visibility:hidden}}
