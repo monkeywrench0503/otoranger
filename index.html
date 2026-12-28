@@ -108,6 +108,11 @@
         fx.async = false;
         fx.src = "fx.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.28.1");
         document.body.appendChild(fx);
+        // 主人公の なまえの 差し替え
+        var names = document.createElement("script");
+        names.async = false;
+        names.src = "names.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.28.1");
+        document.body.appendChild(names);
         var app = document.createElement("script");
         app.async = false;
         app.src = "app.js?v=" + encodeURIComponent(window.__otoAssetVersion || "2026.12.28.1");
